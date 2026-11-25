@@ -162,6 +162,34 @@ def verify_precision(maps, input_channel, training_rows, transform):
     return {"scope": "training CDM only", "pixels": transform.pixel_count, **errors}
 
 
+def verify_training_targets(maps, channels, training_rows, transform):
+    """Check target precision and direct/residual round trips on training pairs."""
+    require_training_rows(training_rows)
+    cdm, sidm = channels
+    errors = {name: 0.0 for name in (
+        "float32_standardized_max_abs_error", "float64_direct_max_relative_error",
+        "float64_residual_max_relative_error", "float32_direct_max_relative_error",
+        "float32_residual_max_relative_error",
+    )}
+    pixels = 0
+    for row in training_rows:
+        index = row["row_index"]
+        target = maps[index, sidm]
+        x64 = transform.forward(maps[index, cdm], np.float64)
+        y64 = transform.forward(target, np.float64)
+        x32, y32 = x64.astype(np.float32), y64.astype(np.float32)
+        errors["float32_standardized_max_abs_error"] = max(
+            errors["float32_standardized_max_abs_error"], float(np.max(np.abs(y32 - y64)))
+        )
+        for dtype, x, y in (("float64", x64, y64), ("float32", x32, y32)):
+            for representation, encoded in (("direct", y), ("residual", y - x)):
+                restored = restore_target(x, encoded, transform, representation)
+                key = f"{dtype}_{representation}_max_relative_error"
+                errors[key] = max(errors[key], float(np.max(np.abs(restored / target - 1))))
+        pixels += target.size
+    return {"scope": "training SIDM targets paired with training CDM", "pixels": pixels, **errors}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=Path("data/bahamas_matched.pkl"))
@@ -177,6 +205,7 @@ def main():
         training = partitions["train"]
         transform = fit_training_cdm(maps, cdm, training)
         verification = verify_precision(maps, cdm, training, transform)
+        verification["training_targets"] = verify_training_targets(maps, (cdm, sidm), training, transform)
         counts = {
             name: {"rows": len(rows), "groups": len({(row["redshift"], row["match_id"]) for row in rows})}
             for name, rows in partitions.items()

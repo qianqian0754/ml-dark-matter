@@ -4,7 +4,7 @@ This EPFL CS-433 Machine Learning project asks whether a surrogate can predict m
 
 ## Current status
 
-The dataset audit, fixed z = 0 split, and preprocessing verification are complete through Phase 2B. The audit report is at `outputs/eda/audit_report.md`. The frozen split in `outputs/splits/z0_manifest.json` assigns 849 eligible pairs from 283 halo groups and keeps all projections of each halo together. Development has five fixed folds. Baselines, models, and physical evaluation are planned in [PROJECT_PLAN.md](PROJECT_PLAN.md).
+The dataset audit, fixed z = 0 split, preprocessing verification, and Fold 1 classical baselines are complete. The audit report is at `outputs/eda/audit_report.md`. The frozen split in `outputs/splits/z0_manifest.json` assigns 849 eligible pairs from 283 halo groups and keeps all projections of each halo together. Development has five fixed folds. Future model comparisons are planned in [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 ## Dataset
 
@@ -49,4 +49,8 @@ The default run uses Fold 1 for validation (135 pairs, 45 groups) and Folds 2–
 
 [The preprocessing module](src/preprocessing.py) reads channels by name and fits a single global mean and population standard deviation to training CDM log₁₀ pixels. Both channels use `T(v) = (log10(v) - mean) / std` on finite, positive stored values. The transform uses no epsilon, clipping, or per-image scaling. The direct target is `T(SIDM0.1)`. The residual target is `T(SIDM0.1) - T(CDM)`, and reconstruction adds back `T(CDM)` before applying the inverse `10 ** (mean + std * z)`.
 
-The command writes fold-specific statistics and precision checks to `outputs/preprocessing/z0_fold1.json` for the default fold. It fits and verifies on training CDM only. The module computes the transform and inverse in float64 and emits float32 representations by default. These operations recover stored pixel values. Physical interpretation still depends on confirmation of units, simulation normalization, pixel scale, centering, and alignment.
+The command writes fold-specific statistics and precision checks to `outputs/preprocessing/z0_fold1.json` for the default fold. It fits on training CDM only and checks precision and reconstruction on training pairs. The module computes the transform and inverse in float64 and emits float32 representations by default. These operations recover stored pixel values. Physical interpretation still depends on confirmation of units, simulation normalization, pixel scale, centering, and alignment.
+
+## Classical baselines
+
+After running preprocessing, run `.venv/bin/python -B -m src.baselines` to evaluate identity, Gaussian smoothing, and log-space affine regression on Fold 1. The [findings report](outputs/baselines/findings.md) summarizes the validation results. The held-out test partition remains reserved.

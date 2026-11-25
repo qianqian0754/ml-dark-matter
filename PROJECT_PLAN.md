@@ -1,6 +1,6 @@
 # Research and implementation plan
 
-Determine whether a CDM-to-SIDM0.1 surrogate improves on simple baselines while preserving structures and statistics relevant to the scientific question. The dataset audit, fixed z = 0 split, and preprocessing verification are complete through Phase 2B.
+Determine whether a CDM-to-SIDM0.1 surrogate improves on simple baselines while preserving structures and statistics relevant to the scientific question. The audit, fixed z = 0 split, preprocessing, shared evaluation, and Fold 1 classical baseline experiments are complete.
 
 ## Proposed repository structure
 
@@ -11,8 +11,8 @@ Determine whether a CDM-to-SIDM0.1 surrogate improves on simple baselines while 
 | `src/inspect_data.py` | Existing metadata inspection and first-pair plot |
 | `src/audit_data.py` | Dataset audit and EDA entry point |
 | `src/split_data.py`, `src/preprocessing.py` | Split manifest and train-fitted transformations |
-| `src/baselines.py`, `src/evaluate.py` | Proposed baseline predictors and shared evaluation |
-| `src/models.py`, `src/train.py` | Proposed direct and residual U-Nets and training entry point |
+| `src/baselines.py`, `src/evaluate.py` | Classical baseline predictors and shared evaluation |
+| `src/models.py`, `src/train.py` | Proposed lightweight residual CNN, direct and residual U-Nets, and training entry point |
 | `configs/` | Proposed experiment configurations |
 | `data/`, `outputs/` | Local dataset and generated reports, manifests, and run artifacts |
 
@@ -46,25 +46,29 @@ The frozen manifest at `outputs/splits/z0_manifest.json` records 226 development
 
 Use Fold 1 for validation (135 pairs in 45 groups) and Folds 2–5 for training (543 pairs in 181 groups) for initial development. The command `.venv/bin/python -B -m src.preprocessing` reads the frozen manifest and writes the fitted transform and numerical verification to `outputs/preprocessing/`. For another validation fold, refit using only the remaining development folds.
 
-Compute the global mean and population standard deviation in float64 from training CDM log₁₀ pixels. Apply the same transform to CDM and SIDM maps with finite, strictly positive pixels. Use no epsilon, clipping, or per-image scaling. The residual is standardized SIDM minus standardized CDM. Add standardized CDM back before inversion. Use float32 representations by default and invert in float64. Precision checks compare against float64 using training CDM maps.
+Compute the global mean and population standard deviation in float64 from training CDM log₁₀ pixels. Apply the same transform to CDM and SIDM maps with finite, strictly positive pixels. Use no epsilon, clipping, or per-image scaling. The residual is standardized SIDM minus standardized CDM. Add standardized CDM back before inversion. Use float32 representations by default and invert in float64. Precision checks compare against float64 on training CDM and SIDM maps and cover direct and residual reconstruction.
 
 Inversion returns values on the stored scale. Map units, simulation normalization, pixel scale, centering, alignment, and cross-snapshot lineage remain unresolved. Use validation for future method selection and reserve the test partition for review of the frozen protocol.
 
-## 3. Establish identity and Gaussian smoothing baselines
+### 2C. Use shared evaluation
 
-Use the CDM map directly for identity. Define the domain and boundary handling for Gaussian smoothing, tune its width on validation pairs using the agreed metric, and document the search. Evaluate both methods through the same code and on the same pairs. Freeze the primary metric, physical diagnostics, and baseline selection rule before model comparisons.
+Score predictions against original stored SIDM targets in float64. The primary metric averages image log₁₀ MAE over projections within each halo, then over halos. Report raw and log errors, signed bias, and radial and central diagnostics. Use fixed training-group CDM mass quartiles. Treat array-centered annuli in pixel units as provisional.
 
-## 4. Train the direct U-Net
+## 3. Establish classical baselines
 
-Implement a standard single-input, single-output U-Net for CDM-to-SIDM0.1 regression. Verify tensor shapes, reconstruction to evaluation space, and a small training smoke test before running full experiments. Record architecture, loss, optimizer, seed, checkpoint selection, and data configuration.
+Compare identity, Gaussian smoothing in stored and log₁₀ domains, and a training-only log₁₀ affine fit. Select Gaussian width by the primary metric on the same Fold 1 validation rows used by every method. Record candidate scores, paired halo changes, and the central-region trade-off in [the baseline report](outputs/baselines/findings.md). The test partition stays held out.
 
-## 5. Train the residual U-Net
+## 4. Evaluate a lightweight residual CNN
 
-Use a comparable U-Net to predict the SIDM0.1 minus CDM difference in the agreed common space and add it back to the CDM input. Keep split, model capacity, training budget, and tuning procedure comparable to the direct U-Net where practical. Record differences required by the residual formulation.
+Start future learned-model development with a compact CNN that predicts the standardized residual. Use the frozen split, train-only transforms, and the same validation metrics as the classical methods. Document its capacity, receptive field, and training budget.
+
+## 5. Compare direct and residual U-Nets
+
+Compare a U-Net that predicts standardized SIDM directly with a matched U-Net that predicts the standardized SIDM minus CDM residual. Verify tensor shapes and reconstruction to stored values. Control split, preprocessing, capacity, training budget, checkpoint selection, and tuning effort. Record any differences required by the target formulation. Compare both U-Nets with the lightweight residual CNN and classical baselines through the shared metrics.
 
 ## 6. Compare methods and evaluate physical fidelity
 
-Evaluate the frozen methods on identical test pairs. Compare paired errors against both baselines, include uncertainty at the halo or lineage group level, and show performance by mass and redshift where sample sizes support it. Consider pixel error, radial profiles, aperture statistics, and spatial power spectra. Tie radial and spectral scales to the verified grid conventions. Interpret aperture sums as physical masses only when the pixel quantity and normalization justify that conversion. Report failure cases and trade-offs between pixel accuracy and structural fidelity.
+Evaluate the frozen methods on identical test pairs. Compare paired errors against the classical baselines, include uncertainty at the halo or lineage group level, and show performance by mass and redshift where sample sizes support it. Consider pixel error, radial profiles, aperture statistics, and spatial power spectra. Tie radial and spectral scales to the verified grid conventions. Interpret aperture sums as physical masses only when the pixel quantity and normalization justify that conversion. Report failure cases and trade-offs between pixel accuracy and structural fidelity.
 
 ## 7. Record and report the experiments
 
