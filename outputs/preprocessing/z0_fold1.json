@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "dataset": {
+    "filename": "bahamas_matched.pkl",
+    "sha256": "f86c16868f4b5e42e0c73c802b1f2961cf3bcf3d476f6d8c7fd2dde8ac0b735c"
+  },
+  "split_id": "9a555b2c732a5f27e21fe78111fc907c1abfb99e9a3bdd485c590886234b8c28",
+  "manifest_sha256": "44515fb7989d2ea2bdd47da46f3b70fd64ce37a9d199e89a263357c288617f74",
+  "validation_fold": 1,
+  "partitions": {
+    "train": {
+      "rows": 543,
+      "groups": 181
+    },
+    "validation": {
+      "rows": 135,
+      "groups": 45
+    },
+    "test": {
+      "rows": 171,
+      "groups": 57
+    }
+  },
+  "input": {
+    "name": "CDM+baryons",
+    "channel_index": 0
+  },
+  "target": {
+    "name": "SIDM0.1+baryons",
+    "channel_index": 1
+  },
+  "training_cdm_log10": {
+    "mean": 13.825345607091293,
+    "std": 0.39766552627372237,
+    "pixel_count": 5430000
+  },
+  "transforms": {
+    "fit": "Global mean and population standard deviation of training CDM log10 pixels",
+    "forward": "T(v) = (log10(v) - mean) / std for finite v > 0",
+    "direct_target": "T(SIDM0.1)",
+    "residual_target": "T(SIDM0.1) - T(CDM)",
+    "inverse": "v = 10 ** (mean + std * z), adding T(CDM) to a residual first"
+  },
+  "dtype": {
+    "source": "float64",
+    "fit_forward_and_inverse": "float64",
+    "representation": "float32"
+  },
+  "software": {
+    "python": "3.12.11",
+    "numpy": "2.5.5"
+  },
+  "verification": {
+    "scope": "training CDM only",
+    "pixels": 5430000,
+    "float32_standardized_max_abs_error": 2.3825067518856713e-07,
+    "float64_roundtrip_max_relative_error": 2.220446049250313e-15,
+    "float32_roundtrip_max_relative_error": 2.1815628170607226e-07
+  }
+}

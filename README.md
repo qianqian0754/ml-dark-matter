@@ -4,11 +4,11 @@ This EPFL CS-433 Machine Learning project asks whether a surrogate can predict m
 
 ## Current status
 
-The repository is at the dataset-inspection stage. [src/inspect_data.py](src/inspect_data.py) prints metadata and plots the first mask-selected pair. [data_loading_example.ipynb](data_loading_example.ipynb) shows the original loading and visualization example. Its hard-coded path and kernel name are specific to the author's setup. Splitting, training preprocessing, baselines, models, and physical evaluation are planned in [PROJECT_PLAN.md](PROJECT_PLAN.md).
+The dataset audit, fixed z = 0 split, and preprocessing verification are complete through Phase 2B. The audit report is at `outputs/eda/audit_report.md`. The frozen split in `outputs/splits/z0_manifest.json` assigns 849 eligible pairs from 283 halo groups and keeps all projections of each halo together. Development has five fixed folds. Baselines, models, and physical evaluation are planned in [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 ## Dataset
 
-The local file `data/bahamas_matched.pkl` contains a `(meta, data)` tuple. The repository ignores `data/`, `outputs/`, and `.venv/`. Use the trusted local project copy and keep it out of version control and external services. Loading the pickle materializes the array in memory, so allow extra RAM for Python and plotting beyond the array size.
+The local file `data/bahamas_matched.pkl` contains a `(meta, data)` tuple. The repository ignores `data/` and `.venv/`. Use the trusted local project copy and keep it out of version control and external services. Loading the pickle materializes the array in memory, so allow extra RAM for Python and plotting beyond the array size.
 
 | Property | Verified locally |
 | --- | --- |
@@ -21,7 +21,7 @@ The local file `data/bahamas_matched.pkl` contains a `(meta, data)` tuple. The r
 
 The metadata includes `mask`, `match_id`, `redshift`, `projection`, `log10_M200`, and model-specific fields for identification, matching, and normalization. Exact `match_id` values in the paired rows occur within a single redshift. Halo lineage across snapshots remains unresolved, so the observed keys support grouping projections within a snapshot only. Map units, normalization, pixel scale, and the centering and alignment conventions require confirmation.
 
-## Run the existing inspection
+## Local setup and inspection
 
 From the repository root, use the existing `.venv` if it has NumPy and Matplotlib. For a fresh local environment, run the following with Python 3. The script was verified with Python 3.12.
 
@@ -36,4 +36,17 @@ MPLBACKEND=Agg .venv/bin/python src/inspect_data.py
 
 The script writes to `outputs/first_pair.png`, replacing that generated file if it already exists. The plot uses a shared floor derived from positive pixels in the displayed pair and shows the difference between the plotted log values. This transform is for visualization only.
 
-To run the example notebook locally, select a kernel with NumPy and Matplotlib and point its `filename` variable to the local dataset. Run it only with the trusted pickle.
+The [reference notebook](data_loading_example.ipynb) shows the original loading and visualization. To run it locally, select a kernel with NumPy and Matplotlib and point its `filename` variable to the trusted local dataset.
+
+## Preprocessing
+
+The default run uses Fold 1 for validation (135 pairs, 45 groups) and Folds 2–5 for training (543 pairs, 181 groups). The test partition remains held out (171 pairs, 57 groups). Use `--validation-fold 2` through `--validation-fold 5` to fit a separate transform for another development fold against the same manifest.
+
+```sh
+.venv/bin/python -B -m src.preprocessing
+.venv/bin/python -B -m unittest discover -s tests -v
+```
+
+[The preprocessing module](src/preprocessing.py) reads channels by name and fits a single global mean and population standard deviation to training CDM log₁₀ pixels. Both channels use `T(v) = (log10(v) - mean) / std` on finite, positive stored values. The transform uses no epsilon, clipping, or per-image scaling. The direct target is `T(SIDM0.1)`. The residual target is `T(SIDM0.1) - T(CDM)`, and reconstruction adds back `T(CDM)` before applying the inverse `10 ** (mean + std * z)`.
+
+The command writes fold-specific statistics and precision checks to `outputs/preprocessing/z0_fold1.json` for the default fold. It fits and verifies on training CDM only. The module computes the transform and inverse in float64 and emits float32 representations by default. These operations recover stored pixel values. Physical interpretation still depends on confirmation of units, simulation normalization, pixel scale, centering, and alignment.

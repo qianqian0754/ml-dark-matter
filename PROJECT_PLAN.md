@@ -1,6 +1,6 @@
 # Research and implementation plan
 
-Determine whether a CDM-to-SIDM0.1 surrogate improves on simple baselines while preserving structures and statistics relevant to the scientific question. The current checkpoint is repository inspection and documentation. The next implementation stage is a reproducible dataset audit.
+Determine whether a CDM-to-SIDM0.1 surrogate improves on simple baselines while preserving structures and statistics relevant to the scientific question. The dataset audit, fixed z = 0 split, and preprocessing verification are complete through Phase 2B.
 
 ## Proposed repository structure
 
@@ -9,18 +9,18 @@ Determine whether a CDM-to-SIDM0.1 surrogate improves on simple baselines while 
 | `AGENTS.md`, `README.md`, `PROJECT_PLAN.md` | Project instructions, setup, and research plan |
 | `data_loading_example.ipynb` | Existing reference notebook |
 | `src/inspect_data.py` | Existing metadata inspection and first-pair plot |
-| `src/audit_data.py` | Proposed dataset audit and EDA entry point |
-| `src/split_data.py`, `src/preprocessing.py` | Proposed split manifest and train-fitted transformations |
+| `src/audit_data.py` | Dataset audit and EDA entry point |
+| `src/split_data.py`, `src/preprocessing.py` | Split manifest and train-fitted transformations |
 | `src/baselines.py`, `src/evaluate.py` | Proposed baseline predictors and shared evaluation |
 | `src/models.py`, `src/train.py` | Proposed direct and residual U-Nets and training entry point |
 | `configs/` | Proposed experiment configurations |
-| `data/`, `outputs/` | Ignored local dataset and generated reports, manifests, and run artifacts |
+| `data/`, `outputs/` | Local dataset and generated reports, manifests, and run artifacts |
 
 Names for future modules are provisional. Add files as each phase needs them.
 
 ## 1. Audit the dataset and establish provenance
 
-Add a read-only audit script with a dataset path and output directory. Load the pickle once and scan basic slices in bounded batches. Save a compact, machine-readable summary and exploratory figures under `outputs/`. Reproduce mask coverage, finite-pixel counts, and the 1,108 observed within-snapshot projection groups. Report distributions of map values and CDM–SIDM0.1 differences, including zeros and negative values, with coverage by redshift, projection, and `log10_M200`. Examine pairing, duplicate keys, and candidate lineage fields. Keep this pre-split audit descriptive and use training data for subsequent transform development.
+The read-only audit reproduced 3,324 finite, strictly positive CDM–SIDM0.1 pairs and 1,108 within-snapshot groups with all three projections. The report, error distributions, coverage summaries, and exploratory figures are in `outputs/eda/`. The audit used pooled data for descriptive checks before partitioning.
 
 Resolve or document the following with the dataset provider.
 
@@ -30,7 +30,7 @@ Resolve or document the following with the dataset provider.
 - Scope and meaning of `match_id`, `fof_*`, and `idx_combined_*`, including the availability of a merger tree or stable halo identifier across snapshots.
 - Definition and units of the mass fields used for stratification and reporting.
 
-Deliver the audit report, data-quality findings, and a recommendation for valid group keys and eligible rows. The existing keys establish within-snapshot grouping. Until cross-snapshot lineage is resolved, a pooled split cannot establish independence of haloes across redshifts.
+The audit verified within-snapshot grouping by `(redshift, match_id)`. Cross-snapshot lineage remains unresolved.
 
 ## 2. Define the evaluation split and preprocessing
 
@@ -40,11 +40,15 @@ Use CDM+baryons as input and SIDM0.1+baryons as the target at z = 0. Include row
 
 Assign entire groups to approximately 80% development and 20% held-out test with seed 433. Balance on the recorded CDM-side `log10_M200_cdm` by sorting groups by mass and match ID, dividing the ranks into near-equal blocks, and sampling one test group per block. Within development, assign distinct random fold labels in each successive mass-ordered block of up to five groups. Every development group receives one of five fixed folds.
 
-Run `.venv/bin/python -m src.split_data` from the repository root to generate `outputs/splits/z0_manifest.json`. It records the dataset fingerprint, split configuration, group and row assignments, and group-level mass and count summaries. For rapid experiments, select a development fold for validation and use the other four for training. Use all five rotations when grouped cross-validation is needed. Keep the test partition held out through development. This protocol covers held-out groups at z = 0. A pooled multi-redshift protocol requires separate review and verified halo lineage.
+The frozen manifest at `outputs/splits/z0_manifest.json` records 226 development groups and 57 test groups, along with the dataset fingerprint, split ID, row assignments, and mass summaries. Use all five development rotations when grouped cross-validation is needed. Keep the test partition held out through development. This protocol covers held-out groups at z = 0. A pooled multi-redshift protocol requires separate review and verified halo lineage.
 
 ### 2B. Define and validate preprocessing
 
-Use training data to choose and fit any transform, clipping thresholds, or scaling statistics. Validate how transformations invert back to stored values and document any information lost to clipping. Define how to represent direct predictions and residuals on a common scale. Use validation for method selection and keep test results sealed until the protocol is frozen.
+Use Fold 1 for validation (135 pairs in 45 groups) and Folds 2–5 for training (543 pairs in 181 groups) for initial development. The command `.venv/bin/python -B -m src.preprocessing` reads the frozen manifest and writes the fitted transform and numerical verification to `outputs/preprocessing/`. For another validation fold, refit using only the remaining development folds.
+
+Compute the global mean and population standard deviation in float64 from training CDM log₁₀ pixels. Apply the same transform to CDM and SIDM maps with finite, strictly positive pixels. Use no epsilon, clipping, or per-image scaling. The residual is standardized SIDM minus standardized CDM. Add standardized CDM back before inversion. Use float32 representations by default and invert in float64. Precision checks compare against float64 using training CDM maps.
+
+Inversion returns values on the stored scale. Map units, simulation normalization, pixel scale, centering, alignment, and cross-snapshot lineage remain unresolved. Use validation for future method selection and reserve the test partition for review of the frozen protocol.
 
 ## 3. Establish identity and Gaussian smoothing baselines
 
