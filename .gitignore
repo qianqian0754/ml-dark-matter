@@ -1,10 +1,7 @@
 
-# Research data
+# Raw dataset
 data/
 *.pkl
-
-# Experimental outputs
-outputs/
 
 # Python environment
 .venv/
@@ -12,10 +9,10 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Jupyter Notebook
+# Jupyter
 .ipynb_checkpoints/
 
-# Model checkpoints
+# Large model checkpoints
 *.pt
 *.pth
 *.ckpt
