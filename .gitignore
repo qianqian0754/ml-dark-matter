@@ -1,0 +1,28 @@
+
+# Research data
+data/
+*.pkl
+
+# Experimental outputs
+outputs/
+
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Model checkpoints
+*.pt
+*.pth
+*.ckpt
+
+# Credentials
+.env
+.env.*
+
+# macOS
+.DS_Store
