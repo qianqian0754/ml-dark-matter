@@ -19,7 +19,7 @@ from torch import nn
 
 from src.baselines import EXPECTED_COUNTS, SIGMAS, TIE_TOLERANCE, affine_predictor, gaussian_predictor, identity, write_json
 from src.evaluate import DEFINITIONS, PRIMARY, MapEvaluator, evaluate_validation, group_key, training_mass_boundaries
-from src.models import ResidualCNN
+from src.models import CompactUNet, ResidualCNN
 from src.preprocessing import (
     LogStandardization, iter_pairs, load_frozen_manifest, partition_rows, resolve_channels, restore_target,
 )
@@ -36,6 +36,8 @@ BASELINES = Path("outputs/baselines")
 PREPROCESSING = Path("outputs/preprocessing/z0_fold1.json")
 MANIFEST = Path("outputs/splits/z0_manifest.json")
 DATASET = Path("data/bahamas_matched.pkl")
+PHASE4A = Path("outputs/training/phase4a-fold1-20261126T120012382701Z")
+MODEL_LABELS = {"residual-cnn": "Residual CNN", "direct-unet": "Direct U-Net", "residual-unet": "Residual U-Net"}
 
 
 def set_up_device(requested):
@@ -48,19 +50,24 @@ def set_up_device(requested):
     return torch.device(selected), available
 
 
-def make_model(device):
-    torch.manual_seed(SEED)
-    return ResidualCNN().to(device=device, dtype=torch.float32)
+def make_model(device, architecture="residual-cnn", seed=SEED):
+    torch.manual_seed(seed)
+    model = ResidualCNN() if architecture == "residual-cnn" else CompactUNet(zero_head=architecture == "residual-unet")
+    return model.to(device=device, dtype=torch.float32)
 
 
-def training_tensors(maps, channels, partitions, transform):
-    """Materialize only float32 training CDM and standardized residual tensors."""
+def representation_for(architecture):
+    return "direct" if architecture == "direct-unet" else "residual"
+
+
+def training_tensors(maps, channels, partitions, transform, representation="residual"):
+    """Materialize only float32 training CDM and the requested training target."""
     rows = partitions["train"]
     inputs = np.empty((len(rows), 1, *maps.shape[2:]), dtype=np.float32)
     residuals = np.empty_like(inputs)
     observed = []
     for offset, (row, x, residual) in enumerate(
-        iter_pairs(maps, channels, partitions, "train", transform, representation="residual")
+        iter_pairs(maps, channels, partitions, "train", transform, representation=representation)
     ):
         observed.append(row["row_index"])
         inputs[offset, 0] = x
@@ -78,22 +85,22 @@ def update_batch(model, optimizer, x, residual):
     return loss.detach()
 
 
-def predictor(model, transform, device):
+def predictor(model, transform, device, representation="residual"):
     def predict(images):
         if not images:
             return []
         with torch.inference_mode():
             x = np.stack([transform.forward(image) for image in images])
             residual = model(torch.from_numpy(x[:, None]).to(device)).cpu().numpy()[:, 0]
-        return restore_target(x, residual, transform, "residual")
+        return restore_target(x, residual, transform, representation)
     return predict
 
 
-def verify_agreement(model, x, residual, raw_inputs, raw_targets, transform, device):
+def verify_agreement(model, x, residual, raw_inputs, raw_targets, transform, device, representation="residual"):
     evaluator = MapEvaluator(raw_targets[0].shape)
     with torch.inference_mode():
         standardized_l1 = nn.functional.l1_loss(model(x.to(device)), residual.to(device)).item()
-    predictions = predictor(model, transform, device)(raw_inputs)
+    predictions = predictor(model, transform, device, representation)(raw_inputs)
     log_mae = np.mean([evaluator.score(p, y)[0][PRIMARY] for p, y in zip(predictions, raw_targets, strict=True)])
     scaled = standardized_l1 * transform.std
     if not np.isclose(scaled, log_mae, atol=2e-7, rtol=1e-6):
@@ -102,9 +109,9 @@ def verify_agreement(model, x, residual, raw_inputs, raw_targets, transform, dev
             "absolute_difference": float(abs(scaled - log_mae))}
 
 
-def save_checkpoint(path, model, epoch, score, split_id):
+def save_checkpoint(path, model, epoch, score, split_id, *, seed=SEED, architecture="residual-cnn"):
     torch.save({"model_state": {name: value.detach().cpu() for name, value in model.state_dict().items()},
-                "epoch": epoch, "validation_log10_mae": score, "split_id": split_id, "seed": SEED}, path)
+                "epoch": epoch, "validation_log10_mae": score, "split_id": split_id, "seed": seed, "architecture": architecture}, path)
 
 
 def load_checkpoint(path, model):
@@ -113,11 +120,11 @@ def load_checkpoint(path, model):
     return checkpoint
 
 
-def overfit_eight(inputs, residuals, device):
-    generator = torch.Generator().manual_seed(SEED)
+def overfit_eight(inputs, residuals, device, architecture="residual-cnn", seed=SEED):
+    generator = torch.Generator().manual_seed(seed)
     positions = torch.randperm(len(inputs), generator=generator)[:8]
     x, y = inputs[positions].to(device), residuals[positions].to(device)
-    model = make_model(device)
+    model = make_model(device, architecture, seed)
     optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
     history = []
     for step in range(101):
@@ -176,16 +183,42 @@ def extend_references(score, baseline_dir, validation_rows, split_id, manifest_h
     }, candidates, {"sigma_pixels": sigma, "domain": domain}
 
 
+def load_phase4a_references(validation, split_id, manifest_hash):
+    config = json.loads((PHASE4A / "configuration.json").read_text())
+    indices = [row["row_index"] for row in validation]
+    if (config["split_id"], config["manifest_sha256"], config["validation_row_indices"]) != (
+        split_id, manifest_hash, indices
+    ):
+        raise ValueError("Phase 4A references differ from the frozen validation protocol")
+    files = (("summary", "comparison"), ("pairs", "pair_metrics"), ("groups", "group_metrics"),
+             ("mass", "mass_strata"), ("radial", "radial_diagnostics"))
+    tables = {key: json.loads((PHASE4A / f"{filename}.json").read_text()) for key, filename in files}
+    references = {
+        name: {key: table[name] for key, table in tables.items()}
+        for name in ("Identity", "Accuracy Gaussian", "Structure Gaussian", "Affine")
+    }
+    if any([row["row_index"] for row in method["pairs"]] != indices for method in references.values()):
+        raise ValueError("Stored Phase 4A reference rows differ from the validation fold")
+    return references, config["gaussian_references"]
+
+
 def main():
     started = perf_counter()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda", "mps"), default="auto")
     parser.add_argument("--run-dir", type=Path, default=None)
+    parser.add_argument("--model", choices=tuple(MODEL_LABELS), default="residual-cnn")
+    parser.add_argument("--seed", type=int, default=SEED)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--smoke-only", action="store_true", help="Run the eight-example check and two full-train epochs")
     mode.add_argument("--report-only", action="store_true", help="Rebuild validation analysis from a completed run")
     args = parser.parse_args()
-    run = args.run_dir or Path("outputs/training") / f"phase4a-fold1-{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}"
+    architecture, seed = args.model, args.seed
+    phase = "4A" if (architecture, seed) == ("residual-cnn", SEED) else "4B"
+    run = args.run_dir or Path("outputs/training") / (
+        f"phase{phase.lower()}-fold1-{architecture}-s{seed}-{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}"
+    )
+    representation = representation_for(architecture)
     if args.report_only and args.run_dir is None:
         parser.error("--report-only requires a completed --run-dir")
     if not args.report_only:
@@ -233,10 +266,11 @@ def main():
         checkpoint_path = run / metadata["file"]
         if hashlib.sha256(checkpoint_path.read_bytes()).hexdigest() != metadata["sha256"]:
             raise ValueError("Checkpoint checksum differs from the training run")
-        model = make_model(device)
+        architecture, seed = config.get("architecture", "residual-cnn"), config["seed"]
+        model = make_model(device, architecture, seed)
         checkpoint = load_checkpoint(checkpoint_path, model)
         model.eval()
-        predict = predictor(model, transform, device)
+        predict = predictor(model, transform, device, representation_for(architecture))
         cnn = score(predict, BATCH_SIZE)
         if (checkpoint["epoch"] != metadata["epoch"] or checkpoint["split_id"] != manifest["split_id"]
                 or not np.isclose(cnn["summary"][PRIMARY], metadata["validation_log10_mae"], rtol=0, atol=1e-9)):
@@ -247,34 +281,39 @@ def main():
         affine = json.loads((BASELINES / "affine_coefficients.json").read_text())
         references = {"Identity": score(identity), **gaussians,
                       "Affine": score(affine_predictor(affine["a"], affine["b"]))}
-        write_report(run, {**references, "Residual CNN": cnn}, history, config, metadata, verification,
+        write_report(run, {**references, MODEL_LABELS[architecture]: cnn}, history, config, metadata, verification,
                      maps, channels, predict)
-        print(f"Rebuilt Phase 4A validation report: {run}", flush=True)
+        print(f"Rebuilt validation report: {run}", flush=True)
         return
 
-    references, candidates, gaussian = extend_references(score, BASELINES, validation, manifest["split_id"], manifest_hash)
-    write_json(run / "gaussian_candidates.json", candidates)
-    reference_specs = {
-        "Accuracy Gaussian": gaussian, "Structure Gaussian": {"domain": "raw", "sigma_pixels": 1},
-    }
+    if phase == "4A":
+        references, candidates, gaussian = extend_references(
+            score, BASELINES, validation, manifest["split_id"], manifest_hash
+        )
+        write_json(run / "gaussian_candidates.json", candidates)
+        reference_specs = {
+            "Accuracy Gaussian": gaussian, "Structure Gaussian": {"domain": "raw", "sigma_pixels": 1},
+        }
+    else:
+        references, reference_specs = load_phase4a_references(validation, manifest["split_id"], manifest_hash)
     write_json(run / "gaussian_references.json", {
         key: {"configuration": spec, **references[key]} for key, spec in reference_specs.items()
     })
-    inputs, residuals = training_tensors(maps, channels, partitions, transform)
+    inputs, residuals = training_tensors(maps, channels, partitions, transform, representation)
     verification_started = perf_counter()
-    positions, overfit, reduction = overfit_eight(inputs, residuals, device)
-    smoke_model = make_model(device)
+    positions, overfit, reduction = overfit_eight(inputs, residuals, device, architecture, seed)
+    smoke_model = make_model(device, architecture, seed)
     smoke_opt = torch.optim.Adam(smoke_model.parameters(), lr=LEARNING_RATE)
-    smoke_generator = torch.Generator().manual_seed(SEED)
+    smoke_generator = torch.Generator().manual_seed(seed)
     rows = [partitions["train"][p] for p in positions]
     sample_x = [maps[row["row_index"], channels[0]] for row in rows]
     sample_y = [maps[row["row_index"], channels[1]] for row in rows]
-    agreement = verify_agreement(smoke_model, inputs[positions], residuals[positions], sample_x, sample_y, transform, device)
+    agreement = verify_agreement(smoke_model, inputs[positions], residuals[positions], sample_x, sample_y, transform, device, representation)
     smoke = []
     for epoch in (1, 2):
         loss = train_epoch(smoke_model, smoke_opt, inputs, residuals,
                            torch.randperm(len(inputs), generator=smoke_generator), device)
-        val = score(predictor(smoke_model, transform, device), BATCH_SIZE)["summary"]
+        val = score(predictor(smoke_model, transform, device, representation), BATCH_SIZE)["summary"]
         smoke.append({"epoch": epoch, "training_standardized_l1": loss, "validation_log10_mae": val[PRIMARY]})
         print(f"Smoke {epoch}/2: train L1={loss:.8f}, validation Log MAE={val[PRIMARY]:.8f}", flush=True)
     for parameter in smoke_model.parameters():
@@ -291,9 +330,9 @@ def main():
         return
     del smoke_model, smoke_opt
 
-    model = make_model(device)
+    model = make_model(device, architecture, seed)
     optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
-    generator = torch.Generator().manual_seed(SEED)
+    generator = torch.Generator().manual_seed(seed)
     config = {
         "dataset": dataset, "split_id": manifest["split_id"], "manifest_sha256": manifest_hash,
         "preprocessing_sha256": hashlib.sha256(prep_bytes).hexdigest(), "preprocessing": asdict(transform),
@@ -304,13 +343,14 @@ def main():
         "aggregation": "Per-image metrics averaged across projections per halo, then across halos",
         "radial_geometry": {"center_yx": list(evaluator.center), "bin_edges_pixels": evaluator.edges.tolist(),
                             "pixels_per_annulus": evaluator.counts.tolist(), "provisional": True},
-        "seed": SEED, "shuffle_seed": SEED, "optimizer": "Adam", "adam_betas": optimizer.defaults["betas"],
+        "phase": phase, "architecture": architecture, "representation": representation,
+        "seed": seed, "shuffle_seed": seed, "optimizer": "Adam", "adam_betas": optimizer.defaults["betas"],
         "adam_epsilon": optimizer.defaults["eps"], "weight_decay": optimizer.defaults["weight_decay"],
-        "learning_rate": LEARNING_RATE, "batch_size": BATCH_SIZE, "loss": "Standardized residual L1",
+        "learning_rate": LEARNING_RATE, "batch_size": BATCH_SIZE, "loss": f"Standardized {representation} L1",
         "max_epochs": MAX_EPOCHS, "patience": PATIENCE, "augmentation": False,
         "selection": "Strictly lowest shared halo-averaged validation log10 MAE; ties retain earliest epoch",
         "model": {"channels": model.channels, "kernel": 3, "stride": 1, "padding": "reflect (PyTorch)",
-                  "hidden_activation": "ReLU", "output_activation": "linear", "output_initialization": "zero",
+                  "hidden_activation": "ReLU", "output_activation": "linear", "output_initialization": "zero" if representation == "residual" else "PyTorch Conv2d default",
                   "parameters": sum(p.numel() for p in model.parameters()), "receptive_field": model.receptive_field},
         "training_dtype": "float32", "metric_dtype": "float64",
         "device": str(device), "available_devices": available, "threads": torch.get_num_threads(),
@@ -321,10 +361,14 @@ def main():
         "gaussian_references": reference_specs,
         "gaussian_selection": "Prespecified Phase 3 grid plus log10 widths 4, 5, 6, 8 px. Within 1e-12 dex, "
                               "prefer lower sigma then raw. Raw sigma=1 is fixed by protocol.",
-        "reproduction_command": f"{shlex.quote(sys.executable)} -B -m src.train --device {device.type}",
+        "reproduction_command": f"{shlex.quote(sys.executable)} -B -m src.train --device {device.type} --model {architecture} --seed {seed}",
     }
+    if architecture != "residual-cnn":
+        config["model"].update(output_kernel=1, encoder_sizes=[100, 50], bottleneck_size=25,
+                               upsampling="Bilinear, align_corners=False; reflect 3x3 conv + ReLU",
+                               skip_connections="Channel concatenation")
     write_json(run / "configuration.json", config)
-    initial = score(predictor(model, transform, device), BATCH_SIZE)["summary"][PRIMARY]
+    initial = score(predictor(model, transform, device, representation), BATCH_SIZE)["summary"][PRIMARY]
     history = [{"epoch": 0, "training_standardized_l1": None, "validation_log10_mae": initial,
                 "wall_seconds": 0.0}]
     best_epoch, best_score = 0, float("inf")
@@ -335,10 +379,10 @@ def main():
         loss = train_epoch(model, optimizer, inputs, residuals,
                            torch.randperm(len(inputs), generator=generator), device)
         model.eval()
-        val = score(predictor(model, transform, device), BATCH_SIZE)["summary"][PRIMARY]
+        val = score(predictor(model, transform, device, representation), BATCH_SIZE)["summary"][PRIMARY]
         if val < best_score:
             best_epoch, best_score = epoch, val
-            save_checkpoint(checkpoint_path, model, epoch, val, manifest["split_id"])
+            save_checkpoint(checkpoint_path, model, epoch, val, manifest["split_id"], seed=seed, architecture=architecture)
         history.append({"epoch": epoch, "training_standardized_l1": loss, "validation_log10_mae": val,
                         "wall_seconds": perf_counter() - epoch_started})
         write_json(run / "history.json", history)
@@ -348,7 +392,7 @@ def main():
     training_seconds = perf_counter() - training_started
     checkpoint = load_checkpoint(checkpoint_path, model)
     model.eval()
-    final_predictor = predictor(model, transform, device)
+    final_predictor = predictor(model, transform, device, representation)
     cnn = score(final_predictor, BATCH_SIZE)
     if (checkpoint["split_id"] != manifest["split_id"] or checkpoint["epoch"] != best_epoch
             or not np.isclose(cnn["summary"][PRIMARY], best_score, rtol=0, atol=1e-9)):
@@ -368,9 +412,9 @@ def main():
         checkpoint_metadata["cuda_peak_allocated_bytes"] = torch.cuda.max_memory_allocated(device)
     write_json(run / "checkpoint.json", checkpoint_metadata)
 
-    write_report(run, {**references, "Residual CNN": cnn}, history, config, checkpoint_metadata, verification,
+    write_report(run, {**references, MODEL_LABELS[architecture]: cnn}, history, config, checkpoint_metadata, verification,
                  maps, channels, final_predictor)
-    print(f"Finished Phase 4A: {run}", flush=True)
+    print(f"Finished Phase {phase}: {run}", flush=True)
 
 
 if __name__ == "__main__":

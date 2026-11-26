@@ -1,0 +1,72 @@
+{
+  "Identity": {
+    "pairs": 135,
+    "groups": 45,
+    "log10_mae": 0.09424996164102147,
+    "log10_rmse": 0.14317779079593823,
+    "raw_mae": 24749670662297.61,
+    "raw_rmse": 63806584213872.664,
+    "signed_bias": 36838723626.28912,
+    "radial_profile_mae": 22620611661086.453,
+    "central_log10_mae": 0.07767812194181294,
+    "central_signed_annular_error": 145085699973580.25,
+    "pooled_log10_rmse": 0.14450710917203144,
+    "pooled_raw_rmse": 66052887639949.65
+  },
+  "Accuracy Gaussian": {
+    "pairs": 135,
+    "groups": 45,
+    "log10_mae": 0.08356771328643761,
+    "log10_rmse": 0.12288961675133635,
+    "raw_mae": 20776203035744.82,
+    "raw_rmse": 57148664963466.01,
+    "signed_bias": -5462491310607.718,
+    "radial_profile_mae": 47572174886153.01,
+    "central_log10_mae": 0.2547996988593939,
+    "central_signed_annular_error": -677444706519319.4,
+    "pooled_log10_rmse": 0.12438944522833714,
+    "pooled_raw_rmse": 58971701772347.945
+  },
+  "Structure Gaussian": {
+    "pairs": 135,
+    "groups": 45,
+    "log10_mae": 0.09200499334699624,
+    "log10_rmse": 0.1369481117707004,
+    "raw_mae": 22938864499968.316,
+    "raw_rmse": 54399254949987.4,
+    "signed_bias": 36838723626.29743,
+    "radial_profile_mae": 20935868892191.4,
+    "central_log10_mae": 0.0667936429880947,
+    "central_signed_annular_error": -44336454746222.97,
+    "pooled_log10_rmse": 0.13847255581273174,
+    "pooled_raw_rmse": 56842933388741.23
+  },
+  "Affine": {
+    "pairs": 135,
+    "groups": 45,
+    "log10_mae": 0.09421058140140338,
+    "log10_rmse": 0.14134780680231482,
+    "raw_mae": 24687523707434.97,
+    "raw_rmse": 61463712641598.45,
+    "signed_bias": -5870575107914.0205,
+    "radial_profile_mae": 32630214973846.95,
+    "central_log10_mae": 0.08183133499094286,
+    "central_signed_annular_error": -146457286749856.44,
+    "pooled_log10_rmse": 0.1425887420457289,
+    "pooled_raw_rmse": 63632352287298.66
+  },
+  "Direct U-Net": {
+    "pairs": 135,
+    "groups": 45,
+    "log10_mae": 0.07442800904378627,
+    "log10_rmse": 0.11338434948354502,
+    "raw_mae": 18737127772486.87,
+    "raw_rmse": 49622799765536.18,
+    "signed_bias": -4771011431537.045,
+    "radial_profile_mae": 22008090228628.09,
+    "central_log10_mae": 0.07509098627228014,
+    "central_signed_annular_error": -104136736798874.78,
+    "pooled_log10_rmse": 0.11498220826758575,
+    "pooled_raw_rmse": 52049685530895.67
+  }
+}

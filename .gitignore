@@ -17,6 +17,10 @@ __pycache__/
 *.pth
 *.ckpt
 
+# New diagnostic map panels are local until the provider confirms sharing terms
+outputs/training/**/validation_examples.png
+outputs/training/**/representative_maps.png
+
 # Credentials
 .env
 .env.*

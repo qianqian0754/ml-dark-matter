@@ -12,9 +12,9 @@ COLORS = {
 }
 
 
-def compare_results(methods):
+def compare_results(methods, model_name="Residual CNN"):
     """Match halo scores by key and retain the direction of each paired difference."""
-    cnn = methods["Residual CNN"]
+    cnn = methods[model_name]
     indices = [row["row_index"] for row in cnn["pairs"]]
     paired = {}
     summaries = {}
@@ -22,7 +22,7 @@ def compare_results(methods):
         if [row["row_index"] for row in result["pairs"]] != indices:
             raise ValueError(f"Validation coverage differs from CNN for {method}")
         summaries[method] = dict(result["summary"])
-        if method == "Residual CNN":
+        if method == model_name:
             continue
         groups = {group_key(row): row for row in result["groups"]}
         entries = [
@@ -63,7 +63,7 @@ def select_examples(cnn_pairs, gaussian_pairs):
     return selections
 
 
-def plot_examples(run, examples, gaussian_spec, maps, channels, predict):
+def plot_examples(run, examples, gaussian_spec, maps, channels, predict, model_name):
     import matplotlib.pyplot as plt
 
     cdm, sidm = channels
@@ -83,7 +83,7 @@ def plot_examples(run, examples, gaussian_spec, maps, channels, predict):
         axes[i, 0].set_ylabel(f"{example['selection']}\nRow {example['row_index']} · p{example['projection']}\n"
                              f"Map {example[PRIMARY]:.3f} · center {example['central_log10_mae']:.3f} dex",
                              rotation=0, ha="right", va="center")
-    for ax, title in zip(axes[0], ("CDM", "SIDM0.1", "Accuracy\nGaussian", "Residual CNN", "CNN − target")):
+    for ax, title in zip(axes[0], ("CDM", "SIDM0.1", "Accuracy\nGaussian", model_name, "Model − target")):
         ax.set_title(title)
     for ax in axes.flat:
         ax.set(xticks=[], yticks=[])
@@ -93,7 +93,7 @@ def plot_examples(run, examples, gaussian_spec, maps, channels, predict):
     plt.close(fig)
 
 
-def plot_diagnostics(run, methods, history, config, metadata, verification):
+def plot_diagnostics(run, methods, history, config, metadata, verification, model_name):
     import matplotlib.pyplot as plt
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), layout="constrained")
@@ -106,7 +106,7 @@ def plot_diagnostics(run, methods, history, config, metadata, verification):
     axes[0].set(xlabel="Epoch", ylabel="Error (dex)")
     axes[1].plot([r["update"] for r in verification["overfit_history"]],
                  [r["standardized_l1"] for r in verification["overfit_history"]])
-    axes[1].set(xlabel="Adam update", ylabel="Standardized residual L1", title="Eight training pairs")
+    axes[1].set(xlabel="Adam update", ylabel="Standardized target L1", title="Eight training pairs")
     axes[0].legend(frameon=False)
     for ax in axes:
         ax.grid(alpha=0.2)
@@ -118,13 +118,13 @@ def plot_diagnostics(run, methods, history, config, metadata, verification):
     radius = (edges[1:] + edges[:-1]) / 2
     for method, result in methods.items():
         radial = result["radial"]
-        axes[0].plot(radius, radial["prediction"]["mean"], label=method, color=COLORS[method])
+        axes[0].plot(radius, radial["prediction"]["mean"], label=method, color=COLORS.get(method, COLORS["Residual CNN"]))
         signed = radial["signed_error"]
-        axes[1].plot(radius, signed["mean"], color=COLORS[method])
-        if method == "Residual CNN":
-            axes[1].fill_between(radius, signed["p25"], signed["p75"], color=COLORS[method], alpha=0.18,
-                                 label="CNN halo IQR")
-    axes[0].plot(radius, methods["Residual CNN"]["radial"]["target"]["mean"], "k--", label="SIDM0.1")
+        axes[1].plot(radius, signed["mean"], color=COLORS.get(method, COLORS["Residual CNN"]))
+        if method == model_name:
+            axes[1].fill_between(radius, signed["p25"], signed["p75"], color=COLORS.get(method, COLORS["Residual CNN"]), alpha=0.18,
+                                 label="Model halo IQR")
+    axes[0].plot(radius, methods[model_name]["radial"]["target"]["mean"], "k--", label="SIDM0.1")
     axes[0].set(yscale="log", ylabel="Mean annular value (stored values)")
     axes[1].set_ylabel("Prediction minus target (stored values)")
     axes[1].axhline(0, color="0.5", lw=1)
@@ -139,8 +139,9 @@ def write_report(run, methods, history, config, metadata, verification, maps, ch
     import matplotlib
     matplotlib.use("Agg")
 
-    summaries, paired = compare_results(methods)
-    examples = select_examples(methods["Residual CNN"]["pairs"], methods["Accuracy Gaussian"]["pairs"])
+    model_name = next(reversed(methods))
+    summaries, paired = compare_results(methods, model_name)
+    examples = select_examples(methods[model_name]["pairs"], methods["Accuracy Gaussian"]["pairs"])
     write_json(run / "comparison.json", summaries)
     write_json(run / "paired_improvements.json", paired)
     write_json(run / "validation_examples.json", examples)
@@ -148,12 +149,12 @@ def write_report(run, methods, history, config, metadata, verification, maps, ch
                           ("mass", "mass_strata.json"), ("radial", "radial_diagnostics.json")):
         write_json(run / filename, {name: result[key] for name, result in methods.items()})
     gaussian = config["gaussian_references"]["Accuracy Gaussian"]
-    plot_examples(run, examples, gaussian, maps, channels, predict)
-    plot_diagnostics(run, methods, history, config, metadata, verification)
+    plot_examples(run, examples, gaussian, maps, channels, predict, model_name)
+    plot_diagnostics(run, methods, history, config, metadata, verification, model_name)
 
-    cnn = summaries["Residual CNN"]
+    cnn = summaries[model_name]
     lines = [
-        "# Phase 4A residual CNN · Fold 1 validation",
+        f"# Phase {config.get('phase', '4A')} {model_name} · Fold 1 validation",
         "",
         "All methods scored the same 135 pairs in 45 halo groups. Training used 543 pairs in 181 groups. "
         "The 171 pairs in the held-out partition were reserved.",
@@ -176,7 +177,7 @@ def write_report(run, methods, history, config, metadata, verification, maps, ch
         "",
         "## Paired validation results",
         "",
-        "| Reference | CNN relative log MAE reduction | Halos improved | Median gain (dex) | Gain IQR (dex) |",
+        "| Reference | Model relative log MAE reduction | Halos improved | Median gain (dex) | Gain IQR (dex) |",
         "| --- | ---: | ---: | ---: | --- |",
     ]
     for method, info in paired.items():
@@ -186,7 +187,7 @@ def write_report(run, methods, history, config, metadata, verification, maps, ch
     lines += [
         "",
         "| Training-defined mass quartile | Validation halos | Identity | Accuracy Gaussian | "
-        "Structure Gaussian | Affine | Residual CNN |",
+        f"Structure Gaussian | Affine | {model_name} |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for i in range(4):
@@ -214,7 +215,7 @@ def write_report(run, methods, history, config, metadata, verification, maps, ch
         "",
         "## Interpretation and limitations",
         "",
-        f"The CNN's whole-map log MAE was {cnn[PRIMARY]:.6f} dex, and its central log MAE "
+        f"The {model_name}'s whole-map log MAE was {cnn[PRIMARY]:.6f} dex, and its central log MAE "
         f"was {cnn['central_log10_mae']:.6f} dex. The accuracy Gaussian central error was "
         f"{summaries['Accuracy Gaussian']['central_log10_mae']:.6f} dex and the structure Gaussian central error "
         f"was {summaries['Structure Gaussian']['central_log10_mae']:.6f} dex. Its own central signed error was "
@@ -228,10 +229,10 @@ def write_report(run, methods, history, config, metadata, verification, maps, ch
         "validation fold and checkpoint selection.",
         "",
         "[Learning curves](learning_curves.png) · [Radial profiles](radial_profiles.png) · "
-        "[Validation examples](validation_examples.png) · [Gaussian grid](gaussian_candidates.json)",
+        "[Validation examples](validation_examples.png) · [Gaussian references](gaussian_references.json)",
         "",
         "Reproduce from the repository root with `.venv/bin/python -B -m src.train --device "
-        f"{config['device']}`. The run creates a new timestamped directory.",
+        f"{config['device']} --model {config.get('architecture', 'residual-cnn')} --seed {config['seed']}`. The run creates a new timestamped directory.",
     ]
     if "mps_driver_bytes_at_checkpoint_evaluation" in metadata:
         lines.insert(lines.index("## Interpretation and limitations") - 1,

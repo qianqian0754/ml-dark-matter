@@ -4,7 +4,7 @@ This EPFL CS-433 Machine Learning project asks whether a surrogate can predict m
 
 ## Current status
 
-The dataset audit, fixed z = 0 split, preprocessing verification, and Fold 1 classical baselines are complete. The audit report is at `outputs/eda/audit_report.md`. The frozen split in `outputs/splits/z0_manifest.json` assigns 849 eligible pairs from 283 halo groups and keeps all projections of each halo together. Development has five fixed folds. Future model comparisons are planned in [PROJECT_PLAN.md](PROJECT_PLAN.md).
+The dataset audit, fixed z = 0 split, preprocessing verification, classical baselines, and three-seed Fold 1 model comparison are complete. The audit report is at `outputs/eda/audit_report.md`. The frozen split in `outputs/splits/z0_manifest.json` assigns 849 eligible pairs from 283 halo groups and keeps all projections of each halo together. Development has five fixed folds. See the [Phase 4B findings](outputs/training/phase4b-fold1-20261126T125116Z/findings.md) and [project plan](PROJECT_PLAN.md).
 
 ## Dataset
 
@@ -54,3 +54,16 @@ The command writes fold-specific statistics and precision checks to `outputs/pre
 ## Classical baselines
 
 After running preprocessing, run `.venv/bin/python -B -m src.baselines` to evaluate identity, Gaussian smoothing, and log-space affine regression on Fold 1. The [findings report](outputs/baselines/findings.md) summarizes the validation results. The held-out test partition remains reserved.
+
+## Phase 4B training
+
+The controlled comparison uses the frozen Fold 1 artifacts and a PyTorch environment. From the repository root, run the fixed matrix with `bash scripts/run_phase4b.sh mps` or select `cuda` on a GPU allocation with a preconfigured PyTorch environment. Set `PYTHON` to the environment's Python executable when it differs from `.venv/bin/python`. Each model and seed writes its own run directory. The launcher reuses the archived residual CNN seed-433 run. On a cluster, use the allocation and scheduling procedures verified for that environment.
+
+To run an individual job on an allocated GPU and consolidate a complete suite directory:
+
+```sh
+python -B -m src.train --device cuda --model direct-unet --seed 433 --run-dir "$suite/direct-unet-s433"
+python -B -m src.phase4b "$suite"
+```
+
+The accepted model names are `direct-unet`, `residual-unet`, and `residual-cnn`. See [the launcher](scripts/run_phase4b.sh) for the required seed matrix and directory names. The report uses saved checkpoints for local-only map panels and leaves the test partition reserved.

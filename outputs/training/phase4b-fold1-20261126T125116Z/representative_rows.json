@@ -1,0 +1,50 @@
+[
+  {
+    "selection": "Near median learned log MAE",
+    "row_index": 422,
+    "match_id": "z0.000_104",
+    "projection": 1,
+    "mean_log10_mae": {
+      "residual-cnn": 0.06813541034729896,
+      "direct-unet": 0.06916214527255618,
+      "residual-unet": 0.0683074488241033
+    },
+    "residual_unet_central_log10_mae": 0.05934338861799384
+  },
+  {
+    "selection": "Largest residual U-Net gain vs direct",
+    "row_index": 272,
+    "match_id": "z0.000_214",
+    "projection": 0,
+    "mean_log10_mae": {
+      "residual-cnn": 0.08379126233392743,
+      "direct-unet": 0.0803074240886542,
+      "residual-unet": 0.0786295432192216
+    },
+    "residual_unet_central_log10_mae": 0.10221197127790665
+  },
+  {
+    "selection": "Smallest residual U-Net gain vs direct",
+    "row_index": 804,
+    "match_id": "z0.000_269",
+    "projection": 2,
+    "mean_log10_mae": {
+      "residual-cnn": 0.11768334674035563,
+      "direct-unet": 0.11590429474983238,
+      "residual-unet": 0.11832883465814985
+    },
+    "residual_unet_central_log10_mae": 0.10827291554655316
+  },
+  {
+    "selection": "High residual U-Net central error",
+    "row_index": 245,
+    "match_id": "z0.000_290",
+    "projection": 0,
+    "mean_log10_mae": {
+      "residual-cnn": 0.0721021976269679,
+      "direct-unet": 0.07150916114118616,
+      "residual-unet": 0.07275017811154305
+    },
+    "residual_unet_central_log10_mae": 0.17841671868852307
+  }
+]

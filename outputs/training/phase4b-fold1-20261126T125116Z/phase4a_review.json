@@ -1,0 +1,21 @@
+{
+  "git_baseline": "9e9176e",
+  "tracked_phase4a_files_verified": [
+    "configuration.json",
+    "history.json",
+    "checkpoint.json",
+    "findings.md",
+    "pair_metrics.json",
+    "comparison.json"
+  ],
+  "initial_reporting_failure": "The reporting module import failed after the checkpoint was saved and reloaded; report-only then regenerated validation artifacts without training.",
+  "checkpoint_sha256": "397983d69edbe380de3f3ff7f9a045ee565651e61bd331fe891ca17afaccbb7f",
+  "selected_epoch": 58,
+  "epochs_completed": 73,
+  "saved_mps_log10_mae": 0.07537796958520859,
+  "independent_cpu_log10_mae": 0.07537796957754579,
+  "max_abs_per_pair_log10_mae_difference": 4.519977642170048e-09,
+  "validation_pairs": 135,
+  "validation_halos": 45,
+  "partition": "Fold 1 validation"
+}

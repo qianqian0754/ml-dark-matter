@@ -1,6 +1,6 @@
 # Research and implementation plan
 
-Determine whether a CDM-to-SIDM0.1 surrogate improves on simple baselines while preserving structures and statistics relevant to the scientific question. The audit, fixed z = 0 split, preprocessing, shared evaluation, classical baselines, and initial Fold 1 residual CNN experiment are complete.
+Determine whether a CDM-to-SIDM0.1 surrogate improves on simple baselines while preserving structures and statistics relevant to the scientific question. The audit, fixed z = 0 split, preprocessing, shared evaluation, classical baselines, and controlled Fold 1 learned-model comparison are complete through Phase 4B.
 
 ## Proposed repository structure
 
@@ -12,7 +12,7 @@ Determine whether a CDM-to-SIDM0.1 surrogate improves on simple baselines while 
 | `src/audit_data.py` | Dataset audit and EDA entry point |
 | `src/split_data.py`, `src/preprocessing.py` | Split manifest and train-fitted transformations |
 | `src/baselines.py`, `src/evaluate.py` | Classical baseline predictors and shared evaluation |
-| `src/models.py`, `src/train.py` | Lightweight residual CNN and Phase 4A training entry point |
+| `src/models.py`, `src/train.py`, `src/phase4b.py` | Residual CNN, shared compact U-Net, training and comparison entry points |
 | `configs/` | Proposed experiment configurations |
 | `data/`, `outputs/` | Local dataset and generated reports, manifests, and run artifacts |
 
@@ -66,7 +66,9 @@ The five-layer residual CNN has 28,353 parameters and an 11 × 11 pixel receptiv
 
 ## 5. Compare direct and residual U-Nets
 
-Compare a U-Net that predicts standardized SIDM directly with a matched U-Net that predicts the standardized SIDM minus CDM residual. Verify tensor shapes and reconstruction to stored values. Control split, preprocessing, capacity, training budget, checkpoint selection, and tuning effort. Record any differences required by the target formulation. Compare both U-Nets with the lightweight residual CNN and classical baselines through the shared metrics.
+Phase 4B completed both 129,553-parameter U-Nets and the lightweight residual CNN at seeds 433–435 on frozen Fold 1. The comparison retained the Phase 4A CNN checkpoint at seed 433. Direct and residual U-Nets used the same backbone and different output initialization. Both U-Nets reduced whole-map log₁₀ MAE versus the CNN at every matched seed. Three-seed means were 0.074329 dex for direct U-Net, 0.074686 dex for residual U-Net, and 0.075155 dex for the CNN. Residual U-Net had the lowest mean central and annular errors among learned models. The structure Gaussian still had lower central and annular errors.
+
+The [Phase 4B findings](outputs/training/phase4b-fold1-20261126T125116Z/findings.md) record per-seed budgets and diagnostics. Phase 4C should address the head-initialization difference and the central-error trade-off on development data. The test partition remains reserved.
 
 ## 6. Compare methods and evaluate physical fidelity
 
