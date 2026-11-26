@@ -1,6 +1,6 @@
 # Research and implementation plan
 
-Determine whether a CDM-to-SIDM0.1 surrogate improves on simple baselines while preserving structures and statistics relevant to the scientific question. The audit, fixed z = 0 split, preprocessing, shared evaluation, and Fold 1 classical baseline experiments are complete.
+Determine whether a CDM-to-SIDM0.1 surrogate improves on simple baselines while preserving structures and statistics relevant to the scientific question. The audit, fixed z = 0 split, preprocessing, shared evaluation, classical baselines, and initial Fold 1 residual CNN experiment are complete.
 
 ## Proposed repository structure
 
@@ -12,7 +12,7 @@ Determine whether a CDM-to-SIDM0.1 surrogate improves on simple baselines while 
 | `src/audit_data.py` | Dataset audit and EDA entry point |
 | `src/split_data.py`, `src/preprocessing.py` | Split manifest and train-fitted transformations |
 | `src/baselines.py`, `src/evaluate.py` | Classical baseline predictors and shared evaluation |
-| `src/models.py`, `src/train.py` | Proposed lightweight residual CNN, direct and residual U-Nets, and training entry point |
+| `src/models.py`, `src/train.py` | Lightweight residual CNN and Phase 4A training entry point |
 | `configs/` | Proposed experiment configurations |
 | `data/`, `outputs/` | Local dataset and generated reports, manifests, and run artifacts |
 
@@ -60,7 +60,9 @@ Compare identity, Gaussian smoothing in stored and log₁₀ domains, and a trai
 
 ## 4. Evaluate a lightweight residual CNN
 
-Start future learned-model development with a compact CNN that predicts the standardized residual. Use the frozen split, train-only transforms, and the same validation metrics as the classical methods. Document its capacity, receptive field, and training budget.
+Phase 4A added log₁₀ Gaussian widths of 4, 5, 6, and 8 pixels to the frozen Fold 1 comparison. Log₁₀ σ = 3 remained the accuracy reference, and raw-space σ = 1 served as the structure reference.
+
+The five-layer residual CNN has 28,353 parameters and an 11 × 11 pixel receptive field. It predicts a standardized residual and reconstructs a stored-scale SIDM map through the frozen inverse transform. With seed 433, Adam, and validation-based early stopping, epoch 58 of 73 achieved 0.075378 dex halo-averaged log₁₀ MAE. The accuracy Gaussian achieved 0.083568 dex. The structure Gaussian had lower central and annular errors than the CNN. The [Phase 4A report](outputs/training/phase4a-fold1-20261126T120012382701Z/findings.md) records numerical checks, full validation metrics, and the structure trade-off. The test partition remains held out.
 
 ## 5. Compare direct and residual U-Nets
 

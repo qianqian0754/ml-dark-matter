@@ -100,8 +100,9 @@ def summarize_groups(pairs):
     ]
 
 
-def evaluate_validation(maps, channels, rows, predictor, evaluator, mass_boundaries, *, validation_fold=1):
-    """Evaluate validation rows for the specified development fold."""
+def evaluate_validation(maps, channels, rows, predictor, evaluator, mass_boundaries, *,
+                        validation_fold=1, batch_size=None):
+    """Score single-image predictors or batched predictors on development validation."""
     if not rows or any(
         row["partition"] != "validation" or row["outer_partition"] != "development"
         or row["development_fold"] != validation_fold for row in rows
@@ -112,15 +113,22 @@ def evaluate_validation(maps, channels, rows, predictor, evaluator, mass_boundar
     cdm, sidm = channels
     pairs = []
     group_profiles = defaultdict(list)
-    for row in rows:
-        index = row["row_index"]
-        try:
-            scores, profiles = evaluator.score(predictor(maps[index, cdm]), maps[index, sidm])
-        except ValueError as exc:
-            raise ValueError(f"Evaluation failed for source row {index}: {exc}") from exc
-        quartile = int(np.searchsorted(mass_boundaries, row[MASS_FIELD], side="right")) + 1
-        pairs.append({**row, "mass_quartile": quartile, **scores})
-        group_profiles[group_key(row)].append(profiles)
+    step = batch_size if batch_size is not None else 1
+    if step < 1:
+        raise ValueError("Evaluation batch size must be positive")
+    for start in range(0, len(rows), step):
+        members = rows[start:start + step]
+        inputs = [maps[row["row_index"], cdm] for row in members]
+        predictions = predictor(inputs) if batch_size is not None else [predictor(inputs[0])]
+        for row, prediction in zip(members, predictions, strict=True):
+            index = row["row_index"]
+            try:
+                scores, profiles = evaluator.score(prediction, maps[index, sidm])
+            except ValueError as exc:
+                raise ValueError(f"Evaluation failed for source row {index}: {exc}") from exc
+            quartile = int(np.searchsorted(mass_boundaries, row[MASS_FIELD], side="right")) + 1
+            pairs.append({**row, "mass_quartile": quartile, **scores})
+            group_profiles[group_key(row)].append(profiles)
     groups = summarize_groups(pairs)
     radial = {}
     for key in ("prediction", "target", "signed_error"):
