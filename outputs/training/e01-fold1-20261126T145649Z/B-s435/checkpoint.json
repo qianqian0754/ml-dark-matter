@@ -1,0 +1,14 @@
+{
+  "file": "best.pt",
+  "sha256": "5eda3b611d93c17067768674132925b5602861d57277cc1245c0d0b04598024b",
+  "bytes": 525045,
+  "epoch": 80,
+  "epochs_completed": 95,
+  "validation_log10_mae": 0.07442363261059812,
+  "reloaded_log10_mae": 0.07442363261059812,
+  "early_stopped": true,
+  "training_wall_seconds": 288.6853345419513,
+  "elapsed_through_evaluation_seconds": 303.16871037508827,
+  "process_peak_rss_bytes": 1692319744,
+  "mps_driver_bytes_at_checkpoint_evaluation": 1306001408
+}

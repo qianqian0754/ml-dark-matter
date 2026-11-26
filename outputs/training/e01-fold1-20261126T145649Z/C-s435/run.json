@@ -1,0 +1,10 @@
+{
+  "experiment_id": "E01-C",
+  "phase": "E01",
+  "architecture": "residual-unet",
+  "representation": "residual",
+  "head_init": "default",
+  "seed": 435,
+  "device": "mps",
+  "mode": "train"
+}

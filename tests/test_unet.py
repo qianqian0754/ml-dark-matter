@@ -76,6 +76,31 @@ class UNetTests(unittest.TestCase):
         np.testing.assert_allclose(predictor(residual, self.transform, self.device)([image])[0], image, rtol=2e-7)
         self.assertGreater(torch.count_nonzero(direct.head.weight).item(), 0)
 
+    def test_head_initialization_is_independent_of_formulation(self):
+        image = self.maps.maps[0, 0]
+        for init in ("default", "zero"):
+            direct, residual = [make_model(self.device, arch, 434, init)
+                                for arch in ("direct-unet", "residual-unet")]
+            for name, weights in direct.state_dict().items():
+                torch.testing.assert_close(weights, residual.state_dict()[name], rtol=0, atol=0)
+            self.assertEqual(sum(p.numel() for p in direct.parameters()), 129553)
+            if init == "zero":
+                self.assertEqual(torch.count_nonzero(direct.head.weight).item(), 0)
+                self.assertEqual(torch.count_nonzero(direct.head.bias).item(), 0)
+                np.testing.assert_allclose(
+                    predictor(direct, self.transform, self.device, "direct")([image]),
+                    10 ** self.transform.mean, rtol=2e-7)
+                np.testing.assert_allclose(
+                    predictor(residual, self.transform, self.device, "residual")([image])[0],
+                    image, rtol=2e-7)
+            else:
+                self.assertGreater(torch.count_nonzero(direct.head.weight).item(), 0)
+                d = predictor(direct, self.transform, self.device, "direct")([image])[0]
+                r = predictor(residual, self.transform, self.device, "residual")([image])[0]
+                np.testing.assert_allclose(r / d, image / 10 ** self.transform.mean, rtol=2e-7)
+        with self.assertRaisesRegex(ValueError, "zero head"):
+            make_model(self.device, "residual-cnn", 434, "default")
+
     def test_targets_gradients_inverse_shared_metrics_and_holdout(self):
         cdm, sidm = self.maps.maps[0]
         for name in ("direct-unet", "residual-unet"):

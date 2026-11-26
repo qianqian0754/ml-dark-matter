@@ -9,6 +9,7 @@ from pathlib import Path
 import platform
 import resource
 import shlex
+import subprocess
 import sys
 from time import perf_counter
 
@@ -50,10 +51,32 @@ def set_up_device(requested):
     return torch.device(selected), available
 
 
-def make_model(device, architecture="residual-cnn", seed=SEED):
+def resolve_head_init(architecture, head_init=None):
+    if architecture not in MODEL_LABELS or head_init not in (None, "default", "zero"):
+        raise ValueError("Unknown architecture or head initialization")
+    if architecture == "residual-cnn" and head_init == "default":
+        raise ValueError("The archived residual CNN protocol requires a zero head")
+    return head_init or ("default" if architecture == "direct-unet" else "zero")
+
+
+def make_model(device, architecture="residual-cnn", seed=SEED, head_init=None):
+    head_init = resolve_head_init(architecture, head_init)
     torch.manual_seed(seed)
-    model = ResidualCNN() if architecture == "residual-cnn" else CompactUNet(zero_head=architecture == "residual-unet")
+    model = ResidualCNN() if architecture == "residual-cnn" else CompactUNet(zero_head=head_init == "zero")
     return model.to(device=device, dtype=torch.float32)
+
+
+def code_provenance():
+    result = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=False)
+    return {
+        "git_head": result.stdout.strip() if result.returncode == 0 else None,
+        "source_sha256": {
+            str(path): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in sorted(Path("src").glob("*.py"))
+            if path.name in {"train.py", "models.py", "evaluate.py", "preprocessing.py", "split_data.py",
+                             "training_report.py", "baselines.py", "audit_data.py"}
+        },
+    }
 
 
 def representation_for(architecture):
@@ -109,9 +132,10 @@ def verify_agreement(model, x, residual, raw_inputs, raw_targets, transform, dev
             "absolute_difference": float(abs(scaled - log_mae))}
 
 
-def save_checkpoint(path, model, epoch, score, split_id, *, seed=SEED, architecture="residual-cnn"):
+def save_checkpoint(path, model, epoch, score, split_id, *, seed=SEED, architecture="residual-cnn", head_init=None):
     torch.save({"model_state": {name: value.detach().cpu() for name, value in model.state_dict().items()},
-                "epoch": epoch, "validation_log10_mae": score, "split_id": split_id, "seed": seed, "architecture": architecture}, path)
+                "epoch": epoch, "validation_log10_mae": score, "split_id": split_id, "seed": seed, "architecture": architecture,
+                "head_init": resolve_head_init(architecture, head_init)}, path)
 
 
 def load_checkpoint(path, model):
@@ -120,11 +144,11 @@ def load_checkpoint(path, model):
     return checkpoint
 
 
-def overfit_eight(inputs, residuals, device, architecture="residual-cnn", seed=SEED):
+def overfit_eight(inputs, residuals, device, architecture="residual-cnn", seed=SEED, head_init=None):
     generator = torch.Generator().manual_seed(seed)
     positions = torch.randperm(len(inputs), generator=generator)[:8]
     x, y = inputs[positions].to(device), residuals[positions].to(device)
-    model = make_model(device, architecture, seed)
+    model = make_model(device, architecture, seed, head_init)
     optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
     history = []
     for step in range(101):
@@ -209,12 +233,22 @@ def main():
     parser.add_argument("--run-dir", type=Path, default=None)
     parser.add_argument("--model", choices=tuple(MODEL_LABELS), default="residual-cnn")
     parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--head-init", choices=("default", "zero"))
+    parser.add_argument("--experiment-id", choices=("E01-A", "E01-B", "E01-C", "E01-D"))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--smoke-only", action="store_true", help="Run the eight-example check and two full-train epochs")
     mode.add_argument("--report-only", action="store_true", help="Rebuild validation analysis from a completed run")
     args = parser.parse_args()
     architecture, seed = args.model, args.seed
-    phase = "4A" if (architecture, seed) == ("residual-cnn", SEED) else "4B"
+    head_init = resolve_head_init(architecture, args.head_init)
+    if args.experiment_id:
+        expected = {
+            "E01-A": ("direct-unet", "default"), "E01-B": ("direct-unet", "zero"),
+            "E01-C": ("residual-unet", "default"), "E01-D": ("residual-unet", "zero"),
+        }
+        if (architecture, head_init) != expected[args.experiment_id] or seed not in (433, 434, 435):
+            parser.error("Model, head initialization, and seed must match the E01 protocol")
+    phase = "E01" if args.experiment_id else "4A" if (architecture, seed) == ("residual-cnn", SEED) else "4B"
     run = args.run_dir or Path("outputs/training") / (
         f"phase{phase.lower()}-fold1-{architecture}-s{seed}-{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}"
     )
@@ -225,6 +259,14 @@ def main():
         run.mkdir(parents=True, exist_ok=False)
 
     device, available = set_up_device(args.device)
+    if args.experiment_id and device.type != "mps":
+        parser.error("E01 uses the Apple MPS backend")
+    if not args.report_only:
+        write_json(run / "run.json", {
+            "experiment_id": args.experiment_id, "phase": phase, "architecture": architecture,
+            "representation": representation, "head_init": head_init, "seed": seed,
+            "device": str(device), "mode": "smoke" if args.smoke_only else "train",
+        })
     print(f"Training device: {device}", flush=True)
     meta, maps, dataset = load_audited_dataset(DATASET)
     manifest, manifest_hash = load_frozen_manifest(MANIFEST, dataset["sha256"])
@@ -267,7 +309,8 @@ def main():
         if hashlib.sha256(checkpoint_path.read_bytes()).hexdigest() != metadata["sha256"]:
             raise ValueError("Checkpoint checksum differs from the training run")
         architecture, seed = config.get("architecture", "residual-cnn"), config["seed"]
-        model = make_model(device, architecture, seed)
+        head_init = config.get("head_init")
+        model = make_model(device, architecture, seed, head_init)
         checkpoint = load_checkpoint(checkpoint_path, model)
         model.eval()
         predict = predictor(model, transform, device, representation_for(architecture))
@@ -301,8 +344,8 @@ def main():
     })
     inputs, residuals = training_tensors(maps, channels, partitions, transform, representation)
     verification_started = perf_counter()
-    positions, overfit, reduction = overfit_eight(inputs, residuals, device, architecture, seed)
-    smoke_model = make_model(device, architecture, seed)
+    positions, overfit, reduction = overfit_eight(inputs, residuals, device, architecture, seed, head_init)
+    smoke_model = make_model(device, architecture, seed, head_init)
     smoke_opt = torch.optim.Adam(smoke_model.parameters(), lr=LEARNING_RATE)
     smoke_generator = torch.Generator().manual_seed(seed)
     rows = [partitions["train"][p] for p in positions]
@@ -330,7 +373,7 @@ def main():
         return
     del smoke_model, smoke_opt
 
-    model = make_model(device, architecture, seed)
+    model = make_model(device, architecture, seed, head_init)
     optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
     generator = torch.Generator().manual_seed(seed)
     config = {
@@ -344,13 +387,15 @@ def main():
         "radial_geometry": {"center_yx": list(evaluator.center), "bin_edges_pixels": evaluator.edges.tolist(),
                             "pixels_per_annulus": evaluator.counts.tolist(), "provisional": True},
         "phase": phase, "architecture": architecture, "representation": representation,
+        "experiment_id": args.experiment_id, "head_init": head_init, "scheduler": "none",
+        "loss_weights": {"l1": 1.0}, "code_provenance": code_provenance(),
         "seed": seed, "shuffle_seed": seed, "optimizer": "Adam", "adam_betas": optimizer.defaults["betas"],
         "adam_epsilon": optimizer.defaults["eps"], "weight_decay": optimizer.defaults["weight_decay"],
         "learning_rate": LEARNING_RATE, "batch_size": BATCH_SIZE, "loss": f"Standardized {representation} L1",
         "max_epochs": MAX_EPOCHS, "patience": PATIENCE, "augmentation": False,
         "selection": "Strictly lowest shared halo-averaged validation log10 MAE; ties retain earliest epoch",
         "model": {"channels": model.channels, "kernel": 3, "stride": 1, "padding": "reflect (PyTorch)",
-                  "hidden_activation": "ReLU", "output_activation": "linear", "output_initialization": "zero" if representation == "residual" else "PyTorch Conv2d default",
+                  "hidden_activation": "ReLU", "output_activation": "linear", "output_initialization": "zero" if head_init == "zero" else "PyTorch Conv2d default",
                   "parameters": sum(p.numel() for p in model.parameters()), "receptive_field": model.receptive_field},
         "training_dtype": "float32", "metric_dtype": "float64",
         "device": str(device), "available_devices": available, "threads": torch.get_num_threads(),
@@ -363,6 +408,9 @@ def main():
                               "prefer lower sigma then raw. Raw sigma=1 is fixed by protocol.",
         "reproduction_command": f"{shlex.quote(sys.executable)} -B -m src.train --device {device.type} --model {architecture} --seed {seed}",
     }
+    config["reproduction_command"] += f" --head-init {head_init}"
+    if args.experiment_id:
+        config["reproduction_command"] += f" --experiment-id {args.experiment_id}"
     if architecture != "residual-cnn":
         config["model"].update(output_kernel=1, encoder_sizes=[100, 50], bottleneck_size=25,
                                upsampling="Bilinear, align_corners=False; reflect 3x3 conv + ReLU",
@@ -382,7 +430,7 @@ def main():
         val = score(predictor(model, transform, device, representation), BATCH_SIZE)["summary"][PRIMARY]
         if val < best_score:
             best_epoch, best_score = epoch, val
-            save_checkpoint(checkpoint_path, model, epoch, val, manifest["split_id"], seed=seed, architecture=architecture)
+            save_checkpoint(checkpoint_path, model, epoch, val, manifest["split_id"], seed=seed, architecture=architecture, head_init=head_init)
         history.append({"epoch": epoch, "training_standardized_l1": loss, "validation_log10_mae": val,
                         "wall_seconds": perf_counter() - epoch_started})
         write_json(run / "history.json", history)
