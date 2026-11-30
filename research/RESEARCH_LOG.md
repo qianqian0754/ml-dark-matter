@@ -22,6 +22,10 @@
 7. **Interpretation.** Zero direct heads start from a constant decoded map. Zero residual heads start from CDM. Equal heads across formulations leave this difference in initial predictions. The magnitude of the early replay differences on MPS was comparable to the small whole-map initialization effects. The repeated seeds use the same validation halos.
 8. **Decision.** Pending human review, retain A and the structure Gaussian as references. Consider confirming the contrasts on another fixed development fold before optimizing training. Keep the held-out test partition reserved.
 
+## D01 · Initial benchmark and model diagnostics
+
+D01 consolidated the classical baselines and all 15 completed learned runs on the frozen development Fold 1. CPU checkpoint replay agreed with archived per-map log MAE within 1.47 × 10⁻⁸ dex. The direct/default U-Net led whole-map log MAE, and the structure Gaussian led central and radial profile errors. The replay measured weaker correction amplitude and adjacent-pixel variation across learned models. The next decision is which structural fidelity criterion to confirm alongside whole-map log MAE on another development fold. [Research overview](RESEARCH_OVERVIEW.md) · [Decision report](../outputs/diagnostics/d01-fold1-20261130/findings.md)
+
 ## Refresh and reproduce
 
 Run from the repository root.

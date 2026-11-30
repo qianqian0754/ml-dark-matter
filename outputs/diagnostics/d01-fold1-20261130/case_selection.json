@@ -1,0 +1,41 @@
+[
+  {
+    "case": "typical_identity_discrepancy",
+    "selection_method": "Identity",
+    "metric": "log10_mae",
+    "halo": [
+      0.0,
+      "z0.000_171"
+    ],
+    "halo_score": 0.0887045263222222,
+    "row_index": 767,
+    "projection_score": 0.09106644909300256,
+    "panel_seed": 433
+  },
+  {
+    "case": "direct_default_whole_map_failure",
+    "selection_method": "A \u00b7 Direct/default",
+    "metric": "log10_mae",
+    "halo": [
+      0.0,
+      "z0.000_77"
+    ],
+    "halo_score": 0.10994187019228469,
+    "row_index": 659,
+    "projection_score": 0.11878463877827068,
+    "panel_seed": 433
+  },
+  {
+    "case": "direct_default_central_failure",
+    "selection_method": "A \u00b7 Direct/default",
+    "metric": "central_log10_mae",
+    "halo": [
+      0.0,
+      "z0.000_256"
+    ],
+    "halo_score": 0.1606907201491894,
+    "row_index": 293,
+    "projection_score": 0.16596561998871204,
+    "panel_seed": 433
+  }
+]

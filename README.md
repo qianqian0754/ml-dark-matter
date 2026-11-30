@@ -4,6 +4,8 @@ This EPFL CS-433 Machine Learning project asks whether a surrogate can predict m
 
 ## Current status
 
+The [research overview](research/RESEARCH_OVERVIEW.md) consolidates the frozen Fold 1 benchmark, model diagnostics, and decisions pending review.
+
 The dataset audit, fixed z = 0 split, preprocessing verification, classical baselines, and three-seed Fold 1 model comparison are complete. The audit report is at `outputs/eda/audit_report.md`. The frozen split in `outputs/splits/z0_manifest.json` assigns 849 eligible pairs from 283 halo groups and keeps all projections of each halo together. Development has five fixed folds. See the [Phase 4B findings](outputs/training/phase4b-fold1-20261126T125116Z/findings.md) and [project plan](PROJECT_PLAN.md).
 
 ## Dataset

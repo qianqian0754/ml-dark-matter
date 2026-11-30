@@ -1,6 +1,6 @@
 # Current research status
 
-The project tests whether CDM maps can predict SIDM0.1 maps accurately while preserving central and radial structure. E00 and E01 are complete and ready for human review.
+The project tests whether CDM maps can predict SIDM0.1 maps accurately while preserving central and radial structure. The [research overview](RESEARCH_OVERVIEW.md) summarizes D01's consolidated benchmark, validation diagnostics and decisions pending review. E00 and E01 provide the archived training evidence.
 
 ## Frozen protocol
 

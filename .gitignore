@@ -27,3 +27,6 @@ outputs/training/**/representative_maps.png
 
 # macOS
 .DS_Store
+
+# D01 comparison panels contain dataset-derived maps
+outputs/diagnostics/**/map_panels/
