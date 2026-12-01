@@ -72,33 +72,33 @@ The accepted model names are `direct-unet`, `residual-unet`, and `residual-cnn`.
 
 ## Configured experiments on Kuma
 
-The first batch is [E02](configs/E02-z0-learning-curve.json). It uses the direct/default U-Net, CUDA, seed 433 and the frozen Fold 1 validation set. Its 25%, 50%, 75% and 100% training subsets are nested whole-halo selections. The 100% run is the matched CUDA control. See the [research overview](research/RESEARCH_OVERVIEW.md#e02-training-data-size) for the scope and feasibility evidence.
+The [E02 performance and fidelity batch](configs/E02-performance-fidelity.json) compares fixed-rate L1, cosine annealing, and central L1 weights of 0.01 and 0.05. All runs use the direct/default U-Net, CUDA, seed 433 and the full frozen z = 0 Fold 1 training and validation sets. The earlier [training-size configuration](configs/E02-z0-learning-curve.json) remains available.
 
 ### Local Mac
 
 Run from the project root. The SSH name below is the existing Kuma login entry in the local SSH config. The first command lists the files without connecting. Reuse the same snapshot ID throughout, and choose a new ID for later code changes or a failed transfer.
 
 ```sh
-bash scripts/sync_to_cluster.sh --dry-run kuma.hpc.epfl.ch e02-v1
-bash scripts/sync_to_cluster.sh kuma.hpc.epfl.ch e02-v1
+bash scripts/sync_to_cluster.sh --dry-run kuma.hpc.epfl.ch e02-fidelity-v1
+bash scripts/sync_to_cluster.sh kuma.hpc.epfl.ch e02-fidelity-v1
 ```
 
 Sync creates a separate checksum-verified snapshot under `/home/qili/ml-project2/.snapshots/`. Each submitted task runs from that snapshot. The project dataset link, Git checkout and existing results stay in their original locations.
 
 ### Kuma terminal in VS Code Remote SSH
 
-Run verification first. It submits one short Slurm job and returns after completion. Check its output for the dataset fingerprint checks, Python, dependencies and CUDA runtime, actual CUDA computation and GPU, finite-gradient training, preprocessing/evaluation agreement, and checkpoint reload. It checks the historical E01-A seed-433 checkpoint if available in the original archive, or if given its absolute path as an argument. A checkout without that file still tests reloading the new smoke checkpoint.
+Run verification first. It submits one short Slurm job using E02-D's central weight of 0.05 and returns after completion. Check its output for the dataset fingerprint checks, Python, dependencies and CUDA runtime, actual CUDA computation and GPU, finite-gradient training, preprocessing/evaluation agreement, and checkpoint reload. It checks the historical E01-A seed-433 checkpoint if available in the original archive, or if given its absolute path as an argument. A checkout without that file still tests reloading the new smoke checkpoint.
 
 ```sh
-cd /home/qili/ml-project2/.snapshots/e02-v1
+cd /home/qili/ml-project2/.snapshots/e02-fidelity-v1
 bash -l scripts/verify_cluster.sh
 ```
 
 After verification passes, submit the four independent jobs. The second argument is the maximum number of concurrent one-GPU tasks. Use a lower value if needed for your allocation. The output ID defaults to the config ID. To retry a failed submission or preserve a previous batch, give a new output ID as the third argument.
 
 ```sh
-bash -l scripts/submit_experiment.sh E02-z0-learning-curve 4
-JOB=$(cut -d';' -f1 /home/qili/ml-project2/outputs/experiments/E02-z0-learning-curve/logs/slurm_job_id)
+bash -l scripts/submit_experiment.sh E02-performance-fidelity 4
+JOB=$(cut -d';' -f1 /home/qili/ml-project2/outputs/experiments/E02-performance-fidelity/logs/slurm_job_id)
 squeue -j "$JOB"
 sacct -j "$JOB" --format=JobID,State,Elapsed,ExitCode
 ```
@@ -110,14 +110,14 @@ CUDA training and verification run in Slurm allocations. Per-task training logs 
 After all jobs reach a terminal state, retrieve the batch into a new local directory. Add `--dry-run` before the host to preview transfer. The default excludes checkpoints. Use `--checkpoints` to retrieve them explicitly. The optional third positional argument is a new local output ID for a second retrieval.
 
 ```sh
-bash scripts/sync_results.sh kuma.hpc.epfl.ch E02-z0-learning-curve
-.venv/bin/python -B -m src.experiment_report consolidate outputs/experiments/E02-z0-learning-curve
+bash scripts/sync_results.sh kuma.hpc.epfl.ch E02-performance-fidelity
+.venv/bin/python -B -m src.experiment_report consolidate outputs/experiments/E02-performance-fidelity
 .venv/bin/python -B -m src.experiment_index
 ```
 
-Open `outputs/experiments/E02-z0-learning-curve/REPORT.md`. The batch also contains `results.csv`, the two figures requested in the configuration, and `metadata.json` with the batch settings and snapshot fingerprint. Each run stores `run.json` with its exact row selection, transform, metrics, halo records and checkpoint selection, plus `history.json` and its execution log. Checkpoints stay on the training machine by default. Rerun consolidation to regenerate the report from compact records. For a saved checkpoint validation replay on the original backend, use `python -B -m src.train --config <original-json> --run-id <run-id> --batch-dir <batch-dir> --report-only`.
+Open `outputs/experiments/E02-performance-fidelity/REPORT.md`. The batch also contains `results.csv`, the two figures requested in the configuration, and `metadata.json` with the batch settings and snapshot fingerprint. Each run stores `run.json` with its exact row selection, transform, metrics, halo records and checkpoint selection, plus `history.json` and its execution log. Checkpoints stay on the training machine by default. Rerun consolidation to regenerate the report from compact records. For a saved checkpoint validation replay on the original backend, use `python -B -m src.train --config <original-json> --run-id <run-id> --batch-dir <batch-dir> --report-only`.
 
-Configured training fits preprocessing and mass quartiles on the selected training halos, supports all five frozen folds, and uses the shared evaluator and validation checkpoint rule. The report separates dataset, fold, backend and protocol fields in the results table. Fixed-weight epoch-end training log MAE uses unaugmented inputs and is logged periodically. Online standardized L1 is stored separately. The historical commands still use their archived output format.
+Configured training fits preprocessing and mass quartiles on the selected training halos, supports all five frozen folds, and uses the shared evaluator and validation checkpoint rule. The report separates dataset, fold, backend and protocol fields in the results table. The training-dynamics figure compares unweighted whole-map log MAE on training and validation. Online training objectives are logged separately. The radial figure uses the selected checkpoint's mean annular profile and average absolute annular error, with radii in pixels. The historical commands still use their archived output format.
 
 ### Historical output archival plan
 

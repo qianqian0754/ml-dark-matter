@@ -12,8 +12,9 @@ DEFAULTS = {
     "augmentation": "none", "architecture": "residual-cnn", "head_init": None,
     "seed": 433, "learning_rate": 0.001, "batch_size": 16, "max_epochs": 100,
     "patience": 15, "scheduler": "none", "device": "auto", "train_score_every": 5,
+    "central_loss_weight": 0.0,
 }
-FIGURES = ("learning_curve", "training_dynamics")
+FIGURES = ("learning_curve", "training_dynamics", "radial_structure")
 
 
 def valid_id(value):
@@ -26,7 +27,8 @@ def read_spec(path):
 
 def validate_spec(spec):
     required = {"experiment_id", "question", "design", "decision", "runs"}
-    if not isinstance(spec, dict) or not required <= spec.keys() or spec.keys() - required - {"defaults", "figures", "augmentation_justification"}:
+    optional = {"defaults", "figures", "augmentation_justification", "reference_run"}
+    if not isinstance(spec, dict) or not required <= spec.keys() or spec.keys() - required - optional:
         raise ValueError("Expected experiment_id, question, design, decision, and runs, with optional defaults and figures")
     if not valid_id(spec["experiment_id"]) or any(not isinstance(spec[k], str) or not spec[k].strip()
                                                   for k in ("question", "design", "decision")):
@@ -50,6 +52,8 @@ def validate_spec(spec):
             raise ValueError("Record the physical justification before configuring D4 augmentation")
     if len({r["id"] for r in spec["runs"]}) != len(spec["runs"]):
         raise ValueError("Duplicate run IDs")
+    if "reference_run" in spec and spec["reference_run"] not in [r["id"] for r in spec["runs"]]:
+        raise ValueError("reference_run must name a configured run")
     return spec
 
 
@@ -78,6 +82,9 @@ def validate_settings(settings):
             raise ValueError(f"{key} must be finite and positive")
     if settings["train_fraction"] > 1:
         raise ValueError("train_fraction must be at most one")
+    weight = settings["central_loss_weight"]
+    if type(weight) not in (int, float) or not math.isfinite(weight) or weight < 0:
+        raise ValueError("central_loss_weight must be finite and nonnegative")
 
 
 def run_settings(spec, run_id):

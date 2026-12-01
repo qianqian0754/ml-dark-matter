@@ -102,9 +102,25 @@ def training_tensors(maps, channels, partitions, transform, representation="resi
     return torch.from_numpy(inputs), torch.from_numpy(residuals)
 
 
-def update_batch(model, optimizer, x, residual):
+def central_weighted_l1(evaluator, weight, device):
+    """Use the evaluator's innermost annulus on standardized predictions."""
+    if weight == 0:
+        return nn.functional.l1_loss
+    central = np.flatnonzero(evaluator.radial_pixels.ravel())[evaluator.central]
+    indices = torch.as_tensor(central, device=device)
+    denominator = 1 + weight
+
+    def loss(prediction, target):
+        error = (prediction - target).abs()
+        center = error.flatten(-2).index_select(-1, indices)
+        return error.mean() / denominator + (weight / denominator) * center.mean()
+
+    return loss
+
+
+def update_batch(model, optimizer, x, residual, *, criterion=nn.functional.l1_loss):
     optimizer.zero_grad(set_to_none=True)
-    loss = nn.functional.l1_loss(model(x), residual)
+    loss = criterion(model(x), residual)
     loss.backward()
     optimizer.step()
     return loss.detach()
@@ -168,7 +184,7 @@ def overfit_eight(inputs, residuals, device, architecture="residual-cnn", seed=S
 
 
 def train_epoch(model, optimizer, inputs, residuals, indices, device, *, batch_size=BATCH_SIZE,
-                augmentation_rng=None, check_gradients=False):
+                augmentation_rng=None, check_gradients=False, criterion=nn.functional.l1_loss):
     model.train()
     losses = []
     for batch in indices.split(batch_size):
@@ -177,7 +193,7 @@ def train_epoch(model, optimizer, inputs, residuals, indices, device, *, batch_s
             from src.training_data import augment_pair
             codes = torch.randint(8, (len(batch),), generator=augmentation_rng).tolist()
             x, y = augment_pair(x, y, codes)
-        loss = update_batch(model, optimizer, x.to(device), y.to(device))
+        loss = update_batch(model, optimizer, x.to(device), y.to(device), criterion=criterion)
         if check_gradients and any(p.grad is None or not torch.isfinite(p.grad).all().item()
                                    for p in model.parameters()):
             raise ValueError("Missing or nonfinite training gradients")
@@ -191,11 +207,13 @@ def train_epoch(model, optimizer, inputs, residuals, indices, device, *, batch_s
 def fit_model(model, optimizer, inputs, targets, device, seed, score, save_best, record, *,
               batch_size=BATCH_SIZE, max_epochs=MAX_EPOCHS, patience=PATIENCE, augmentation_rng=None,
               scheduler=None, training_score=None, train_score_every=0, check_gradients=False,
-              record_updates=False):
+              record_updates=False, criterion=nn.functional.l1_loss):
     """Shared seeded optimization and validation-based checkpoint selection."""
     generator = torch.Generator().manual_seed(seed)
     model.eval()
-    history = [{"epoch": 0, "training_standardized_l1": None, "validation_log10_mae": score(),
+    objective_key = ("training_standardized_l1" if criterion is nn.functional.l1_loss
+                     else "training_central_weighted_objective")
+    history = [{"epoch": 0, objective_key: None, "validation_log10_mae": score(),
                 "wall_seconds": 0.0}]
     best_epoch, best_score, updates = 0, float("inf"), 0
     started = perf_counter()
@@ -204,7 +222,7 @@ def fit_model(model, optimizer, inputs, targets, device, seed, score, save_best,
         lr = optimizer.param_groups[0]["lr"]
         loss = train_epoch(model, optimizer, inputs, targets, torch.randperm(len(inputs), generator=generator),
                            device, batch_size=batch_size, augmentation_rng=augmentation_rng,
-                           check_gradients=check_gradients)
+                           check_gradients=check_gradients, criterion=criterion)
         updates += (len(inputs) + batch_size - 1) // batch_size
         model.eval()
         val = score()
@@ -212,7 +230,7 @@ def fit_model(model, optimizer, inputs, targets, device, seed, score, save_best,
             best_epoch, best_score = epoch, val
             save_best(epoch, val)
         stop = epoch - best_epoch >= patience
-        row = {"epoch": epoch, "training_standardized_l1": loss, "validation_log10_mae": val}
+        row = {"epoch": epoch, objective_key: loss, "validation_log10_mae": val}
         if record_updates:
             row.update(optimizer_updates=updates, learning_rate=lr)
         if train_score_every and (epoch % train_score_every == 0 or stop or epoch == max_epochs):
@@ -222,7 +240,7 @@ def fit_model(model, optimizer, inputs, targets, device, seed, score, save_best,
         row["wall_seconds"] = perf_counter() - epoch_started
         history.append(row)
         record(history)
-        print(f"Epoch {epoch:3}: train L1={loss:.8f} val Log MAE={val:.8f} best={best_score:.8f} @ {best_epoch}",
+        print(f"Epoch {epoch:3}: {objective_key}={loss:.8f} val Log MAE={val:.8f} best={best_score:.8f} @ {best_epoch}",
               flush=True)
         if stop:
             break

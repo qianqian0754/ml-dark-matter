@@ -20,7 +20,7 @@ from src.preprocessing import (
 )
 from src.split_data import load_audited_dataset
 from src.train import (
-    DATASET, MANIFEST, PREPROCESSING, code_provenance, fit_model, load_checkpoint, make_model,
+    DATASET, MANIFEST, PREPROCESSING, central_weighted_l1, code_provenance, fit_model, load_checkpoint, make_model,
     predictor, representation_for, resolve_head_init, save_checkpoint, set_up_device, training_tensors, verify_agreement,
 )
 from src.training_data import select_training
@@ -94,11 +94,12 @@ def training_log_mae(maps, channels, rows, predict, batch_size):
     return float(total / len(rows))
 
 
-def run_training(path, config, smoke, legacy_checkpoint, report_only):
+def run_training(path, config, smoke, legacy_checkpoint, report_only, save_radial):
     device, _ = set_up_device(config["device"])
     maps, channels, partitions, transform, protocol = data_context(config)
     train, validation = partitions["train"], partitions["validation"]
     evaluator = MapEvaluator(maps.shape[2:])
+    central_weight = config["central_loss_weight"]
     config |= protocol | {
         "device": str(device), "optimizer": "Adam", "loss_weights": {"l1": 1.0},
         "loss": f"Standardized {config['representation']} L1", "metrics": DEFINITIONS,
@@ -110,6 +111,9 @@ def run_training(path, config, smoke, legacy_checkpoint, report_only):
                               "platform": platform.platform(), "cuda_runtime": torch.version.cuda},
         "code_provenance": code_provenance(),
     }
+    if central_weight:
+        config["loss"] += " with normalized central weighting"
+        config["loss_weights"]["central_l1"] = central_weight
     model = make_model(device, config["architecture"], config["seed"], config["head_init"])
     model.eval()
     config["model"] = {"channels": list(model.channels), "parameters": sum(p.numel() for p in model.parameters()),
@@ -121,10 +125,11 @@ def run_training(path, config, smoke, legacy_checkpoint, report_only):
     predict = predictor(model, transform, device, config["representation"])
     batch_size = config["batch_size"]
 
-    def score():
+    def score(include_radial_mae=False):
         return evaluate_validation(maps, channels, validation, predict, evaluator,
                                    protocol["training_mass_quartile_boundaries"],
-                                   validation_fold=config["validation_fold"], batch_size=batch_size)
+                                   validation_fold=config["validation_fold"], batch_size=batch_size,
+                                   include_radial_mae=include_radial_mae)
 
     checkpoint_path = path / "best.pt"
     record_path = path / "run.json"
@@ -139,10 +144,12 @@ def run_training(path, config, smoke, legacy_checkpoint, report_only):
             raise ValueError("Saved checkpoint hash mismatch")
         saved = load_checkpoint(checkpoint_path, model)
         verify_checkpoint(saved, config, record["checkpoint"]["epoch"])
-        result = score()
+        result = score(save_radial)
         if not np.isclose(result["summary"][PRIMARY], record["summary"][PRIMARY], atol=1e-8, rtol=0):
             raise ValueError("Saved checkpoint does not reproduce the run")
         record.update(summary=result["summary"], halos=result["groups"])
+        if save_radial:
+            record["radial"] = result["radial"]
         atomic_json(record_path, record)
         return
 
@@ -186,10 +193,11 @@ def run_training(path, config, smoke, legacy_checkpoint, report_only):
         patience=config["patience"], augmentation_rng=augmentation_rng, scheduler=scheduler,
         training_score=lambda: training_log_mae(maps, channels, train, predict, batch_size),
         train_score_every=config["train_score_every"], check_gradients=smoke, record_updates=True,
+        criterion=central_weighted_l1(evaluator, central_weight, device),
     )
     saved = load_checkpoint(checkpoint_path, model)
     verify_checkpoint(saved, config, best)
-    result = score()
+    result = score(save_radial)
     if not np.isclose(result["summary"][PRIMARY], best_score, atol=1e-8, rtol=0):
         raise ValueError("Best checkpoint replay disagrees with validation")
     checkpoint = {"file": checkpoint_path.name, "sha256": digest(checkpoint_path),
@@ -201,10 +209,11 @@ def run_training(path, config, smoke, legacy_checkpoint, report_only):
         checkpoint["cuda_peak_allocated_bytes"] = torch.cuda.max_memory_allocated(device)
         checkpoint["cuda_peak_reserved_bytes"] = torch.cuda.max_memory_reserved(device)
     if smoke:
-        verification["finite_gradients"] = True
-        verification["checkpoint_reloaded"] = True
+        verification.update(finite_gradients=True, checkpoint_reloaded=True, central_loss_weight=central_weight)
     record.update(status="smoke-passed" if smoke else "complete", checkpoint=checkpoint,
                   summary=result["summary"], halos=result["groups"])
+    if save_radial:
+        record["radial"] = result["radial"]
     if smoke:
         record["verification"] = verification
     atomic_json(record_path, record)
@@ -247,8 +256,9 @@ def main():
         "representation": representation_for(architecture),
     }
     path = args.batch_dir / "runs" / settings["id"]
+    save_radial = "radial_structure" in spec.get("figures", [])
     if args.report_only:
-        return run_training(path, config, False, None, True)
+        return run_training(path, config, False, None, True, save_radial)
     if not args.smoke_only:
         metadata = json.loads((args.batch_dir / "metadata.json").read_text())
         for key in ("spec_sha256", "snapshot_sha256"):
@@ -260,9 +270,9 @@ def main():
         if args.execution_log:
             with (path / "execution.log").open("x", buffering=1) as handle:
                 with redirect_stdout(handle), redirect_stderr(handle):
-                    run_training(path, config, args.smoke_only, args.legacy_checkpoint, False)
+                    run_training(path, config, args.smoke_only, args.legacy_checkpoint, False, save_radial)
         else:
-            run_training(path, config, args.smoke_only, args.legacy_checkpoint, False)
+            run_training(path, config, args.smoke_only, args.legacy_checkpoint, False, save_radial)
     except (Exception, KeyboardInterrupt):
         record_path = path / "run.json"
         failure = json.loads(record_path.read_text())

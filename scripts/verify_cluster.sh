@@ -4,7 +4,7 @@ if [[ ${1:-} != --worker ]]; then cd "$(dirname "$0")/.."; fi
 source scripts/cluster_common.sh
 check_snapshot
 
-config=configs/E02-z0-learning-curve.json
+config=configs/E02-performance-fidelity.json
 snapshot=${PWD##*/}
 check_id "$snapshot"
 verification="$KUMA_PROJECT/outputs/cluster-verification/$snapshot"
@@ -36,7 +36,7 @@ PY
     if [[ $# == 1 ]]; then args=(--legacy-checkpoint "$1"); else
         echo "Historical E01-A checkpoint absent; verifying checkpoint reload from this smoke run."
     fi
-    python -B -m src.train --config "$config" --run-id z0-100 --batch-dir "$attempt" \
+    python -B -m src.train --config "$config" --run-id E02-D --batch-dir "$attempt" \
         --smoke-only "${args[@]}"
     exit 0
 fi

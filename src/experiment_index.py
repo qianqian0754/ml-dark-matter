@@ -28,7 +28,7 @@ RUN_FIELDS = (
     "experiment_id", "run_id", "configuration_id", "e01_arm", *CONFIG_FIELDS, "seed",
     "best_epoch", "actual_epochs", *METRICS, "training_seconds", "software_versions", "code_provenance",
     "run_directory", "checkpoint_reference", "checkpoint_sha256", "checkpoint_available", "status",
-    "dataset_scope", "training_fraction", "training_halos", "optimizer_updates",
+    "dataset_scope", "training_fraction", "training_halos", "optimizer_updates", "central_loss_weight",
 )
 
 
@@ -145,6 +145,7 @@ def index_compact_run(path, root, record):
         if checkpoint_file else None,
         "software_versions": config.get("software_versions"), "code_provenance": config.get("code_provenance"),
         "dataset_scope": config["scope"], "training_fraction": config["train_fraction"],
+        "central_loss_weight": config.get("central_loss_weight", 0.0),
         "training_halos": config.get("training_halos"), "optimizer_updates": checkpoint.get("optimizer_updates"),
     }
     signature = {key: row[key] for key in CONFIG_FIELDS}

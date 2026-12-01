@@ -49,8 +49,10 @@ def collect(path, metadata):
             entry["id"], spec["experiment_id"], metadata["spec_sha256"], metadata["snapshot_sha256"]
         ):
             raise ValueError(f"Run provenance differs from the prepared batch: {record}")
+        # Compact records produced before central weighting used plain L1.
+        recorded_settings = {"central_loss_weight": 0.0} | config
         for key, value in run_settings(spec, entry["id"]).items():
-            if key not in {"id", "head_init", "device"} and config[key] != value:
+            if key not in {"id", "head_init", "device"} and recorded_settings[key] != value:
                 raise ValueError(f"Run {entry['id']} differs in {key}")
         archive = index_compact_run(run_path, path, result)
         archive.update(run_id=entry["id"], execution_log=log_reference)
@@ -63,11 +65,38 @@ def matched_series(spec, rows):
     for row in rows:
         signature = tuple(row[k] for k in (
             "dataset_fingerprint", "split_id", "validation_fold", "dataset_scope", "device", "seed",
-            "architecture", "head_initialization", "augmentation", "optimizer", "scheduler",
+            "architecture", "head_initialization", "augmentation", "optimizer", "scheduler", "central_loss_weight",
             "batch_size", "learning_rate", "max_epochs", "patience", "software_versions",
         )) + (run_settings(spec, row["run_id"])["subset_seed"],)
         series[signature].append(row)
     return list(series.values())
+
+
+def plot_radial_structure(plt, path, dest, rows):
+    chart, axes = plt.subplots(1, 2, figsize=(10, 3.8), layout="constrained")
+    reference = None
+    for row in rows:
+        record = json.loads((path / "runs" / row["run_id"] / "run.json").read_text())
+        config = record["configuration"]
+        geometry, radial = config["radial_geometry"], record["radial"]
+        edges = geometry["bin_edges_pixels"]
+        radii = [(left + right) / 2 for left, right in zip(edges[:-1], edges[1:], strict=True)]
+        target = radial["target"]["mean"]
+        signature = (config["dataset"], config["validation_row_indices"], geometry, target)
+        if reference is None:
+            reference = signature
+            axes[0].plot(radii, target, "k--", label="SIDM target")
+        elif signature != reference:
+            raise ValueError("Radial comparison requires identical validation targets and geometry")
+        [curve] = axes[0].plot(radii, radial["prediction"]["mean"], label=row["run_id"])
+        axes[1].plot(radii, radial["absolute_error"]["mean"], color=curve.get_color())
+    axes[0].set(yscale="log", ylabel="Mean annular profile (stored values)")
+    axes[1].set(ylabel="Annular profile MAE (stored values)")
+    for ax in axes:
+        ax.set_xlabel("Array-centered radius (pixels)")
+    axes[0].legend(fontsize=8)
+    chart.savefig(dest / "radial_structure.png", dpi=150)
+    plt.close(chart)
 
 
 def figures(path, spec, rows):
@@ -99,15 +128,39 @@ def figures(path, spec, rows):
             history = json.loads((path / "runs" / row["run_id"] / "history.json").read_text())[1:]
             steps = [epoch["optimizer_updates"] for epoch in history]
             [curve] = axes[0].plot(steps, [e["validation_log10_mae"] for e in history], label=row["run_id"])
+            best = next(e for e in history if e["epoch"] == row["best_epoch"])
+            axes[0].scatter(best["optimizer_updates"], best["validation_log10_mae"], color=curve.get_color(), s=15)
             samples = [e for e in history if "epoch_end_training_log10_mae" in e]
             axes[1].plot([e["optimizer_updates"] for e in samples],
-                         [e["validation_log10_mae"] - e["epoch_end_training_log10_mae"] for e in samples],
+                         [e["epoch_end_training_log10_mae"] for e in samples],
                          ".-", color=curve.get_color(), label=row["run_id"])
-        for ax, label in zip(axes, ("Validation log MAE (dex)", "Validation − epoch-end train (dex)")):
+        for ax, label in zip(axes, ("Validation log MAE (dex)", "Epoch-end training log MAE (dex)")):
             ax.set(xlabel="Optimizer updates", ylabel=label)
         axes[0].legend(fontsize=8)
         chart.savefig(dest / "training_dynamics.png", dpi=150)
         plt.close(chart)
+    if "radial_structure" in spec["figures"]:
+        plot_radial_structure(plt, path, dest, rows)
+
+
+def reference_comparison(spec, completed):
+    ref = next((row for row in completed if row["run_id"] == spec["reference_run"]), None)
+    if ref is None:
+        return []
+    fixed = ("dataset_fingerprint", "split_id", "validation_fold", "device", "seed", "architecture",
+             "head_initialization", "augmentation", "training_halos", "preprocessing_fingerprint",
+             "optimizer", "learning_rate", "batch_size", "max_epochs", "patience")
+    lines = [f"Changes relative to {ref['run_id']} (run minus control)", "",
+             "| Run | Δ whole-map log MAE (dex) | Δ central log MAE (dex) | Δ radial MAE (stored values) |",
+             "| --- | ---: | ---: | ---: |"]
+    for row in completed:
+        if row is ref:
+            continue
+        if any(row[key] != ref[key] for key in fixed):
+            raise ValueError(f"Run {row['run_id']} differs from the reference on a fixed setting")
+        deltas = " | ".join(f"{row[key] - ref[key]:+.6g}" for key in SCORES)
+        lines.append(f"| {row['run_id']} | {deltas} |")
+    return lines + [""]
 
 
 def consolidate(path):
@@ -119,7 +172,7 @@ def consolidate(path):
     fields = ("kind", "run_id", "status", "experiment_id", "configuration_id", "seed", "runs", "seeds",
               "architecture", "head_initialization", "parameter_count", "device", "validation_fold", "dataset_fingerprint",
               "split_id", "dataset_scope", "training_fraction", "training_halos", "preprocessing_fingerprint",
-              "augmentation", "scheduler", "learning_rate", "batch_size", "max_epochs", "patience", "best_epoch",
+              "augmentation", "scheduler", "central_loss_weight", "learning_rate", "batch_size", "max_epochs", "patience", "best_epoch",
               "actual_epochs", "optimizer_updates", "training_seconds", *METRICS,
               *(f"{metric}_sample_sd" for metric in METRICS), "execution_log")
     table = [{"kind": "run", **row} for row in records]
@@ -141,12 +194,13 @@ def consolidate(path):
     lines = [f"# {spec['experiment_id']}", "", "## Research question", "", spec["question"], "",
              "## Design", "", spec["design"], "", "## Results", "",
              f"{len(completed)} of {len(records)} runs completed.", "",
-             "| Run | Status | Fold / backend | Training halos | Updates | Log MAE (dex) | Central log MAE (dex) | Radial MAE (stored) |",
-             "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |"]
+             "| Run | Status | Fold / backend | Scheduler | Central weight | Training halos | Updates | Log MAE (dex) | Central log MAE (dex) | Radial MAE (stored) |",
+             "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for row in records:
         scores = [f"{row[key]:.6g}" if isinstance(row.get(key), (int, float)) else "—" for key in SCORES]
         data = (str(row["run_id"]), row["status"], f"{row.get('validation_fold', '—')} / {row.get('device', '—')}",
-                *(str(row.get(k, "—")) for k in ("training_halos", "optimizer_updates")), *scores)
+                *(str(row.get(k, "—")) for k in ("scheduler", "central_loss_weight", "training_halos", "optimizer_updates")),
+                *scores)
         lines.append("| " + " | ".join(data) + " |")
     figures_available = [f"[{name.replace('_', ' ').capitalize()}](figures/{name}.png)"
                          for name in spec.get("figures", []) if (path / "figures" / f"{name}.png").is_file()]
@@ -154,9 +208,15 @@ def consolidate(path):
     lines += ["", " · ".join(links), "",
               "## Interpretation and limitations", "",
               "Lower errors are better. Central and radial diagnostics use provisional array-centered pixel geometry. "
-              "Checkpoint selection and training use development data. Interpret changes that vary by metric as trade-offs. "
-              "Different training sizes can change optimizer exposure at a fixed epoch budget.", ""]
-    for members in matched_series(spec, completed):
+              "Checkpoint selection uses unweighted whole-map validation log MAE. "
+              "The training dynamics show the same unweighted metric on both partitions.", ""]
+    if "reference_run" in spec:
+        lines += ["The array-centered loss is exploratory. These runs use one seed and one validation fold. "
+                  "Early stopping can give arms different update counts.", ""]
+        lines += reference_comparison(spec, completed)
+    if "learning_curve" in spec.get("figures", []):
+        lines += ["Different training sizes can change optimizer exposure at a fixed epoch budget.", ""]
+    for members in matched_series(spec, completed) if "reference_run" not in spec else []:
         if len(members) < 2:
             continue
         leaders = defaultdict(list)

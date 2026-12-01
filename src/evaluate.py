@@ -101,7 +101,7 @@ def summarize_groups(pairs):
 
 
 def evaluate_validation(maps, channels, rows, predictor, evaluator, mass_boundaries, *,
-                        validation_fold=1, batch_size=None):
+                        validation_fold=1, batch_size=None, include_radial_mae=False):
     """Score single-image predictors or batched predictors on development validation."""
     if not rows or any(
         row["partition"] != "validation" or row["outer_partition"] != "development"
@@ -128,10 +128,15 @@ def evaluate_validation(maps, channels, rows, predictor, evaluator, mass_boundar
                 raise ValueError(f"Evaluation failed for source row {index}: {exc}") from exc
             quartile = int(np.searchsorted(mass_boundaries, row[MASS_FIELD], side="right")) + 1
             pairs.append({**row, "mass_quartile": quartile, **scores})
+            if include_radial_mae:
+                profiles["absolute_error"] = np.abs(profiles["signed_error"])
             group_profiles[group_key(row)].append(profiles)
     groups = summarize_groups(pairs)
     radial = {}
-    for key in ("prediction", "target", "signed_error"):
+    profile_keys = ("prediction", "target", "signed_error")
+    if include_radial_mae:
+        profile_keys += ("absolute_error",)
+    for key in profile_keys:
         values = np.stack([
             np.mean([profile[key] for profile in projections], axis=0)
             for projections in group_profiles.values()
