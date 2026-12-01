@@ -28,6 +28,7 @@ RUN_FIELDS = (
     "experiment_id", "run_id", "configuration_id", "e01_arm", *CONFIG_FIELDS, "seed",
     "best_epoch", "actual_epochs", *METRICS, "training_seconds", "software_versions", "code_provenance",
     "run_directory", "checkpoint_reference", "checkpoint_sha256", "checkpoint_available", "status",
+    "dataset_scope", "training_fraction", "training_halos", "optimizer_updates",
 )
 
 
@@ -52,6 +53,8 @@ def first(*values):
 def index_run(path, root):
     config = read_optional(path / "configuration.json")
     launch = read_optional(path / "run.json")
+    if launch.get("schema_version") == 1 and "configuration" in launch:
+        return index_compact_run(path, root, launch)
     checkpoint = read_optional(path / "checkpoint.json")
     comparison = read_optional(path / "comparison.json")
     history_path = path / "history.json"
@@ -120,6 +123,40 @@ def index_run(path, root):
     return {key: scalar(row.get(key)) for key in RUN_FIELDS}
 
 
+def index_compact_run(path, root, record):
+    config = record["configuration"]
+    summary = record.get("summary", {})
+    checkpoint = record.get("checkpoint", {})
+    checkpoint_file = path / checkpoint["file"] if checkpoint.get("file") else None
+    model = config.get("model", {})
+    row = {
+        **{key: config.get(key) for key in CONFIG_FIELDS},
+        **{key: summary.get(key) for key in METRICS},
+        "run_id": path.relative_to(root).as_posix(),
+        "experiment_id": config["experiment_id"], "seed": config["seed"],
+        "head_initialization": config["head_init"], "formulation": config["representation"],
+        "dataset_fingerprint": config.get("dataset", {}).get("sha256"),
+        "preprocessing_fingerprint": config.get("preprocessing_sha256"),
+        "parameter_count": model.get("parameters"), "channel_widths": model.get("channels"),
+        "best_epoch": checkpoint.get("epoch"), "actual_epochs": checkpoint.get("epochs_completed"),
+        "training_seconds": checkpoint.get("training_wall_seconds"), "status": record["status"],
+        "run_directory": str(path), "checkpoint_reference": str(checkpoint_file) if checkpoint_file else None,
+        "checkpoint_sha256": checkpoint.get("sha256"), "checkpoint_available": checkpoint_file.is_file()
+        if checkpoint_file else None,
+        "software_versions": config.get("software_versions"), "code_provenance": config.get("code_provenance"),
+        "dataset_scope": config["scope"], "training_fraction": config["train_fraction"],
+        "training_halos": config.get("training_halos"), "optimizer_updates": checkpoint.get("optimizer_updates"),
+    }
+    signature = {key: row[key] for key in CONFIG_FIELDS}
+    signature.update(training_selection=config.get("training_selection_sha256"),
+                     scope=config["scope"], training_fraction=config["train_fraction"],
+                     software=config.get("software_versions"), snapshot=config.get("snapshot_sha256"),
+                     spec=config.get("spec_sha256"), train_score_every=config.get("train_score_every"),
+                     manifest=config.get("manifest_sha256"), gpu=config.get("gpu"))
+    row["configuration_id"] = hashlib.sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest()[:16]
+    return {key: scalar(row.get(key)) for key in RUN_FIELDS}
+
+
 def scan_runs(root):
     markers = ("configuration.json", "run.json", "verification.json", "checkpoint.json", "history.json")
     paths = {path.parent for name in markers for path in root.rglob(name)}
@@ -138,6 +175,8 @@ def summarize_configurations(rows):
             "architecture": members[0]["architecture"], "formulation": members[0]["formulation"],
             "head_initialization": members[0]["head_initialization"], "e01_arm": members[0]["e01_arm"],
             "runs": len(members), "seeds": json.dumps(sorted({m["seed"] for m in members})),
+            **{field: members[0][field] for field in ("validation_fold", "device", "dataset_fingerprint",
+                                                     "split_id", "dataset_scope", "training_fraction", "training_halos")},
         }
         for metric in METRICS:
             by_seed = defaultdict(list)
@@ -161,16 +200,19 @@ def write_csv(path, fields, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--training-root", type=Path, default=Path("outputs/training"))
+    parser.add_argument("--experiment-root", type=Path, default=Path("outputs/experiments"))
     parser.add_argument("--research-dir", type=Path, default=Path("research"))
     args = parser.parse_args()
-    rows = scan_runs(args.training_root)
+    rows = scan_runs(args.training_root) + [dict(row, run_id=f"experiments/{row['run_id']}")
+                                            for row in scan_runs(args.experiment_root)]
     if not rows:
         parser.error(f"No run metadata found under {args.training_root}")
     summaries = summarize_configurations(rows)
     args.research_dir.mkdir(parents=True, exist_ok=True)
     write_csv(args.research_dir / "EXPERIMENT_INDEX.csv", RUN_FIELDS, rows)
     fields = ("configuration_id", "architecture", "formulation", "head_initialization", "e01_arm", "runs", "seeds",
-              *(f"{metric}_{suffix}" for metric in METRICS for suffix in ("mean", "sample_sd")))
+              "validation_fold", "device", "dataset_fingerprint", "split_id", "dataset_scope", "training_fraction",
+              "training_halos", *(f"{metric}_{suffix}" for metric in METRICS for suffix in ("mean", "sample_sd")))
     write_csv(args.research_dir / "CONFIGURATION_SUMMARY.csv", fields, summaries)
     print(f"Indexed {len(rows)} run attempts and {len(summaries)} completed configurations")
 

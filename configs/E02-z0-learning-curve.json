@@ -1,0 +1,29 @@
+{
+  "experiment_id": "E02-z0-learning-curve",
+  "question": "How does the amount of independent z=0 training data affect whole-map accuracy and central/radial fidelity?",
+  "design": "Fixed Fold 1 and direct/default U-Net, nested mass-balanced halo subsets, seed 433 on CUDA. A fixed epoch budget allows optimizer update counts to vary with subset size.",
+  "decision": "Review central and radial fidelity alongside whole-map accuracy. Confirm promising trends on more seeds and development folds before changing the training protocol.",
+  "defaults": {
+    "scope": "z0",
+    "validation_fold": 1,
+    "subset_seed": 433,
+    "augmentation": "none",
+    "architecture": "direct-unet",
+    "head_init": "default",
+    "seed": 433,
+    "learning_rate": 0.001,
+    "batch_size": 16,
+    "max_epochs": 100,
+    "patience": 15,
+    "scheduler": "none",
+    "device": "cuda",
+    "train_score_every": 5
+  },
+  "runs": [
+    {"id": "z0-25", "train_fraction": 0.25},
+    {"id": "z0-50", "train_fraction": 0.50},
+    {"id": "z0-75", "train_fraction": 0.75},
+    {"id": "z0-100", "train_fraction": 1.0}
+  ],
+  "figures": ["learning_curve", "training_dynamics"]
+}

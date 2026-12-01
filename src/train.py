@@ -5,6 +5,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import platform
 import resource
@@ -42,6 +43,7 @@ MODEL_LABELS = {"residual-cnn": "Residual CNN", "direct-unet": "Direct U-Net", "
 
 
 def set_up_device(requested):
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     available = {"cpu": True, "cuda": torch.cuda.is_available(), "mps": torch.backends.mps.is_available()}
     selected = next(key for key in ("cuda", "mps", "cpu") if available[key]) if requested == "auto" else requested
     if not available[selected]:
@@ -165,16 +167,66 @@ def overfit_eight(inputs, residuals, device, architecture="residual-cnn", seed=S
     return positions.tolist(), history, reduction
 
 
-def train_epoch(model, optimizer, inputs, residuals, indices, device):
+def train_epoch(model, optimizer, inputs, residuals, indices, device, *, batch_size=BATCH_SIZE,
+                augmentation_rng=None, check_gradients=False):
     model.train()
     losses = []
-    for batch in indices.split(BATCH_SIZE):
-        loss = update_batch(model, optimizer, inputs[batch].to(device), residuals[batch].to(device))
+    for batch in indices.split(batch_size):
+        x, y = inputs[batch], residuals[batch]
+        if augmentation_rng is not None:
+            from src.training_data import augment_pair
+            codes = torch.randint(8, (len(batch),), generator=augmentation_rng).tolist()
+            x, y = augment_pair(x, y, codes)
+        loss = update_batch(model, optimizer, x.to(device), y.to(device))
+        if check_gradients and any(p.grad is None or not torch.isfinite(p.grad).all().item()
+                                   for p in model.parameters()):
+            raise ValueError("Missing or nonfinite training gradients")
         losses.append(loss * len(batch))
     mean = torch.stack(losses).sum().item() / len(inputs)
     if not np.isfinite(mean):
         raise ValueError("Nonfinite training loss")
     return mean
+
+
+def fit_model(model, optimizer, inputs, targets, device, seed, score, save_best, record, *,
+              batch_size=BATCH_SIZE, max_epochs=MAX_EPOCHS, patience=PATIENCE, augmentation_rng=None,
+              scheduler=None, training_score=None, train_score_every=0, check_gradients=False,
+              record_updates=False):
+    """Shared seeded optimization and validation-based checkpoint selection."""
+    generator = torch.Generator().manual_seed(seed)
+    model.eval()
+    history = [{"epoch": 0, "training_standardized_l1": None, "validation_log10_mae": score(),
+                "wall_seconds": 0.0}]
+    best_epoch, best_score, updates = 0, float("inf"), 0
+    started = perf_counter()
+    for epoch in range(1, max_epochs + 1):
+        epoch_started = perf_counter()
+        lr = optimizer.param_groups[0]["lr"]
+        loss = train_epoch(model, optimizer, inputs, targets, torch.randperm(len(inputs), generator=generator),
+                           device, batch_size=batch_size, augmentation_rng=augmentation_rng,
+                           check_gradients=check_gradients)
+        updates += (len(inputs) + batch_size - 1) // batch_size
+        model.eval()
+        val = score()
+        if val < best_score:
+            best_epoch, best_score = epoch, val
+            save_best(epoch, val)
+        stop = epoch - best_epoch >= patience
+        row = {"epoch": epoch, "training_standardized_l1": loss, "validation_log10_mae": val}
+        if record_updates:
+            row.update(optimizer_updates=updates, learning_rate=lr)
+        if train_score_every and (epoch % train_score_every == 0 or stop or epoch == max_epochs):
+            row["epoch_end_training_log10_mae"] = training_score()
+        if scheduler is not None:
+            scheduler.step()
+        row["wall_seconds"] = perf_counter() - epoch_started
+        history.append(row)
+        record(history)
+        print(f"Epoch {epoch:3}: train L1={loss:.8f} val Log MAE={val:.8f} best={best_score:.8f} @ {best_epoch}",
+              flush=True)
+        if stop:
+            break
+    return history, best_epoch, best_score, perf_counter() - started
 
 
 def extend_references(score, baseline_dir, validation_rows, split_id, manifest_hash):
@@ -227,6 +279,10 @@ def load_phase4a_references(validation, split_id, manifest_hash):
 
 
 def main():
+    # Use the canonical module name for the configured entry point and shared helpers.
+    if any(arg == "--config" or arg.startswith("--config=") for arg in sys.argv[1:]):
+        from src.configured_training import main as configured_main
+        return configured_main()
     started = perf_counter()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda", "mps"), default="auto")
@@ -375,7 +431,6 @@ def main():
 
     model = make_model(device, architecture, seed, head_init)
     optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
-    generator = torch.Generator().manual_seed(seed)
     config = {
         "dataset": dataset, "split_id": manifest["split_id"], "manifest_sha256": manifest_hash,
         "preprocessing_sha256": hashlib.sha256(prep_bytes).hexdigest(), "preprocessing": asdict(transform),
@@ -416,28 +471,14 @@ def main():
                                upsampling="Bilinear, align_corners=False; reflect 3x3 conv + ReLU",
                                skip_connections="Channel concatenation")
     write_json(run / "configuration.json", config)
-    initial = score(predictor(model, transform, device, representation), BATCH_SIZE)["summary"][PRIMARY]
-    history = [{"epoch": 0, "training_standardized_l1": None, "validation_log10_mae": initial,
-                "wall_seconds": 0.0}]
-    best_epoch, best_score = 0, float("inf")
     checkpoint_path = run / "best.pt"
-    training_started = perf_counter()
-    for epoch in range(1, MAX_EPOCHS + 1):
-        epoch_started = perf_counter()
-        loss = train_epoch(model, optimizer, inputs, residuals,
-                           torch.randperm(len(inputs), generator=generator), device)
-        model.eval()
-        val = score(predictor(model, transform, device, representation), BATCH_SIZE)["summary"][PRIMARY]
-        if val < best_score:
-            best_epoch, best_score = epoch, val
-            save_checkpoint(checkpoint_path, model, epoch, val, manifest["split_id"], seed=seed, architecture=architecture, head_init=head_init)
-        history.append({"epoch": epoch, "training_standardized_l1": loss, "validation_log10_mae": val,
-                        "wall_seconds": perf_counter() - epoch_started})
-        write_json(run / "history.json", history)
-        print(f"Epoch {epoch:3}: train L1={loss:.8f} val Log MAE={val:.8f} best={best_score:.8f} @ {best_epoch}", flush=True)
-        if epoch - best_epoch >= PATIENCE:
-            break
-    training_seconds = perf_counter() - training_started
+    predict = predictor(model, transform, device, representation)
+    history, best_epoch, best_score, training_seconds = fit_model(
+        model, optimizer, inputs, residuals, device, seed, lambda: score(predict, BATCH_SIZE)["summary"][PRIMARY],
+        lambda epoch, val: save_checkpoint(checkpoint_path, model, epoch, val, manifest["split_id"],
+                                           seed=seed, architecture=architecture, head_init=head_init),
+        lambda history: write_json(run / "history.json", history),
+    )
     checkpoint = load_checkpoint(checkpoint_path, model)
     model.eval()
     final_predictor = predictor(model, transform, device, representation)
