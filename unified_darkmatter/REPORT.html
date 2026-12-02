@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暗物质预测统一基线：整合说明</title>
+<style>
+body{max-width:1040px;margin:36px auto;padding:0 24px;color:#24364a;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}h1,h2{color:#164b70}h1{font-size:30px}h2{font-size:21px;margin-top:30px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px 12px;border-bottom:1px solid #dce5ec;text-align:left;vertical-align:top}th{background:#edf4f8}.status{background:#fff4d8;border-left:4px solid #d8a127;padding:14px 18px}.flow{padding:16px;background:#ecf5fa;border-radius:8px;font-weight:600}code{background:#edf1f5;padding:2px 5px}a{color:#156b96}.small{font-size:14px;color:#566a7b}@media print{body{margin:0;font-size:11px}h1{font-size:22px}h2{font-size:16px}table{font-size:10px}a{color:inherit}tr{break-inside:avoid}}
+</style></head>
+<body>
+<h1>暗物质预测：三套代码的统一实现</h1>
+<p class="small">交付日期：2026-12-02 · 主实验：z=0，CDM → SIDM0.1 / 0.3 / 1</p>
+<p class="status"><b>交付状态：</b>统一代码、正式 GPU 配置、绘图和报告生成器已提供；此次按你的选择只运行流程验证。<b>正式训练及真实测试集效果比较尚未运行</b>，所以本报告不填写模型排名或预测精度。GPU 实验完成后由程序生成带实测结果的报告。</p>
+
+<h2>怎样取长补短</h2>
+<table><tr><th>来源</th><th>保留的长处</th><th>统一时处理的问题</th></tr>
+<tr><td>member1</td><td>按晕分组、质量平衡的五折验证、训练集统计量、紧凑 U-Net/CNN、原始与 log 双尺度评价。</td><td>原主任务仅 SIDM0.1，改为三截面；原 src 包路径和历史配置依赖改成独立可运行包。</td></tr>
+<tr><td>member2</td><td>完整配对队列、原始单位加性差图、径向约束、simple function 对照。</td><td>两轮训练和原 80/10/10 划分不直接沿用；统一五折选择和相同训练预算。</td></tr>
+<tr><td>你的 V6</td><td>多截面、半径输入、配对旋转/镜像、差图相关性与涨落幅度诊断、晕级 bootstrap。</td><td>主比较改为确定性预测；V6 去噪生成作为可选开发集扩展，不能用旧权重混入新五折比较。</td></tr></table>
+
+<h2>已经与你确认的统一口径</h2>
+<table><tr><th>环节</th><th>最终实现与原因</th></tr>
+<tr><td>数据范围与缺失</td><td>z=0、四通道完整：265 个晕 × 3 投影 = 795 张配对图。所有方法使用同一队列。其他红移独立扩展，不假设已有跨红移谱系。</td></tr>
+<tr><td>划分</td><td>53 个晕测试；212 个晕五折开发。采用 member1 的质量平衡分组方法；每次验证 42 或 43 个晕。不同投影始终跟随同一个晕。</td></tr>
+<tr><td>预处理和目标消融</td><td>log(CDM) 按当前训练折统计量标准化，保留原始标定；分别学习 (Y−X)/X、log(Y/X)、Y−X，做训练尺度归一化。统一解码后评价，由五折决定目标。</td></tr>
+<tr><td>模型</td><td>U-Net 宽度 16/32/64；CNN 五层 3×3、32 隐层通道；均输入 CDM+半径并同步 D4 增强。随机森林输入 CDM 局部统计量与半径，预测三截面的像素变化。</td></tr>
+<tr><td>损失与训练</td><td>各目标的像素 L1，对照 L1+0.1×径向误差；AdamW、余弦衰减、最多80轮、早停12轮、三个固定种子。随机森林使用其标准平方误差准则。</td></tr>
+<tr><td>simple function</td><td>只用 <code>f(r)=c·ln[a(r+b)]/(r+b)</code>，直接拟合训练晕的 SIDM−CDM 环平均，再加回输入 CDM。不是分别拟合两条密度后取比。</td></tr>
+<tr><td>正值与评价</td><td>所有主方法统一下限 <code>10⁻⁶×CDM</code>，披露修正比例。主指标 log10 MAE；辅助 MAPE、原始 MAE/RMSE、差图和径向指标。先晕内平均，再晕间等权。</td></tr>
+<tr><td>profile 与绘图</td><td>中心 (49.5,49.5)，每2像素一圈至50像素；另报中心/内圈/外围和8个方向扇区。二维图共用色标，原始差图保留正负号，展示样本预先按原始行号固定。</td></tr></table>
+
+<h2>正式实验怎么运行</h2>
+<p class="flow">原始数据审计 → 固定晕划分 → 五折拟合/验证 → 锁定目标与损失 → 全开发集重训 → 一次测试 → 统一图表和报告</p>
+<p>正式矩阵包含 <b>180 个神经网络 CV 任务</b>（2架构×3目标×2损失×5折×3种子）、45个森林任务和5个经典基线任务。比较 identity、Gaussian、log-affine、指定函数、U-Net、CNN、随机森林。超参数按开发集结果选择，不根据测试结果修改。</p>
+<p>三个学习方法的主结果采用三个固定种子的预测平均，同时保留单种子结果。重训轮次由五折最佳轮次中位数确定。所有方法在同一53个测试晕上评价；配对差置信区间比单看两条区间是否重叠更适合判断改进。</p>
+<p>运行入口和逐步命令见 <a href="README.txt">README.txt</a>；配置见 <a href="configs/formal.json">formal.json</a>。Windows 与 Linux 启动脚本、Slurm 数组示例均已附上。程序最终生成 <code>test/report.html</code>、指标 CSV、预测 NPZ 及 PNG/PDF 图组。</p>
+
+<h2>结果应怎样解释</h2>
+<p><b>MAPE、原始差值和径向变化是三个不同量。</b>MAPE 是每个像素相对真实 SIDM 的偏差；差图是 SIDM−CDM，保留原始单位；径向变化误差以 CDM 环均值为分母，单位是百分点。详细公式见 <a href="docs/METRICS.txt">指标说明</a>。</p>
+<p>同一圆环可以包含不同密度的像素。环平均用于概括径向分布，但会抵消正负局部误差，因此同时检查二维误差和方向扇区。单凭 profile 接近不能认定图像“物理正确”。本数据包含重子，物理像素面积和真实晕中心未确认；报告使用原始投影图值与像素半径，不称为三维密度。</p>
+<p>函数参数只拟合训练数据，限制 a&gt;0、b∈[0.05,500] 像素以避免整个图像半径域出现奇点；输出参数及边界命中标记。r≥50的角落使用公式外推，并计入全图误差。边界命中或参数相关性较强时，不应给参数强加物理解释。</p>
+<p>这次测试划分来自此前已被小组反复分析的同一模拟库，是统一的内部基准，并非全新的外部验证。当前运行环境是 CPU，已完成真实开发集训练与重载检查；CUDA 路径需要在你的 GPU 环境复核。</p>
+
+<h2>验证记录与待填写的比较结论</h2>
+<p>已提供科学一致性单元测试、合成数据完整五折流程测试，以及真实开发集的12种神经网络组合、3种森林目标和V6梯度/固定种子采样检查。记录保存在 <a href="verification/">verification</a>；合成测试数字不用于科研结论。</p>
+<table><tr><th>正式报告项目</th><th>当前状态</th></tr>
+<tr><td>U-Net / CNN / RF 最优学习目标与损失</td><td>待五折 GPU 验证，程序自动选择。</td></tr>
+<tr><td>三种 SIDM 的主指标、MAPE、中心与外围误差</td><td>待正式测试，不预填或搬用旧划分分数。</td></tr>
+<tr><td>是否优于 identity / simple function</td><td>待晕级配对差和95%区间；跨零时写“差异未明确”。</td></tr>
+<tr><td>二维结构与径向趋势是否同时恢复</td><td>同时检查差图、像素误差、扇区误差及 profile，避免只选好看的图。</td></tr></table>
+<p class="small">技术依据：<a href="https://arxiv.org/abs/1505.04597">U-Net 原论文</a>；<a href="https://scikit-learn.org/stable/modules/cross_validation.html">分组交叉验证</a>；<a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestRegressor.html">随机森林文档</a>。模拟相关背景：<a href="https://arxiv.org/abs/2405.17566">Harvey 2024</a>，该文的分类结果不能用作本回归任务的预测精度。</p>
+</body></html>

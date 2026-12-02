@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "scope": "synthetic full-stage pipeline",
+  "cv_jobs": 80,
+  "neural_jobs": 60,
+  "scientific_result": false,
+  "test_data": "synthetic only",
+  "stages": [
+    "prepare",
+    "five_fold_cv",
+    "select",
+    "refit",
+    "evaluate",
+    "plot",
+    "report"
+  ]
+}

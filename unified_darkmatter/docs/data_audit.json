@@ -1,0 +1,252 @@
+{
+  "path": "C:\\Users\\crlz\\Desktop\\EPFL exchange\\machine learning\\project2\\bahamas_matched.pkl",
+  "sha256": "f86c16868f4b5e42e0c73c802b1f2961cf3bcf3d476f6d8c7fd2dde8ac0b735c",
+  "shape": [
+    3594,
+    4,
+    100,
+    100
+  ],
+  "dtype": "float64",
+  "metadata": {
+    "channels": [
+      "CDM+baryons",
+      "SIDM0.1+baryons",
+      "SIDM0.3+baryons",
+      "SIDM1+baryons"
+    ],
+    "image_quantity": "total mass (channel 0)",
+    "missing_channels": "NaN; see mask",
+    "mask": {
+      "shape": [
+        3594,
+        4
+      ],
+      "dtype": "bool"
+    },
+    "n_models": {
+      "shape": [
+        3594
+      ],
+      "dtype": "int64"
+    },
+    "match_id": {
+      "shape": [
+        3594
+      ],
+      "dtype": "object"
+    },
+    "redshift": {
+      "shape": [
+        3594
+      ],
+      "dtype": "float64"
+    },
+    "projection": {
+      "shape": [
+        3594
+      ],
+      "dtype": "int64"
+    },
+    "log10_M200": {
+      "shape": [
+        3594
+      ],
+      "dtype": "float64"
+    },
+    "fof_cdm": {
+      "shape": [
+        3594
+      ],
+      "dtype": "int64"
+    },
+    "idx_combined_cdm": {
+      "shape": [
+        3594
+      ],
+      "dtype": "int64"
+    },
+    "log10_M200_cdm": {
+      "shape": [
+        3594
+      ],
+      "dtype": "float64"
+    },
+    "sep_Mpc_h_cdm": {
+      "shape": [
+        3594
+      ],
+      "dtype": "float64"
+    },
+    "lensing_norm_cdm": {
+      "shape": [
+        3594
+      ],
+      "dtype": "float64"
+    },
+    "fof_sidm0.1": {
+      "shape": [
+        3594
+      ],
+      "dtype": "int64"
+    },
+    "idx_combined_sidm0.1": {
+      "shape": [
+        3594
+      ],
+      "dtype": "int64"
+    },
+    "log10_M200_sidm0.1": {
+      "shape": [
+        3594
+      ],
+      "dtype": "float64"
+    },
+    "sep_Mpc_h_sidm0.1": {
+      "shape": [
+        3594
+      ],
+      "dtype": "float64"
+    },
+    "lensing_norm_sidm0.1": {
+      "shape": [
+        3594
+      ],
+      "dtype": "float64"
+    },
+    "fof_sidm0.3": {
+      "shape": [
+        3594
+      ],
+      "dtype": "int64"
+    },
+    "idx_combined_sidm0.3": {
+      "shape": [
+        3594
+      ],
+      "dtype": "int64"
+    },
+    "log10_M200_sidm0.3": {
+      "shape": [
+        3594
+      ],
+      "dtype": "float64"
+    },
+    "sep_Mpc_h_sidm0.3": {
+      "shape": [
+        3594
+      ],
+      "dtype": "float64"
+    },
+    "lensing_norm_sidm0.3": {
+      "shape": [
+        3594
+      ],
+      "dtype": "float64"
+    },
+    "fof_sidm1": {
+      "shape": [
+        3594
+      ],
+      "dtype": "int64"
+    },
+    "idx_combined_sidm1": {
+      "shape": [
+        3594
+      ],
+      "dtype": "int64"
+    },
+    "log10_M200_sidm1": {
+      "shape": [
+        3594
+      ],
+      "dtype": "float64"
+    },
+    "sep_Mpc_h_sidm1": {
+      "shape": [
+        3594
+      ],
+      "dtype": "float64"
+    },
+    "lensing_norm_sidm1": {
+      "shape": [
+        3594
+      ],
+      "dtype": "float64"
+    }
+  },
+  "snapshots": [
+    {
+      "redshift": 0.0,
+      "rows": 897,
+      "complete_rows": 795,
+      "complete_halos": 265,
+      "any_target_rows": 876,
+      "any_target_halos": 292,
+      "paired_rows": [
+        849,
+        831,
+        828
+      ],
+      "projections_per_complete_halo": [
+        3
+      ]
+    },
+    {
+      "redshift": 0.125,
+      "rows": 903,
+      "complete_rows": 789,
+      "complete_halos": 263,
+      "any_target_rows": 879,
+      "any_target_halos": 293,
+      "paired_rows": [
+        834,
+        843,
+        837
+      ],
+      "projections_per_complete_halo": [
+        3
+      ]
+    },
+    {
+      "redshift": 0.25,
+      "rows": 888,
+      "complete_rows": 783,
+      "complete_halos": 261,
+      "any_target_rows": 870,
+      "any_target_halos": 290,
+      "paired_rows": [
+        831,
+        834,
+        825
+      ],
+      "projections_per_complete_halo": [
+        3
+      ]
+    },
+    {
+      "redshift": 0.375,
+      "rows": 906,
+      "complete_rows": 759,
+      "complete_halos": 253,
+      "any_target_rows": 870,
+      "any_target_halos": 290,
+      "paired_rows": [
+        810,
+        813,
+        822
+      ],
+      "projections_per_complete_halo": [
+        3
+      ]
+    }
+  ],
+  "mask_true_invalid": 0,
+  "absent_slots": 672,
+  "absent_all_nan": 672,
+  "z0_native_minmax": [
+    729239354218.75,
+    7186757977600000.0
+  ],
+  "z0_group_mass_consistent": true
+}

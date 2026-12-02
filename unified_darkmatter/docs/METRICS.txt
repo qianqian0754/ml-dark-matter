@@ -1,0 +1,39 @@
+统一指标定义（每个截面分别统计）
+================================
+X=输入CDM，Y=真实SIDM，P=预测SIDM，E=P−Y，A_k(·)=第k个圆环内像素算术平均。
+所有原始量先转换为 float64。主评价没有人为给真值分母加 epsilon；原始真值已验证严格为正。
+正值下限只作用于预测，并在 projected_pixels_pct 中披露。
+
+log10_mae          = mean |log10(P)−log10(Y)|，单位 dex，主指标。
+log10_rmse         = sqrt(mean (log10(P)−log10(Y))²)。
+pixel_mape_pct     = 100 mean |P−Y|/Y，分母逐像素真实 SIDM。
+raw_mae            = mean |P−Y|，原始图值单位。
+raw_rmse           = sqrt(mean (P−Y)²)。
+signed_bias        = mean(P−Y)。
+radial_raw_mae     = mean_k |A_k(P)−A_k(Y)|，每个环等权。
+radial_change_mae_pp = 100 mean_k |A_k(P)−A_k(Y)|/A_k(X)，单位百分点。
+pixel_relative_delta_mae_pp = 100 mean |P−Y|/X，与上项不同，不能互换。
+total_map_sum_error_pct = 100 |sum(P)/sum(Y)−1|；不将 sum 强行解释为物理总质量。
+delta_correlation  = corr((P−X)/X,(Y−X)/X)，逐像素空间 Pearson 相关。
+delta_std_ratio    = std((P−X)/X)/std((Y−X)/X)。幅度接近不代表位置预测正确。
+delta_l1_skill     = 1−sum|P−Y|/sum|Y−X|；>0 表示优于 identity 的原始单位 L1。
+
+区域 center=[0,1)，inner=[1,5)，outer=[20,50) px。
+*_mean_error_pct   = 100 |mean_region(P−Y)|/mean_region(Y)。允许区域内误差抵消。
+*_pixel_mape_pct   = 100 mean_region(|P−Y|/Y)。不允许区域内正负误差抵消。
+
+方向扇区：以同一几何中心分8个45°扇区，限r<50，扇区等权。
+sector_mean_error_pct = mean_sector [100 |mean_sector(P−Y)|/mean_sector(Y)]。
+sector_pixel_error_pct = mean_sector [100 mean_sector(|P−Y|)/mean_sector(Y)]。
+这两个指标分母相同，差异仅来自绝对值与平均的顺序，直接检测方向内误差抵消。
+
+汇总：每张图先算指标；同晕三投影平均；再对晕等权平均。
+reported raw_rmse 是每图 RMSE 的晕级平均，不是将全部像素拼接后的 pooled RMSE。
+每种子指标单独给出。集成指标先将3个种子预测图做算术平均，再计算上述指标。
+3种截面主选择权重相等。所有主要模型都用同一完整标签队列，配对比较没有样本缺失差异。
+bootstrap：采样单位为晕，整组投影随晕一起抽；1000次，固定seed2026。
+paired_differences.csv 的正值表示 model 的误差大于 reference，负值表示改善；区间跨0时不能宣称明确优于。
+
+profile 展示的是二维投影图值的圆环均值。圆环平均是一种统计摘要，不要求图像轴对称，
+但会丢掉角向结构；因此同时提供逐像素误差、方向扇区误差与二维差图。
+不是 NFW 三维密度拟合，不施加总质量严格守恒，也不强制每个像素随截面单调变化。
