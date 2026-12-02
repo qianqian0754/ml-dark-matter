@@ -1,0 +1,1949 @@
+{
+  "version": "1.0.0",
+  "config": {
+    "name": "formal_z0_complete_five_fold",
+    "purpose": "formal",
+    "redshift": 0.0,
+    "split_seed": 433,
+    "folds": 5,
+    "families": [
+      "unet",
+      "cnn",
+      "random_forest"
+    ],
+    "target_representations": [
+      "relative",
+      "log_ratio",
+      "linear_delta"
+    ],
+    "radial_weights": [
+      0.0,
+      0.1
+    ],
+    "seeds": [
+      433,
+      434,
+      435
+    ],
+    "primary_metric": "log10_mae",
+    "radius_input": true,
+    "unet_widths": [
+      16,
+      32,
+      64
+    ],
+    "cnn_width": 32,
+    "augment_d4": true,
+    "radial_bin_width": 2,
+    "positive_ratio_floor": 1e-06,
+    "device": "auto",
+    "threads": 4,
+    "batch_size": 16,
+    "max_epochs": 80,
+    "patience": 12,
+    "learning_rate": 0.001,
+    "min_learning_rate": 1e-05,
+    "weight_decay": 0.0001,
+    "gradient_clip": 2.0,
+    "rf_trees": 200,
+    "rf_max_depth": 20,
+    "rf_min_samples_leaf": 20,
+    "rf_pixels_per_map": 256,
+    "rf_jobs": 4
+  },
+  "cohort": {
+    "source_name": "bahamas_matched.pkl",
+    "source_sha256": "f86c16868f4b5e42e0c73c802b1f2961cf3bcf3d476f6d8c7fd2dde8ac0b735c",
+    "redshift": 0.0,
+    "split_seed": 433,
+    "channels": [
+      "CDM+baryons",
+      "SIDM0.1+baryons",
+      "SIDM0.3+baryons",
+      "SIDM1+baryons"
+    ],
+    "image_quantity": "total mass (channel 0)",
+    "map_shape": [
+      100,
+      100
+    ],
+    "n_halos": 265,
+    "n_projections": 795,
+    "test_halos": 53,
+    "development_halos": 212,
+    "fold_halos": {
+      "0": 43,
+      "1": 42,
+      "2": 42,
+      "3": 43,
+      "4": 42
+    },
+    "criterion": "All four masks true; every pixel finite and strictly positive; complete projection triplets",
+    "grouping": "(redshift, match_id); cross-snapshot lineage is unknown",
+    "mask_true_invalid": 0,
+    "physical_pixel_scale": null,
+    "test_status": "Repartitioned internal benchmark. Previously inspected simulated halos are not a new external test sample."
+  },
+  "cohort_hash": "d1ae5e336917769157d9314083089b81a4882877aff3251b6bbc558ea68f02da",
+  "code_hashes": {
+    "__init__.py": "78bf3d5118e896070b25c809b72e72d70685d5a0ec87bdcba28bfe3c98ef4cd7",
+    "__main__.py": "cf7390a2508a0fcad4777a4a629fc5212ab655cb45845975995f835676a834e3",
+    "classical.py": "15d6439624d313ee8a8fec496e13fc56f6b0320e2334b45b054d0b20bab97120",
+    "cli.py": "15fed072bceac1b87ded0eacf4e66885ef6d823860b04fe6746d106a4bc38e57",
+    "data.py": "3929f705b0b8dc6456c3522f8b2aad20d12fc7dd3b8b6eccf92c31e11543cf5c",
+    "diffusion.py": "0107bb17d48af8eaba08a04d4985d8033300f830ab43ea99ad4597860957a0c8",
+    "geometry.py": "20f417db1a8c1c752faf9138730937da75e8e727ca8027f2b8863641745bca47",
+    "io.py": "fa8aebbc3a66c438d545d58a37799ec5aced9cdecb52829d6a227b4a213d77df",
+    "metrics.py": "38af2babd5d4cb49beda89652704c0290344c102898919dfec60df4fecf6945c",
+    "models.py": "a10d39258ef75fae4494ccc19f74a2d27dacbadfc2976ceff3d9b25687e931b4",
+    "neural.py": "a770ee944ae5663b4db34fc2fa83d7ce0ed64cc0872fcd05bebadb13115993ae",
+    "pipeline.py": "53193e37dc1fe866c23c2b286252a7e58b861eaed74ba8c3b259bf0bb9a960ad",
+    "plots.py": "fc2fb6ff4c1c793befc60476ee123a3cbc860cac8d4b3fd903e34289b3a16fca",
+    "report.py": "93e50308a4e3900ccbddb5b9a2f4972157830f40ea3cc92cd2c59bba20d402f2",
+    "transforms.py": "0691510c389445e780215dd944d6b0982186330a337673d34a94498344f4f972",
+    "v6_network.py": "e178cfc33184ae4afc671505abefc36dc22676a152c3b02c05ea26826ac89c19"
+  },
+  "jobs": [
+    {
+      "job_id": 0,
+      "family": "classical",
+      "fold": 0,
+      "seed": 0,
+      "kind": "native",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 1,
+      "family": "unet",
+      "fold": 0,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 2,
+      "family": "unet",
+      "fold": 0,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 3,
+      "family": "unet",
+      "fold": 0,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 4,
+      "family": "unet",
+      "fold": 0,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 5,
+      "family": "unet",
+      "fold": 0,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 6,
+      "family": "unet",
+      "fold": 0,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 7,
+      "family": "unet",
+      "fold": 0,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 8,
+      "family": "unet",
+      "fold": 0,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 9,
+      "family": "unet",
+      "fold": 0,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 10,
+      "family": "unet",
+      "fold": 0,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 11,
+      "family": "unet",
+      "fold": 0,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 12,
+      "family": "unet",
+      "fold": 0,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 13,
+      "family": "unet",
+      "fold": 0,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 14,
+      "family": "unet",
+      "fold": 0,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 15,
+      "family": "unet",
+      "fold": 0,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 16,
+      "family": "unet",
+      "fold": 0,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 17,
+      "family": "unet",
+      "fold": 0,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 18,
+      "family": "unet",
+      "fold": 0,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 19,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 20,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 21,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 22,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 23,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 24,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 25,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 26,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 27,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 28,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 29,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 30,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 31,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 32,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 33,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 34,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 35,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 36,
+      "family": "cnn",
+      "fold": 0,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 37,
+      "family": "random_forest",
+      "fold": 0,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 38,
+      "family": "random_forest",
+      "fold": 0,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 39,
+      "family": "random_forest",
+      "fold": 0,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 40,
+      "family": "random_forest",
+      "fold": 0,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 41,
+      "family": "random_forest",
+      "fold": 0,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 42,
+      "family": "random_forest",
+      "fold": 0,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 43,
+      "family": "random_forest",
+      "fold": 0,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 44,
+      "family": "random_forest",
+      "fold": 0,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 45,
+      "family": "random_forest",
+      "fold": 0,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 46,
+      "family": "classical",
+      "fold": 1,
+      "seed": 0,
+      "kind": "native",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 47,
+      "family": "unet",
+      "fold": 1,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 48,
+      "family": "unet",
+      "fold": 1,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 49,
+      "family": "unet",
+      "fold": 1,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 50,
+      "family": "unet",
+      "fold": 1,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 51,
+      "family": "unet",
+      "fold": 1,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 52,
+      "family": "unet",
+      "fold": 1,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 53,
+      "family": "unet",
+      "fold": 1,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 54,
+      "family": "unet",
+      "fold": 1,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 55,
+      "family": "unet",
+      "fold": 1,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 56,
+      "family": "unet",
+      "fold": 1,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 57,
+      "family": "unet",
+      "fold": 1,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 58,
+      "family": "unet",
+      "fold": 1,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 59,
+      "family": "unet",
+      "fold": 1,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 60,
+      "family": "unet",
+      "fold": 1,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 61,
+      "family": "unet",
+      "fold": 1,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 62,
+      "family": "unet",
+      "fold": 1,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 63,
+      "family": "unet",
+      "fold": 1,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 64,
+      "family": "unet",
+      "fold": 1,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 65,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 66,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 67,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 68,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 69,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 70,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 71,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 72,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 73,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 74,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 75,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 76,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 77,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 78,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 79,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 80,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 81,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 82,
+      "family": "cnn",
+      "fold": 1,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 83,
+      "family": "random_forest",
+      "fold": 1,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 84,
+      "family": "random_forest",
+      "fold": 1,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 85,
+      "family": "random_forest",
+      "fold": 1,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 86,
+      "family": "random_forest",
+      "fold": 1,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 87,
+      "family": "random_forest",
+      "fold": 1,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 88,
+      "family": "random_forest",
+      "fold": 1,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 89,
+      "family": "random_forest",
+      "fold": 1,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 90,
+      "family": "random_forest",
+      "fold": 1,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 91,
+      "family": "random_forest",
+      "fold": 1,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 92,
+      "family": "classical",
+      "fold": 2,
+      "seed": 0,
+      "kind": "native",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 93,
+      "family": "unet",
+      "fold": 2,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 94,
+      "family": "unet",
+      "fold": 2,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 95,
+      "family": "unet",
+      "fold": 2,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 96,
+      "family": "unet",
+      "fold": 2,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 97,
+      "family": "unet",
+      "fold": 2,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 98,
+      "family": "unet",
+      "fold": 2,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 99,
+      "family": "unet",
+      "fold": 2,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 100,
+      "family": "unet",
+      "fold": 2,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 101,
+      "family": "unet",
+      "fold": 2,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 102,
+      "family": "unet",
+      "fold": 2,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 103,
+      "family": "unet",
+      "fold": 2,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 104,
+      "family": "unet",
+      "fold": 2,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 105,
+      "family": "unet",
+      "fold": 2,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 106,
+      "family": "unet",
+      "fold": 2,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 107,
+      "family": "unet",
+      "fold": 2,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 108,
+      "family": "unet",
+      "fold": 2,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 109,
+      "family": "unet",
+      "fold": 2,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 110,
+      "family": "unet",
+      "fold": 2,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 111,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 112,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 113,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 114,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 115,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 116,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 117,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 118,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 119,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 120,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 121,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 122,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 123,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 124,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 125,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 126,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 127,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 128,
+      "family": "cnn",
+      "fold": 2,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 129,
+      "family": "random_forest",
+      "fold": 2,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 130,
+      "family": "random_forest",
+      "fold": 2,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 131,
+      "family": "random_forest",
+      "fold": 2,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 132,
+      "family": "random_forest",
+      "fold": 2,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 133,
+      "family": "random_forest",
+      "fold": 2,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 134,
+      "family": "random_forest",
+      "fold": 2,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 135,
+      "family": "random_forest",
+      "fold": 2,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 136,
+      "family": "random_forest",
+      "fold": 2,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 137,
+      "family": "random_forest",
+      "fold": 2,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 138,
+      "family": "classical",
+      "fold": 3,
+      "seed": 0,
+      "kind": "native",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 139,
+      "family": "unet",
+      "fold": 3,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 140,
+      "family": "unet",
+      "fold": 3,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 141,
+      "family": "unet",
+      "fold": 3,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 142,
+      "family": "unet",
+      "fold": 3,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 143,
+      "family": "unet",
+      "fold": 3,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 144,
+      "family": "unet",
+      "fold": 3,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 145,
+      "family": "unet",
+      "fold": 3,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 146,
+      "family": "unet",
+      "fold": 3,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 147,
+      "family": "unet",
+      "fold": 3,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 148,
+      "family": "unet",
+      "fold": 3,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 149,
+      "family": "unet",
+      "fold": 3,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 150,
+      "family": "unet",
+      "fold": 3,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 151,
+      "family": "unet",
+      "fold": 3,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 152,
+      "family": "unet",
+      "fold": 3,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 153,
+      "family": "unet",
+      "fold": 3,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 154,
+      "family": "unet",
+      "fold": 3,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 155,
+      "family": "unet",
+      "fold": 3,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 156,
+      "family": "unet",
+      "fold": 3,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 157,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 158,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 159,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 160,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 161,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 162,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 163,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 164,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 165,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 166,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 167,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 168,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 169,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 170,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 171,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 172,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 173,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 174,
+      "family": "cnn",
+      "fold": 3,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 175,
+      "family": "random_forest",
+      "fold": 3,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 176,
+      "family": "random_forest",
+      "fold": 3,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 177,
+      "family": "random_forest",
+      "fold": 3,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 178,
+      "family": "random_forest",
+      "fold": 3,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 179,
+      "family": "random_forest",
+      "fold": 3,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 180,
+      "family": "random_forest",
+      "fold": 3,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 181,
+      "family": "random_forest",
+      "fold": 3,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 182,
+      "family": "random_forest",
+      "fold": 3,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 183,
+      "family": "random_forest",
+      "fold": 3,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 184,
+      "family": "classical",
+      "fold": 4,
+      "seed": 0,
+      "kind": "native",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 185,
+      "family": "unet",
+      "fold": 4,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 186,
+      "family": "unet",
+      "fold": 4,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 187,
+      "family": "unet",
+      "fold": 4,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 188,
+      "family": "unet",
+      "fold": 4,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 189,
+      "family": "unet",
+      "fold": 4,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 190,
+      "family": "unet",
+      "fold": 4,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 191,
+      "family": "unet",
+      "fold": 4,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 192,
+      "family": "unet",
+      "fold": 4,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 193,
+      "family": "unet",
+      "fold": 4,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 194,
+      "family": "unet",
+      "fold": 4,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 195,
+      "family": "unet",
+      "fold": 4,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 196,
+      "family": "unet",
+      "fold": 4,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 197,
+      "family": "unet",
+      "fold": 4,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 198,
+      "family": "unet",
+      "fold": 4,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 199,
+      "family": "unet",
+      "fold": 4,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 200,
+      "family": "unet",
+      "fold": 4,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 201,
+      "family": "unet",
+      "fold": 4,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 202,
+      "family": "unet",
+      "fold": 4,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 203,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 204,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 205,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 206,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 207,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 208,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 209,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 210,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 211,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 212,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 213,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 214,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 215,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 216,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 217,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 218,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 219,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 220,
+      "family": "cnn",
+      "fold": 4,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.1
+    },
+    {
+      "job_id": 221,
+      "family": "random_forest",
+      "fold": 4,
+      "seed": 433,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 222,
+      "family": "random_forest",
+      "fold": 4,
+      "seed": 434,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 223,
+      "family": "random_forest",
+      "fold": 4,
+      "seed": 435,
+      "kind": "relative",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 224,
+      "family": "random_forest",
+      "fold": 4,
+      "seed": 433,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 225,
+      "family": "random_forest",
+      "fold": 4,
+      "seed": 434,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 226,
+      "family": "random_forest",
+      "fold": 4,
+      "seed": 435,
+      "kind": "log_ratio",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 227,
+      "family": "random_forest",
+      "fold": 4,
+      "seed": 433,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 228,
+      "family": "random_forest",
+      "fold": 4,
+      "seed": 434,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    },
+    {
+      "job_id": 229,
+      "family": "random_forest",
+      "fold": 4,
+      "seed": 435,
+      "kind": "linear_delta",
+      "radial_weight": 0.0
+    }
+  ],
+  "protocol_id": "c45f7d92deea4e798a509a2d6e6cd403f78c7cc0892e33efcb90d2e9cf8d1f4e"
+}

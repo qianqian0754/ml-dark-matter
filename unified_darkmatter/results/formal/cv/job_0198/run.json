@@ -1,0 +1,22 @@
+{
+  "family": "unet",
+  "kind": "linear_delta",
+  "seed": 434,
+  "best_epoch": 40,
+  "best_validation": 0.0767628383530776,
+  "trained_epochs": 52,
+  "seconds": 9.874207173008472,
+  "parameters": 118163,
+  "radial_weight": 0.0,
+  "transform": {
+    "mean": 13.834292124903717,
+    "std": 0.3958485501375761,
+    "linear_scale": 107828126883364.77,
+    "relative_scale": [
+      0.6051232621783583,
+      0.5913236297062368,
+      0.5673282680037286
+    ]
+  },
+  "device": "cuda"
+}

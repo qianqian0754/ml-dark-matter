@@ -1,0 +1,104 @@
+{
+  "identity": {
+    "family": "identity"
+  },
+  "log_affine": {
+    "family": "log_affine",
+    "a": [
+      0.9432775699507121,
+      0.9412663054610181,
+      0.9455812473481887
+    ],
+    "b": [
+      0.7833199432666571,
+      0.8121938446017253,
+      0.7552412166204698
+    ]
+  },
+  "simple_function": {
+    "family": "simple_function",
+    "formula": "c * ln(a * (r + b)) / (r + b)",
+    "fit_target": "halo-mean native SIDM minus CDM; equal annular weights; train only",
+    "domain": "r >= 0 pixels; a>0, b in [0.05,500] pixels; c can have either sign",
+    "corners": "Evaluate the same real function at all pixels; r>=50 is extrapolation and is included in pixel metrics",
+    "parameters": [
+      {
+        "a": 0.20860268308907576,
+        "log_a": -1.5673238741344464,
+        "b": 0.05000000386755521,
+        "c": 83577818216101.44,
+        "h": -130993509838164.61,
+        "radial_fit_rmse": 7019904809603.502,
+        "near_b_boundary": true
+      },
+      {
+        "a": 0.19003113738224114,
+        "log_a": -1.6605673392895044,
+        "b": 0.05000000386755521,
+        "c": 159923490727740.97,
+        "h": -265563725487654.53,
+        "radial_fit_rmse": 11891792200780.355,
+        "near_b_boundary": true
+      },
+      {
+        "a": 0.16917521933553648,
+        "log_a": -1.7768203003638077,
+        "b": 0.05000000386755521,
+        "c": 295963264488709.9,
+        "h": -525873536505482.56,
+        "radial_fit_rmse": 16510666745299.523,
+        "near_b_boundary": true
+      }
+    ]
+  },
+  "gaussian__linear__0.25": {
+    "family": "gaussian",
+    "domain": "linear",
+    "sigma_pixels": 0.25
+  },
+  "gaussian__linear__0.5": {
+    "family": "gaussian",
+    "domain": "linear",
+    "sigma_pixels": 0.5
+  },
+  "gaussian__linear__1": {
+    "family": "gaussian",
+    "domain": "linear",
+    "sigma_pixels": 1.0
+  },
+  "gaussian__linear__2": {
+    "family": "gaussian",
+    "domain": "linear",
+    "sigma_pixels": 2.0
+  },
+  "gaussian__linear__4": {
+    "family": "gaussian",
+    "domain": "linear",
+    "sigma_pixels": 4.0
+  },
+  "gaussian__log10__0.25": {
+    "family": "gaussian",
+    "domain": "log10",
+    "sigma_pixels": 0.25
+  },
+  "gaussian__log10__0.5": {
+    "family": "gaussian",
+    "domain": "log10",
+    "sigma_pixels": 0.5
+  },
+  "gaussian__log10__1": {
+    "family": "gaussian",
+    "domain": "log10",
+    "sigma_pixels": 1.0
+  },
+  "gaussian__log10__2": {
+    "family": "gaussian",
+    "domain": "log10",
+    "sigma_pixels": 2.0
+  },
+  "gaussian__log10__4": {
+    "family": "gaussian",
+    "domain": "log10",
+    "sigma_pixels": 4.0
+  }
+}

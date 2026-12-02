@@ -1,0 +1,26 @@
+{
+  "sampled_pixels": 162816,
+  "feature_names": [
+    "log_cdm_standardized",
+    "radius_over_50",
+    "local_log_mean_sigma1",
+    "local_log_mean_sigma3",
+    "local_log_mean_sigma7",
+    "local_log_std_sigma3",
+    "log_gradient_magnitude",
+    "global_log_mean"
+  ],
+  "criterion": "squared_error",
+  "kind": "log_ratio",
+  "seed": 434,
+  "feature_importance": [
+    0.27671698734438027,
+    0.04177822354698422,
+    0.02009751655862324,
+    0.04141117791301995,
+    0.25840215447315923,
+    0.043176882564698545,
+    0.2979215913143892,
+    0.020495466284745217
+  ]
+}

@@ -1,0 +1,520 @@
+[
+  {
+    "epoch": 1,
+    "training_objective": 0.3871756960363949,
+    "validation_score": 0.08327786476724476,
+    "learning_rate": 0.001,
+    "seconds": 0.15345774497836828
+  },
+  {
+    "epoch": 2,
+    "training_objective": 0.3551992620907578,
+    "validation_score": 0.0812724494169,
+    "learning_rate": 0.000999618372939158,
+    "seconds": 0.3106200061738491
+  },
+  {
+    "epoch": 3,
+    "training_objective": 0.3510760946601045,
+    "validation_score": 0.08170334796601969,
+    "learning_rate": 0.0009984740801978985,
+    "seconds": 0.46351192705333233
+  },
+  {
+    "epoch": 4,
+    "training_objective": 0.3505620365049325,
+    "validation_score": 0.0811296272329681,
+    "learning_rate": 0.0009965688861926887,
+    "seconds": 0.6176653811708093
+  },
+  {
+    "epoch": 5,
+    "training_objective": 0.3476799481055316,
+    "validation_score": 0.07948542197098993,
+    "learning_rate": 0.0009939057285945933,
+    "seconds": 0.7713199290446937
+  },
+  {
+    "epoch": 6,
+    "training_objective": 0.34491773680144666,
+    "validation_score": 0.08013818900263951,
+    "learning_rate": 0.0009904887137995992,
+    "seconds": 0.924979304894805
+  },
+  {
+    "epoch": 7,
+    "training_objective": 0.3460463004953721,
+    "validation_score": 0.07874540399947758,
+    "learning_rate": 0.00098632311059685,
+    "seconds": 1.0816322970204055
+  },
+  {
+    "epoch": 8,
+    "training_objective": 0.3428392506113239,
+    "validation_score": 0.07944369746301103,
+    "learning_rate": 0.0009814153420445555,
+    "seconds": 1.2362673990428448
+  },
+  {
+    "epoch": 9,
+    "training_objective": 0.3421224458544862,
+    "validation_score": 0.0787298857543425,
+    "learning_rate": 0.0009757729755661012,
+    "seconds": 1.3948843302205205
+  },
+  {
+    "epoch": 10,
+    "training_objective": 0.34098731536491245,
+    "validation_score": 0.07797023205977138,
+    "learning_rate": 0.0009694047112816298,
+    "seconds": 1.5506917000748217
+  },
+  {
+    "epoch": 11,
+    "training_objective": 0.3401848040375055,
+    "validation_score": 0.07866379716170033,
+    "learning_rate": 0.0009623203685930871,
+    "seconds": 1.7037321329116821
+  },
+  {
+    "epoch": 12,
+    "training_objective": 0.3397632983385348,
+    "validation_score": 0.077374593304472,
+    "learning_rate": 0.0009545308710434153,
+    "seconds": 1.85859060799703
+  },
+  {
+    "epoch": 13,
+    "training_objective": 0.33863961778435053,
+    "validation_score": 0.07786839991029146,
+    "learning_rate": 0.0009460482294732422,
+    "seconds": 2.014486951287836
+  },
+  {
+    "epoch": 14,
+    "training_objective": 0.33853829304377236,
+    "validation_score": 0.07657999196807388,
+    "learning_rate": 0.0009368855235010348,
+    "seconds": 2.1713510379195213
+  },
+  {
+    "epoch": 15,
+    "training_objective": 0.33776316140212265,
+    "validation_score": 0.07748565657463871,
+    "learning_rate": 0.0009270568813552758,
+    "seconds": 2.3256834279745817
+  },
+  {
+    "epoch": 16,
+    "training_objective": 0.33727083112679274,
+    "validation_score": 0.07685472745542873,
+    "learning_rate": 0.0009165774580897602,
+    "seconds": 2.4798195851035416
+  },
+  {
+    "epoch": 17,
+    "training_objective": 0.33669528084642747,
+    "validation_score": 0.07714279103618911,
+    "learning_rate": 0.0009054634122155992,
+    "seconds": 2.635003315284848
+  },
+  {
+    "epoch": 18,
+    "training_objective": 0.33717413404408625,
+    "validation_score": 0.07665431828522665,
+    "learning_rate": 0.0008937318807859689,
+    "seconds": 2.789013945031911
+  },
+  {
+    "epoch": 19,
+    "training_objective": 0.3365909383577459,
+    "validation_score": 0.0762402421818827,
+    "learning_rate": 0.0008814009529720156,
+    "seconds": 2.943469157908112
+  },
+  {
+    "epoch": 20,
+    "training_objective": 0.3361939503866084,
+    "validation_score": 0.0764492087784265,
+    "learning_rate": 0.0008684896421706646,
+    "seconds": 3.0976882888935506
+  },
+  {
+    "epoch": 21,
+    "training_objective": 0.336465104304108,
+    "validation_score": 0.07666404161252778,
+    "learning_rate": 0.0008550178566873412,
+    "seconds": 3.254531475249678
+  },
+  {
+    "epoch": 22,
+    "training_objective": 0.3356331164930381,
+    "validation_score": 0.07611777701941498,
+    "learning_rate": 0.0008410063690388064,
+    "seconds": 3.410684822127223
+  },
+  {
+    "epoch": 23,
+    "training_objective": 0.3358204616051094,
+    "validation_score": 0.07763396110494672,
+    "learning_rate": 0.0008264767839234412,
+    "seconds": 3.564920797944069
+  },
+  {
+    "epoch": 24,
+    "training_objective": 0.33539008696873984,
+    "validation_score": 0.07672262583657632,
+    "learning_rate": 0.000811451504908368,
+    "seconds": 3.7208147970959544
+  },
+  {
+    "epoch": 25,
+    "training_objective": 0.3352593899941912,
+    "validation_score": 0.07560743731547724,
+    "learning_rate": 0.0007959536998847743,
+    "seconds": 3.876867353916168
+  },
+  {
+    "epoch": 26,
+    "training_objective": 0.3348532647478814,
+    "validation_score": 0.07610467629588238,
+    "learning_rate": 0.0007800072653447032,
+    "seconds": 4.0301037188619375
+  },
+  {
+    "epoch": 27,
+    "training_objective": 0.3350612978140513,
+    "validation_score": 0.07582361901355116,
+    "learning_rate": 0.0007636367895343947,
+    "seconds": 4.183885646983981
+  },
+  {
+    "epoch": 28,
+    "training_objective": 0.3349447880305496,
+    "validation_score": 0.07610134807160554,
+    "learning_rate": 0.0007468675145409928,
+    "seconds": 4.339051972143352
+  },
+  {
+    "epoch": 29,
+    "training_objective": 0.33467924559817597,
+    "validation_score": 0.07621539778136326,
+    "learning_rate": 0.0007297252973710758,
+    "seconds": 4.4940414619632065
+  },
+  {
+    "epoch": 30,
+    "training_objective": 0.3345586350151137,
+    "validation_score": 0.07588564360524244,
+    "learning_rate": 0.0007122365700810271,
+    "seconds": 4.6482897670939565
+  },
+  {
+    "epoch": 31,
+    "training_objective": 0.3343555647952884,
+    "validation_score": 0.07576500038155508,
+    "learning_rate": 0.0006944282990207196,
+    "seconds": 4.801369057036936
+  },
+  {
+    "epoch": 32,
+    "training_objective": 0.33400655797883577,
+    "validation_score": 0.07601948146394458,
+    "learning_rate": 0.0006763279432533592,
+    "seconds": 4.955147311091423
+  },
+  {
+    "epoch": 33,
+    "training_objective": 0.3341822771465077,
+    "validation_score": 0.07647990884644243,
+    "learning_rate": 0.0006579634122155992,
+    "seconds": 5.109056650195271
+  },
+  {
+    "epoch": 34,
+    "training_objective": 0.3342601620683483,
+    "validation_score": 0.07553277927560155,
+    "learning_rate": 0.000639363022683212,
+    "seconds": 5.264101292006671
+  },
+  {
+    "epoch": 35,
+    "training_objective": 0.333765537481682,
+    "validation_score": 0.07628163082961376,
+    "learning_rate": 0.0006205554551086735,
+    "seconds": 5.419966829940677
+  },
+  {
+    "epoch": 36,
+    "training_objective": 0.3341309481976079,
+    "validation_score": 0.07604882614692057,
+    "learning_rate": 0.0006015697093979838,
+    "seconds": 5.574950361158699
+  },
+  {
+    "epoch": 37,
+    "training_objective": 0.33370592979823843,
+    "validation_score": 0.0759132868492912,
+    "learning_rate": 0.0005824350601949146,
+    "seconds": 5.728584510274231
+  },
+  {
+    "epoch": 38,
+    "training_objective": 0.33338496521407485,
+    "validation_score": 0.07567418159278917,
+    "learning_rate": 0.0005631810117416299,
+    "seconds": 5.8817775901407
+  },
+  {
+    "epoch": 39,
+    "training_objective": 0.3334452123034234,
+    "validation_score": 0.07565224103188939,
+    "learning_rate": 0.0005438372523852835,
+    "seconds": 6.035368414130062
+  },
+  {
+    "epoch": 40,
+    "training_objective": 0.3332647716297823,
+    "validation_score": 0.07578312210411454,
+    "learning_rate": 0.0005244336088007391,
+    "seconds": 6.190227719955146
+  },
+  {
+    "epoch": 41,
+    "training_objective": 0.33312643427474825,
+    "validation_score": 0.07531944718602539,
+    "learning_rate": 0.0005050000000000001,
+    "seconds": 6.346534896176308
+  },
+  {
+    "epoch": 42,
+    "training_objective": 0.3331872522830963,
+    "validation_score": 0.07517288486420995,
+    "learning_rate": 0.0004855663911992613,
+    "seconds": 6.5028157429769635
+  },
+  {
+    "epoch": 43,
+    "training_objective": 0.3330500919444888,
+    "validation_score": 0.07536118675408099,
+    "learning_rate": 0.00046616274761471693,
+    "seconds": 6.656699373852462
+  },
+  {
+    "epoch": 44,
+    "training_objective": 0.3329555088398503,
+    "validation_score": 0.07652631750855046,
+    "learning_rate": 0.00044681898825837057,
+    "seconds": 6.81099875504151
+  },
+  {
+    "epoch": 45,
+    "training_objective": 0.3331952047114279,
+    "validation_score": 0.07600050668529948,
+    "learning_rate": 0.000427564939805086,
+    "seconds": 6.965725542977452
+  },
+  {
+    "epoch": 46,
+    "training_objective": 0.33275787456362854,
+    "validation_score": 0.07538484472922903,
+    "learning_rate": 0.00040843029060201667,
+    "seconds": 7.121533314231783
+  },
+  {
+    "epoch": 47,
+    "training_objective": 0.33284891364621183,
+    "validation_score": 0.07568670299051311,
+    "learning_rate": 0.000389444544891327,
+    "seconds": 7.280942277051508
+  },
+  {
+    "epoch": 48,
+    "training_objective": 0.33287196580101464,
+    "validation_score": 0.07542812847790756,
+    "learning_rate": 0.0003706369773167883,
+    "seconds": 7.436210053041577
+  },
+  {
+    "epoch": 49,
+    "training_objective": 0.332748803321053,
+    "validation_score": 0.07511892306839221,
+    "learning_rate": 0.0003520365877844012,
+    "seconds": 7.597383197862655
+  },
+  {
+    "epoch": 50,
+    "training_objective": 0.3328400091797698,
+    "validation_score": 0.07551827176325898,
+    "learning_rate": 0.0003336720567466412,
+    "seconds": 7.752062876243144
+  },
+  {
+    "epoch": 51,
+    "training_objective": 0.3326687740344627,
+    "validation_score": 0.07531066477029659,
+    "learning_rate": 0.0003155717009792807,
+    "seconds": 7.907520295120776
+  },
+  {
+    "epoch": 52,
+    "training_objective": 0.33273412269704483,
+    "validation_score": 0.07493276563673527,
+    "learning_rate": 0.00029776342991897335,
+    "seconds": 8.064832120202482
+  },
+  {
+    "epoch": 53,
+    "training_objective": 0.33255348684741004,
+    "validation_score": 0.07527885440843823,
+    "learning_rate": 0.00028027470262892445,
+    "seconds": 8.219690204132348
+  },
+  {
+    "epoch": 54,
+    "training_objective": 0.33269872980959275,
+    "validation_score": 0.0752239522297426,
+    "learning_rate": 0.0002631324854590073,
+    "seconds": 8.374632433988154
+  },
+  {
+    "epoch": 55,
+    "training_objective": 0.33246611438545526,
+    "validation_score": 0.07529889627901602,
+    "learning_rate": 0.0002463632104656054,
+    "seconds": 8.52893199492246
+  },
+  {
+    "epoch": 56,
+    "training_objective": 0.3323896114732705,
+    "validation_score": 0.07495086296891822,
+    "learning_rate": 0.0002299927346552969,
+    "seconds": 8.683192909229547
+  },
+  {
+    "epoch": 57,
+    "training_objective": 0.33257140119870504,
+    "validation_score": 0.07531170540677452,
+    "learning_rate": 0.00021404630011522587,
+    "seconds": 8.837888239882886
+  },
+  {
+    "epoch": 58,
+    "training_objective": 0.3322896129944745,
+    "validation_score": 0.07487300560996994,
+    "learning_rate": 0.00019854849509163232,
+    "seconds": 8.993701559957117
+  },
+  {
+    "epoch": 59,
+    "training_objective": 0.3322977615337746,
+    "validation_score": 0.07498088521431023,
+    "learning_rate": 0.00018352321607655918,
+    "seconds": 9.148627895861864
+  },
+  {
+    "epoch": 60,
+    "training_objective": 0.33233936090095373,
+    "validation_score": 0.07506214244470441,
+    "learning_rate": 0.00016899363096119395,
+    "seconds": 9.303556375205517
+  },
+  {
+    "epoch": 61,
+    "training_objective": 0.33207797957401647,
+    "validation_score": 0.0748601165798293,
+    "learning_rate": 0.000154982143312659,
+    "seconds": 9.461618339177221
+  },
+  {
+    "epoch": 62,
+    "training_objective": 0.33217883437287576,
+    "validation_score": 0.07476702731488104,
+    "learning_rate": 0.0001415103578293356,
+    "seconds": 9.617095177061856
+  },
+  {
+    "epoch": 63,
+    "training_objective": 0.33234530138034446,
+    "validation_score": 0.07506929923005992,
+    "learning_rate": 0.0001285990470279847,
+    "seconds": 9.771099316887558
+  },
+  {
+    "epoch": 64,
+    "training_objective": 0.3320904284131293,
+    "validation_score": 0.07492342453688376,
+    "learning_rate": 0.0001162681192140312,
+    "seconds": 9.926293083000928
+  },
+  {
+    "epoch": 65,
+    "training_objective": 0.3320002097709506,
+    "validation_score": 0.07492850568472652,
+    "learning_rate": 0.00010453658778440107,
+    "seconds": 10.08449883107096
+  },
+  {
+    "epoch": 66,
+    "training_objective": 0.3321040141816233,
+    "validation_score": 0.0748713678534515,
+    "learning_rate": 9.342254191024022e-05,
+    "seconds": 10.23900659289211
+  },
+  {
+    "epoch": 67,
+    "training_objective": 0.33199975969744666,
+    "validation_score": 0.07480691841589457,
+    "learning_rate": 8.294311864472437e-05,
+    "seconds": 10.39508573897183
+  },
+  {
+    "epoch": 68,
+    "training_objective": 0.332087763968636,
+    "validation_score": 0.07489185307914695,
+    "learning_rate": 7.311447649896551e-05,
+    "seconds": 10.551701275166124
+  },
+  {
+    "epoch": 69,
+    "training_objective": 0.332074621962566,
+    "validation_score": 0.07497206417801812,
+    "learning_rate": 6.395177052675794e-05,
+    "seconds": 10.706435564905405
+  },
+  {
+    "epoch": 70,
+    "training_objective": 0.3319455451825086,
+    "validation_score": 0.07489830324784084,
+    "learning_rate": 5.546912895658472e-05,
+    "seconds": 10.859157662838697
+  },
+  {
+    "epoch": 71,
+    "training_objective": 0.33197973019936505,
+    "validation_score": 0.0747737907463045,
+    "learning_rate": 4.767963140691306e-05,
+    "seconds": 11.014613809995353
+  },
+  {
+    "epoch": 72,
+    "training_objective": 0.3319572532878203,
+    "validation_score": 0.07477961563785678,
+    "learning_rate": 4.059528871837034e-05,
+    "seconds": 11.169432105030864
+  },
+  {
+    "epoch": 73,
+    "training_objective": 0.33190439577196157,
+    "validation_score": 0.07501967545022768,
+    "learning_rate": 3.4227024433899e-05,
+    "seconds": 11.327768677845597
+  },
+  {
+    "epoch": 74,
+    "training_objective": 0.33190441622453576,
+    "validation_score": 0.07486030709274433,
+    "learning_rate": 2.8584657955444653e-05,
+    "seconds": 11.48428321396932
+  }
+]

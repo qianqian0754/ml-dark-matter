@@ -1,0 +1,22 @@
+{
+  "family": "cnn",
+  "kind": "linear_delta",
+  "seed": 435,
+  "best_epoch": 77,
+  "best_validation": 0.07204849760117274,
+  "trained_epochs": 80,
+  "seconds": 12.781241442076862,
+  "parameters": 29219,
+  "radial_weight": 0.1,
+  "transform": {
+    "mean": 13.830803678111838,
+    "std": 0.39369489903405414,
+    "linear_scale": 106394312574118.2,
+    "relative_scale": [
+      0.6109255202486602,
+      0.5955606514563467,
+      0.5657030087353806
+    ]
+  },
+  "device": "cuda"
+}
