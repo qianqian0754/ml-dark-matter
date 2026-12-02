@@ -1,7 +1,0 @@
-{
-  "a": 0.9416961844239888,
-  "b": 0.8035324139617774,
-  "training_pixels": 5430000,
-  "fit_wall_seconds": 0.10941629204899073,
-  "objective": "OLS minimizing squared training log10 pixel error"
-}
