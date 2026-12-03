@@ -1,0 +1,39 @@
+{
+  "source_name": "bahamas_matched.pkl",
+  "source_sha256": "f86c16868f4b5e42e0c73c802b1f2961cf3bcf3d476f6d8c7fd2dde8ac0b735c",
+  "redshift": "all",
+  "split_seed": 433,
+  "channels": [
+    "CDM+baryons",
+    "SIDM0.1+baryons",
+    "SIDM0.3+baryons",
+    "SIDM1+baryons"
+  ],
+  "image_quantity": "total mass (channel 0)",
+  "map_shape": [
+    100,
+    100
+  ],
+  "n_halos": 1042,
+  "n_projections": 3126,
+  "test_halos": 208,
+  "development_halos": 834,
+  "fold_halos": {
+    "0": 166,
+    "1": 167,
+    "2": 167,
+    "3": 167,
+    "4": 167
+  },
+  "criterion": "All four masks true; every pixel finite and strictly positive; complete projection triplets",
+  "grouping": "(redshift, match_id); cross-snapshot lineage is unknown",
+  "redshift_counts": {
+    "0.0": 795,
+    "0.125": 789,
+    "0.25": 783,
+    "0.375": 759
+  },
+  "mask_true_invalid": 0,
+  "physical_pixel_scale": null,
+  "test_status": "Repartitioned internal benchmark. Previously inspected simulated halos are not a new external test sample."
+}

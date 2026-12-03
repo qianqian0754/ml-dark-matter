@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "date": "2026-12-02",
+  "unit_tests": 11,
+  "full_pipeline_cv_jobs": 80,
+  "full_pipeline_neural_jobs": 60,
+  "real_development_neural_combinations": 12,
+  "real_development_rf_targets": 3,
+  "optional_diffusion_gradient_and_seed_replay": true,
+  "standalone_neural_and_rf_cli": true,
+  "additive_reconstruction_checked": true,
+  "plot_types_rendered_and_inspected": 8,
+  "html_local_links_checked": true,
+  "powershell_launcher_syntax_checked": true,
+  "formal_gpu_benchmark_run": false,
+  "cuda_path_tested": false,
+  "real_heldout_test_scored": false
+}
