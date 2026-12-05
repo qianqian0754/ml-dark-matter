@@ -1,0 +1,14 @@
+{
+  "base_config": "all_redshifts_rot4_logratio.json",
+  "version": "screening-v1",
+  "validation_fold": 0,
+  "seed": 433,
+  "screening_epochs": 25,
+  "experiments": [
+    {"name": "reference", "radial_weight": 0.0, "overrides": {}},
+    {"name": "radial", "radial_weight": 0.1, "overrides": {}},
+    {"name": "core", "radial_weight": 0.0, "overrides": {"core_radius": 5.0, "core_weight": 10.0}},
+    {"name": "conditioning", "radial_weight": 0.0, "overrides": {"condition_redshift": true, "condition_mass": true}}
+  ],
+  "followup": {"name": "wider", "radial_weight": 0.0, "overrides": {"unet_widths": [32, 64, 128]}}
+}

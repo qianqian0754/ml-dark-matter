@@ -27,8 +27,8 @@ def score_map(x,y,p,geometry):
         sector_mean_error_pct=float(np.mean([100*abs(e[m].mean())/y[m].mean() for m in geometry.sectors])),
         sector_pixel_error_pct=float(np.mean([100*abs(e[m]).mean()/y[m].mean() for m in geometry.sectors])))
     for name,m in geometry.regions.items():
-        result[name+'_mean_error_pct']=float(100*abs(e[m].mean())/y[m].mean())
-        result[name+'_pixel_mape_pct']=float(100*np.mean(abs(e[m])/y[m]))
+        result[name+'_mean_error_pct']=float(100*abs(e[m].mean())/y[m].mean()) if m.any() else None
+        result[name+'_pixel_mape_pct']=float(100*np.mean(abs(e[m])/y[m])) if m.any() else None
     return result
 
 def evaluate_arrays(x,y,p,meta,indices,geometry,model,seed=None,raw_nonpositive=None):

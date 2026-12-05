@@ -17,6 +17,7 @@ from .geometry import Geometry
 from .io import digest,read_json,write_json,write_csv
 from .metrics import evaluate_arrays,mean_score,summarize,paired_differences
 from .neural import train,predict,load,project_positive
+from .models import conditioning_keys
 from .transforms import Transform
 
 REPORT_METRICS=['log10_mae','pixel_mape_pct','raw_mae','raw_rmse','radial_change_mae_pp','radial_raw_mae',
@@ -103,7 +104,8 @@ def run_cv_job(cache,out,job_id):
         else:
             model,transform,details=train(maps,meta,tr,va,geo,config,family,kind,seed,folder,
                                            radial_weight=job['radial_weight'])
-            p,changed=predict(model,x,transform,kind,geo,config,next(model.parameters()).device)
+            p,changed=predict(model,x,transform,kind,geo,config,next(model.parameters()).device,
+                              {k:meta[k][va] for k in conditioning_keys(config)})
         records=evaluate_arrays(x,y,p,meta,va,geo,name,seed,changed)
     write_json(folder/'validation_metrics.json',records)
     done=dict(protocol_id=protocol['protocol_id'],job=job,seconds=time.perf_counter()-started,
@@ -201,7 +203,8 @@ def test(cache,out):
                 device=config['device']
                 if device=='auto': device='cuda' if torch.cuda.is_available() else 'cpu'
                 model,transform,saved=load(folder/'checkpoint.pt',device)
-                p,changed=predict(model,x,transform,saved['kind'],geo,config,device)
+                p,changed=predict(model,x,transform,saved['kind'],geo,config,device,
+                                  {k:meta[k][ix] for k in conditioning_keys(config)})
             seedpred.append(p); change_rates.append(changed.astype(float))
             records.extend(evaluate_arrays(x,y,p,meta,ix,geo,f'{family}_s{seed}',seed,changed))
         p=np.mean(seedpred,axis=0); predictions[family]=p.astype(np.float32)
@@ -226,7 +229,8 @@ def test(cache,out):
     write_csv(target/'paired_differences.csv',pairs)
     deltas={f'delta_{name}':p.astype(float)-x[:,None] for name,p in predictions.items()}
     np.savez_compressed(target/'predictions.npz',cdm=x,sidm_true=y,row=meta['row'][ix],halo=meta['halo'][ix],
-                        projection=meta['projection'][ix],redshift=meta['redshift'][ix],**predictions,**deltas)
+                        projection=meta['projection'][ix],redshift=meta['redshift'][ix],mass=meta['mass'][ix],
+                        partition='test',**predictions,**deltas)
     write_json(target/'evaluation.json',dict(protocol_id=protocol['protocol_id'],selection_hash=fingerprint(selected),
         geometry=geo.describe(),n_halos=len(np.unique(meta['halo'][ix])),n_maps=len(ix),purpose=config['purpose'],
         point_prediction='Arithmetic mean of all prespecified seed predictions; each seed is also reported',

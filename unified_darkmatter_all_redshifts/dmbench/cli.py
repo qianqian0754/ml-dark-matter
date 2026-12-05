@@ -21,7 +21,68 @@ def main():
         p=commands.add_parser(name); p.add_argument('--out',type=Path,required=True)
     p=commands.add_parser('predict'); p.add_argument('--model',type=Path,required=True); p.add_argument('--cdm',type=Path,required=True)
     p.add_argument('--out',type=Path,required=True); p.add_argument('--device',default='cpu',choices=('cpu','cuda'))
+    p.add_argument('--redshift',type=float); p.add_argument('--log10-cdm-mass',type=float)
+    p.add_argument('--tta',choices=('log','linear'),help='Neural four-rotation averaging space')
+    p=commands.add_parser('verify-cache'); p.add_argument('--cache',type=Path,required=True)
+    p.add_argument('--historical',action='store_true',help='Verify overlap with the original z=0 test cohort')
+    p=commands.add_parser('screen-plan'); p.add_argument('--cache',type=Path,required=True)
+    p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--matrix',type=Path,default=Path(__file__).resolve().parents[1]/'configs/screening_v1.json')
+    p.add_argument('--protocol',choices=('improvement','expansion'),default='improvement')
+    p.add_argument('--device',choices=('cpu','cuda'),default='cuda')
+    p.add_argument('--precision',choices=('float32','auto','bf16','fp16'),default='float32')
+    p.add_argument('--gpu-cache',action='store_true'); p.add_argument('--smoke',action='store_true')
+    p.add_argument('--full-cache-smoke',action='store_true',help='Transform the full training fold but use four batches per epoch')
+    p.add_argument('--validation-every',type=int,default=1)
+    p.add_argument('--no-profile',action='store_true')
+    p=commands.add_parser('screen'); p.add_argument('--cache',type=Path,required=True)
+    p.add_argument('--out',type=Path,required=True); p.add_argument('--job',type=int,required=True)
+    p.add_argument('--until',type=int,help='Absolute epoch budget for continuation')
+    p=commands.add_parser('screen-compare'); p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--destination',type=Path,required=True); p.add_argument('--epoch',type=int)
+    p.add_argument('--include-wider',action='store_true')
+    p=commands.add_parser('expansion-test'); p.add_argument('--cache',type=Path,required=True)
+    p.add_argument('--out',type=Path,required=True); p.add_argument('--destination',type=Path,required=True)
+    p.add_argument('--epoch',type=int)
+    p=commands.add_parser('export-validation'); p.add_argument('--cache',type=Path,required=True)
+    p.add_argument('--out',type=Path,required=True); p.add_argument('--fold',type=int,required=True)
+    p.add_argument('--checkpoint',type=Path,action='append',default=[])
+    p.add_argument('--fit-rf-config',type=Path); p.add_argument('--rf-seed',type=int,default=433)
+    p.add_argument('--device',choices=('cpu','cuda'),default='cpu')
+    p.add_argument('--tta',choices=('log','linear'),nargs='+',default=[])
+    for name in ('diagnose','ensemble'):
+        p=commands.add_parser(name); p.add_argument('--out',type=Path,required=True)
+        p.add_argument('--cache',type=Path); p.add_argument('--fold',type=int); p.add_argument('--bin-width',type=float,default=2)
+        if name=='diagnose':
+            p.add_argument('--predictions',type=Path,required=True)
+            p.add_argument('--partition',choices=('validation','test'),required=True)
+            p.add_argument('--models',nargs='+')
+        else:
+            p.add_argument('--unet',type=Path,required=True); p.add_argument('--rf',type=Path,required=True)
+            p.add_argument('--space',choices=('log','linear'),default='linear')
     args=ap.parse_args()
+    if args.command in ('verify-cache','screen-plan','screen','screen-compare','expansion-test','export-validation'):
+        import json
+        from . import screening
+        if args.command=='verify-cache': print(json.dumps(screening.verify_cache(args.cache,args.historical),indent=2))
+        if args.command=='screen-plan':
+            result=screening.screen_plan(args.cache,args.out,args.matrix,args.protocol,args.device,args.precision,
+                                         args.gpu_cache,args.smoke,args.validation_every,not args.no_profile,args.full_cache_smoke)
+            print(f'Planned {result["protocol"]} in {args.out} ({result["protocol_id"][:12]})')
+        if args.command=='screen': screening.run_screen(args.cache,args.out,args.job,args.until)
+        if args.command=='screen-compare': screening.compare(args.out,args.destination,args.epoch,args.include_wider)
+        if args.command=='expansion-test': screening.evaluate_expansion(args.cache,args.out,args.destination,args.epoch)
+        if args.command=='export-validation':
+            screening.export_validation(args.cache,args.out,args.fold,args.checkpoint,args.device,args.fit_rf_config,
+                                        args.rf_seed,tuple(dict.fromkeys(args.tta)))
+        return
+    if args.command in ('diagnose','ensemble'):
+        from . import diagnostics
+        if args.command=='diagnose':
+            diagnostics.diagnose(args.predictions,args.out,args.partition,args.bin_width,args.cache,args.fold,args.models)
+        else:
+            diagnostics.ensemble(args.unet,args.rf,args.out,args.space,args.cache,args.fold,args.bin_width)
+        return
     if args.command=='prepare':
         z='all' if args.redshift=='all' else float(args.redshift)
         _,_,summary=prepare(args.data,args.cache,z,args.seed); print(summary); return
@@ -57,12 +118,15 @@ def main():
         if x.shape!=(100,100) or not np.isfinite(x).all() or np.any(x<=0):
             ap.error('CDM must be a finite positive 100x100 map in native units')
         if args.model.suffix=='.joblib':
+            if args.tta:
+                ap.error('Rotation TTA requires a neural checkpoint')
             saved=joblib.load(args.model); geo=Geometry(bin_width=saved['config']['radial_bin_width'])
             raw=forest_predict(saved['model'],x[None],Transform(**saved['transform']),saved['kind'],geo)
             y,changed=project_positive(x[None],raw,saved['config']['positive_ratio_floor'])
         else:
             model,transform,saved=load(args.model,args.device); geo=Geometry(bin_width=saved['config']['radial_bin_width'])
-            y,changed=predict(model,x[None],transform,saved['kind'],geo,saved['config'],args.device)
+            metadata={k:np.array([v]) for k,v in (('redshift',args.redshift),('mass',args.log10_cdm_mass)) if v is not None}
+            y,changed=predict(model,x[None],transform,saved['kind'],geo,saved['config'],args.device,metadata,args.tta)
         args.out.parent.mkdir(parents=True,exist_ok=True)
         np.savez_compressed(args.out,cdm=x,sidm_pred=y[0],delta=y[0]-x,sigmas=[.1,.3,1.],projected=changed[0])
 

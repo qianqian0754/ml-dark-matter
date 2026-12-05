@@ -31,7 +31,7 @@ def check_split(halo, fold):
     halo = np.asarray(halo).astype(str)
     if any(len(np.unique(fold[halo==h])) != 1 for h in np.unique(halo)):
         raise ValueError('Halo leakage across partitions')
-    if not (-1 in fold and set(range(5)).issubset(set(fold.tolist()))):
+    if set(fold.tolist()) != set(range(-1,5)):
         raise ValueError('Expected test partition and all five folds')
 
 def prepare(source, out, redshift=0.0, seed=433):
@@ -89,9 +89,23 @@ def load_cache(out):
         meta = {k:f[k] for k in f.files}
     check_split(meta['halo'],meta['fold'])
     maps = np.load(out/'maps.npy',mmap_mode='r',allow_pickle=False)
-    if len(maps)!=len(meta['row']):
-        raise ValueError('Cache row count mismatch')
-    return maps,meta,read_json(out/'cohort.json')
+    summary = read_json(out/'cohort.json')
+    n = len(maps)
+    if maps.shape != (n,4,*summary['map_shape']) or any(v.shape != (n,) for v in meta.values()):
+        raise ValueError('Cache map or metadata shape mismatch')
+    if len(np.unique(meta['row'])) != n:
+        raise ValueError('Duplicate source rows in cache')
+    order = np.lexsort((meta['projection'],meta['halo']))
+    if (n % 3 or not np.array_equal(meta['projection'][order],np.tile([0,1,2],n//3))
+            or not np.array_equal(meta['halo'][order][::3],meta['halo'][order][2::3])
+            or not np.isfinite(meta['mass']).all()):
+        raise ValueError('Invalid halo projections or CDM mass in cache')
+    for key in ('mass','redshift','match_id'):
+        if key in meta:
+            groups = meta[key][order].reshape(-1,3)
+            if not np.all(groups == groups[:,:1]):
+                raise ValueError(f'Inconsistent {key} across halo projections')
+    return maps,meta,summary
 
 def partitions(meta, validation_fold):
     fold=meta['fold']

@@ -3,6 +3,11 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+
+def conditioning_keys(config):
+    return [key for flag,key in (('condition_redshift','redshift'),('condition_mass','mass'))
+            if config.get(flag,False)]
+
 def block(cin,cout):
     return nn.Sequential(nn.Conv2d(cin,cout,3,padding=1,padding_mode='reflect'),nn.ReLU(),
                          nn.Conv2d(cout,cout,3,padding=1,padding_mode='reflect'),nn.ReLU())
@@ -37,15 +42,26 @@ class CNN(nn.Sequential):
         super().__init__(*layers,head)
 
 def make_model(family,config):
-    cin=2 if config['radius_input'] else 1
+    cin=1+int(config['radius_input'])+len(conditioning_keys(config))
     if family=='unet':
         return UNet(cin,tuple(config['unet_widths']))
     if family=='cnn':
         return CNN(cin,config['cnn_width'])
     raise ValueError(family)
 
-def paired_d4(x,y,codes):
-    def apply(a,code):
-        a=torch.rot90(a,int(code)%4,(-2,-1))
-        return torch.flip(a,(-1,)) if int(code)>=4 else a
-    return torch.stack([apply(a,c) for a,c in zip(x,codes)]),torch.stack([apply(a,c) for a,c in zip(y,codes)])
+def d4_permutations(shape,device):
+    height,width=shape
+    if height!=width:
+        raise ValueError('D4 needs square maps')
+    grid=torch.arange(height*width,device=device).reshape(shape)
+    turns=[torch.rot90(grid,k,(-2,-1)) for k in range(4)]
+    return torch.stack([turn.flatten() for turn in turns]+[turn.flip(-1).flatten() for turn in turns])
+
+
+def paired_d4(x,y,codes,permutations=None):
+    if permutations is None:
+        permutations=d4_permutations(x.shape[-2:],x.device)
+    indices=permutations.index_select(0,torch.as_tensor(codes,device=x.device,dtype=torch.long))[:,None]
+    def apply(images):
+        return images.flatten(2).gather(2,indices.expand(-1,images.shape[1],-1)).reshape_as(images)
+    return apply(x),apply(y)

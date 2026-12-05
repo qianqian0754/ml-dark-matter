@@ -1,5 +1,5 @@
 """Three target-coordinate ablations; every fitted constant is training-only."""
-from dataclasses import asdict,dataclass
+from dataclasses import asdict,dataclass,field
 import numpy as np
 
 TARGETS=('relative','log_ratio','linear_delta')
@@ -10,9 +10,10 @@ class Transform:
     std:float
     linear_scale:float
     relative_scale:list
+    conditioning:dict=field(default_factory=dict)
 
     @classmethod
-    def fit(cls,maps,indices):
+    def fit(cls,maps,indices,meta=None,keys=()):
         if not len(indices):
             raise ValueError('Empty training selection')
         # Accumulate in float64, one image at a time, without using held-out maps.
@@ -29,13 +30,30 @@ class Transform:
         relstd=np.sqrt(np.maximum(relsq/count-(relsum/count)**2,1e-12))
         if std<=0:
             raise ValueError('Zero input variance')
-        return cls(float(mean),float(std),float(rawsum/count),relstd.tolist())
+        conditioning={}
+        for key in keys:
+            values=np.asarray(meta[key][indices],dtype=float)
+            if not np.isfinite(values).all():
+                raise ValueError(f'Nonfinite training conditioning values for {key}')
+            conditioning[key]=[float(values.mean()),float(values.std()) or 1.]
+        return cls(float(mean),float(std),float(rawsum/count),relstd.tolist(),conditioning)
 
-    def input(self,x,radius=None):
+    def input(self,x,radius=None,metadata=None):
         log=(np.log10(np.asarray(x,dtype=float))-self.mean)/self.std
-        if radius is None:
-            return log[:,None].astype(np.float32)
-        return np.stack((log,np.broadcast_to(radius/50,log.shape)),axis=1).astype(np.float32)
+        channels=[log]
+        if radius is not None:
+            channels.append(np.broadcast_to(radius/50,log.shape))
+        for key in ('redshift','mass'):
+            if key not in self.conditioning:
+                continue
+            if metadata is None or key not in metadata:
+                raise ValueError(f'Inference requires CDM {key} metadata')
+            values=np.asarray(metadata[key],dtype=float)
+            if values.shape!=(len(log),) or not np.isfinite(values).all():
+                raise ValueError(f'Expected one finite {key} per map')
+            mean,std=self.conditioning[key]
+            channels.append(np.broadcast_to(((values-mean)/std)[:,None,None],log.shape))
+        return np.stack(channels,axis=1).astype(np.float32)
 
     def target(self,x,y,kind):
         x=np.asarray(x,dtype=float)[:,None]; y=np.asarray(y,dtype=float)
@@ -65,4 +83,7 @@ class Transform:
         return y
 
     def to_dict(self):
-        return asdict(self)
+        result=asdict(self)
+        if not self.conditioning:
+            result.pop('conditioning')
+        return result
