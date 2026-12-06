@@ -23,6 +23,25 @@ def main():
     p.add_argument('--out',type=Path,required=True); p.add_argument('--device',default='cpu',choices=('cpu','cuda'))
     p.add_argument('--redshift',type=float); p.add_argument('--log10-cdm-mass',type=float)
     p.add_argument('--tta',choices=('log','linear'),help='Neural four-rotation averaging space')
+    p=commands.add_parser('benchmark-plan'); p.add_argument('--cache',type=Path,required=True)
+    p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--matrix',type=Path,default=Path(__file__).resolve().parents[1]/'configs/benchmark_v1.json')
+    p.add_argument('--device',choices=('cpu','cuda'),default='cuda')
+    p.add_argument('--precision',choices=('float32','auto','bf16','fp16'),default='auto')
+    p.add_argument('--no-gpu-cache',action='store_true'); p.add_argument('--classical-only',action='store_true')
+    p.add_argument('--reuse-screen',type=Path)
+    for name in ('benchmark-run','benchmark-pending','benchmark-aggregate'):
+        p=commands.add_parser(name); p.add_argument('--cache',type=Path,required=True)
+        p.add_argument('--out',type=Path,required=True)
+        if name=='benchmark-run': p.add_argument('--job',type=int,required=True)
+        if name=='benchmark-pending': p.add_argument('--lane',choices=('cpu','cuda'),required=True)
+        if name=='benchmark-aggregate': p.add_argument('--data',type=Path)
+    p=commands.add_parser('research-replay'); p.add_argument('--cache',type=Path,required=True)
+    p.add_argument('--screen',type=Path,required=True); p.add_argument('--results',type=Path,required=True)
+    p.add_argument('--epoch',type=int,default=80); p.add_argument('--model',default='reference')
+    p.add_argument('--data',type=Path)
+    p=commands.add_parser('research-report'); p.add_argument('--results',type=Path,required=True)
+    p.add_argument('--screen',type=Path,help='Include separately labeled screening scores')
     p=commands.add_parser('verify-cache'); p.add_argument('--cache',type=Path,required=True)
     p.add_argument('--historical',action='store_true',help='Verify overlap with the original z=0 test cohort')
     p=commands.add_parser('screen-plan'); p.add_argument('--cache',type=Path,required=True)
@@ -61,6 +80,25 @@ def main():
             p.add_argument('--unet',type=Path,required=True); p.add_argument('--rf',type=Path,required=True)
             p.add_argument('--space',choices=('log','linear'),default='linear')
     args=ap.parse_args()
+    if args.command.startswith('benchmark-'):
+        from . import benchmark
+        if args.command=='benchmark-plan':
+            result=benchmark.plan(args.cache,args.out,args.matrix,args.device,args.precision,not args.no_gpu_cache,
+                                  args.classical_only,args.reuse_screen)
+            print(f'Planned {len(result["jobs"])} development jobs ({result["protocol_id"][:12]})')
+        if args.command=='benchmark-run': benchmark.run_job(args.cache,args.out,args.job)
+        if args.command=='benchmark-pending': print(','.join(map(str,benchmark.pending(args.cache,args.out,args.lane))))
+        if args.command=='benchmark-aggregate': print(benchmark.aggregate(args.cache,args.out,args.data))
+        return
+    if args.command in ('research-report','research-replay'):
+        from . import research_report
+        if args.command=='research-replay':
+            from .forensics import screening_replay
+            screening_replay(args.cache,args.screen,args.results,args.model,args.epoch,args.data)
+        if args.screen is not None:
+            research_report.screening_table(args.screen,args.results)
+        print(research_report.build(args.results))
+        return
     if args.command in ('verify-cache','screen-plan','screen','screen-compare','expansion-test','export-validation'):
         import json
         from . import screening

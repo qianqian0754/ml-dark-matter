@@ -11,6 +11,8 @@ __pycache__/
 
 # Previous experiment outputs
 /outputs/
+/unified_darkmatter_all_redshifts/results/
+/unified_darkmatter_all_redshifts/results.previous.*/
 
 # Training cache
 /unified_darkmatter/work/

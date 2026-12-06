@@ -147,7 +147,7 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
     cache_bytes=sum(t.numel()*t.element_size() for t in (features,targets))
     cache_status='cpu'
     if config.get('gpu_cache',False) and cuda:
-        free,_=torch.cuda.mem_get_info(device)
+        free,_=torch.cuda.mem_get_info(torch.cuda.current_device() if device.index is None else device.index)
         if cache_bytes<=free*config.get('gpu_cache_fraction',.5):
             try:
                 features,targets=features.to(device),targets.to(device)

@@ -224,6 +224,10 @@ def aggregate_vectors(values, halos):
 
 def diagnose(path, out, partition, bin_width=2, cache=None, fold=None, models=None):
     x, y, meta, predictions = load_predictions(path, partition, cache, fold, models)
+    return diagnose_arrays(x, y, meta, predictions, out, partition, bin_width)
+
+
+def diagnose_arrays(x, y, meta, predictions, out, partition, bin_width=2):
     geo = Geometry(x.shape[-2:], bin_width)
     diag = Diagnostics(geo)
     out = Path(out)

@@ -1,0 +1,11 @@
+{
+  "base_config": "all_redshifts_rot4_logratio.json",
+  "seed": 433,
+  "epochs": 80,
+  "neural": [
+    {"name": "cnn", "family": "cnn"},
+    {"name": "reference", "family": "unet"},
+    {"name": "radial", "family": "unet", "radial_weight": 0.1},
+    {"name": "conditioning", "family": "unet", "overrides": {"condition_redshift": true, "condition_mass": true}}
+  ]
+}
