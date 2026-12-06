@@ -41,12 +41,23 @@ class CNN(nn.Sequential):
         nn.init.zeros_(head.weight); nn.init.zeros_(head.bias)
         super().__init__(*layers,head)
 
-def make_model(family,config):
+def input_channels(config):
     cin=1+int(config['radius_input'])+len(conditioning_keys(config))
+    if config.get('stage3_features'):
+        from .architecture_features import FEATURES
+        cin+=len(FEATURES)
+    return cin
+
+
+def make_model(family,config):
+    cin=input_channels(config)
     if family=='unet':
         return UNet(cin,tuple(config['unet_widths']))
     if family=='cnn':
         return CNN(cin,config['cnn_width'])
+    from .architectures import CorrectionNet,FAMILIES
+    if family in FAMILIES:
+        return CorrectionNet(family,cin,config)
     raise ValueError(family)
 
 def d4_permutations(shape,device):

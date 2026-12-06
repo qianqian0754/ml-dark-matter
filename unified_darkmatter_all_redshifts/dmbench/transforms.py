@@ -1,8 +1,15 @@
 """Three target-coordinate ablations; every fitted constant is training-only."""
 from dataclasses import asdict,dataclass,field
+from functools import lru_cache
 import numpy as np
 
 TARGETS=('relative','log_ratio','linear_delta')
+
+
+@lru_cache(maxsize=8)
+def feature_geometry(shape,width):
+    from .geometry import Geometry
+    return Geometry(shape,width)
 
 @dataclass
 class Transform:
@@ -11,6 +18,7 @@ class Transform:
     linear_scale:float
     relative_scale:list
     conditioning:dict=field(default_factory=dict)
+    feature_stats:dict=field(default_factory=dict)
 
     @classmethod
     def fit(cls,maps,indices,meta=None,keys=()):
@@ -53,7 +61,15 @@ class Transform:
                 raise ValueError(f'Expected one finite {key} per map')
             mean,std=self.conditioning[key]
             channels.append(np.broadcast_to(((values-mean)/std)[:,None,None],log.shape))
-        return np.stack(channels,axis=1).astype(np.float32)
+        base=np.stack(channels,axis=1).astype(np.float32)
+        if not self.feature_stats:
+            return base
+        from .architecture_features import cdm_features
+        geometry=feature_geometry(tuple(x.shape[-2:]),self.feature_stats['radial_bin_width'])
+        extra=cdm_features(x,self,geometry)
+        mean=np.asarray(self.feature_stats['mean'],dtype=np.float32)[None,:,None,None]
+        std=np.asarray(self.feature_stats['std'],dtype=np.float32)[None,:,None,None]
+        return np.concatenate((base,(extra-mean)/std),axis=1)
 
     def target(self,x,y,kind):
         x=np.asarray(x,dtype=float)[:,None]; y=np.asarray(y,dtype=float)
@@ -86,4 +102,6 @@ class Transform:
         result=asdict(self)
         if not self.conditioning:
             result.pop('conditioning')
+        if not self.feature_stats:
+            result.pop('feature_stats')
         return result

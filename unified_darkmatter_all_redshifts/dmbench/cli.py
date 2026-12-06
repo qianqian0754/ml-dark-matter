@@ -23,6 +23,18 @@ def main():
     p.add_argument('--out',type=Path,required=True); p.add_argument('--device',default='cpu',choices=('cpu','cuda'))
     p.add_argument('--redshift',type=float); p.add_argument('--log10-cdm-mass',type=float)
     p.add_argument('--tta',choices=('log','linear'),help='Neural four-rotation averaging space')
+    for name in ('stage3-plan','stage3-run','stage3-pending','stage3-aggregate','stage3-tta'):
+        p=commands.add_parser(name); p.add_argument('--cache',type=Path,required=True); p.add_argument('--out',type=Path,required=True)
+        if name=='stage3-plan':
+            p.add_argument('--matrix',type=Path,default=Path(__file__).resolve().parents[1]/'configs/stage3_v1.json')
+            p.add_argument('--device',choices=('cpu','cuda'),default='cuda'); p.add_argument('--smoke',action='store_true')
+        if name=='stage3-run': p.add_argument('--job',type=int,required=True)
+        if name=='stage3-pending':
+            p.add_argument('--expect',choices=('formal','smoke')); p.add_argument('--require-cuda',action='store_true')
+        if name=='stage3-aggregate':
+            p.add_argument('--benchmark',type=Path); p.add_argument('--destination',type=Path)
+        if name=='stage3-tta':
+            p.add_argument('--model',choices=('e1','e2','e3','e4'),required=True); p.add_argument('--destination',type=Path,required=True)
     p=commands.add_parser('benchmark-plan'); p.add_argument('--cache',type=Path,required=True)
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--matrix',type=Path,default=Path(__file__).resolve().parents[1]/'configs/benchmark_v1.json')
@@ -80,6 +92,18 @@ def main():
             p.add_argument('--unet',type=Path,required=True); p.add_argument('--rf',type=Path,required=True)
             p.add_argument('--space',choices=('log','linear'),default='linear')
     args=ap.parse_args()
+    if args.command.startswith('stage3-'):
+        from . import stage3
+        if args.command=='stage3-plan':
+            result=stage3.plan(args.cache,args.out,args.matrix,args.device,args.smoke)
+            print(f'Planned {len(result["jobs"])} architecture jobs ({result["protocol_id"][:12]})')
+        if args.command=='stage3-run': stage3.run_job(args.cache,args.out,args.job)
+        if args.command=='stage3-pending': print(','.join(map(str,stage3.pending(args.cache,args.out,args.expect,args.require_cuda))))
+        if args.command=='stage3-aggregate':
+            from .stage3_report import aggregate
+            print(aggregate(args.cache,args.out,args.benchmark,args.destination))
+        if args.command=='stage3-tta': stage3.evaluate_tta(args.cache,args.out,args.model,args.destination)
+        return
     if args.command.startswith('benchmark-'):
         from . import benchmark
         if args.command=='benchmark-plan':

@@ -8,7 +8,8 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 from .io import write_json
-from .models import conditioning_keys,d4_permutations,make_model,paired_d4
+from .models import conditioning_keys,d4_permutations,input_channels,make_model,paired_d4
+from .architectures import FAMILIES,component_names
 from .transforms import Transform
 from .data import training_views,augmentation_mode
 
@@ -38,21 +39,30 @@ def decode_tensor(x,q,transform,kind):
     raise ValueError(kind)
 
 @torch.inference_mode()
-def predict(model,x,transform,kind,geometry,config,device='cpu',metadata=None,tta=None):
+def predict(model,x,transform,kind,geometry,config,device='cpu',metadata=None,tta=None,
+            prepared_features=None,component_batches=None):
     if tta not in (None,'log','linear'):
         raise ValueError('TTA averaging must be log or linear')
     if tta and geometry.radius.shape[0]!=geometry.radius.shape[1]:
         raise ValueError('Rotation TTA expects square maps')
+    if component_batches is not None and tta:
+        raise ValueError('Collect model component predictions under standard inference')
     model.eval(); pieces=[]
     changed_pieces=[]
     step=config['batch_size']
     for start in range(0,len(x),step):
         batch=np.asarray(x[start:start+step])
         batch_meta=None if metadata is None else {k:v[start:start+step] for k,v in metadata.items()}
-        features=torch.from_numpy(transform.input(batch,geometry.radius if config['radius_input'] else None,batch_meta)).to(device)
+        derived=(transform.input(batch,geometry.radius if config['radius_input'] else None,batch_meta)
+                 if prepared_features is None else prepared_features[start:start+step])
+        features=torch.from_numpy(derived).to(device)
         decoded=[]; masks=[]
         for turn in range(4 if tta else 1):
-            q=model(torch.rot90(features,turn,(-2,-1)) if turn else features)
+            if component_batches is not None:
+                q,components=model.outputs(features)
+                component_batches.append(torch.stack(components,dim=1).cpu().numpy())
+            else:
+                q=model(torch.rot90(features,turn,(-2,-1)) if turn else features)
             if turn:
                 q=torch.rot90(q,-turn,(-2,-1))
             p=transform.decode(batch,q.cpu().numpy(),kind)
@@ -132,16 +142,29 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
     scaler=(torch.amp.GradScaler('cuda') if hasattr(torch.amp,'GradScaler') else torch.cuda.amp.GradScaler()) if scaled else None
     keys=conditioning_keys(config)
     transform=Transform.fit(maps,train_ix,meta,keys)
+    if family in FAMILIES and kind!='log_ratio':
+        raise ValueError('Stage 3 networks require log-ratio targets')
+    names=component_names(family)
+    auxiliary=None
+    if names or config.get('stage3_features'):
+        from .architecture_features import ComponentObjective,fit_features
+        if config.get('stage3_features'):
+            transform.feature_stats=fit_features(maps,train_ix,transform,geometry)
+        if names:
+            auxiliary=ComponentObjective(names,geometry)
     radius=geometry.radius if config['radius_input'] else None
     shape=geometry.radius.shape
-    features=torch.empty((len(train_ix),1+int(radius is not None)+len(keys),*shape),dtype=torch.float32)
-    targets=torch.empty((len(train_ix),3,*shape),dtype=torch.float32)
+    features=torch.empty((len(train_ix),input_channels(config),*shape),dtype=torch.float32)
+    targets=torch.empty((len(train_ix),3*(1+len(names)),*shape),dtype=torch.float32)
     for start in range(0,len(train_ix),64):
         rows=train_ix[start:start+64]
         destination=slice(start,start+len(rows))
         x,y=maps[rows,0],maps[rows,1:]
         features[destination]=torch.from_numpy(transform.input(x,radius,{k:meta[k][rows] for k in keys}))
-        targets[destination]=torch.from_numpy(transform.target(x,y,kind))
+        target=transform.target(x,y,kind)
+        targets[destination]=torch.from_numpy(auxiliary.prepare(target) if auxiliary else target)
+    if auxiliary:
+        auxiliary.to(device)
     if not torch.isfinite(features).all() or not torch.isfinite(targets).all():
         raise FloatingPointError('Nonfinite transformed training tensors')
     cache_bytes=sum(t.numel()*t.element_size() for t in (features,targets))
@@ -183,6 +206,7 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
     if val_ix is not None:
         vx=np.asarray(maps[val_ix,0]); vy=np.asarray(maps[val_ix,1:])
         val_meta={k:meta[k][val_ix] for k in keys}
+        val_features=transform.input(vx,radius,val_meta) if transform.feature_stats else None
     best=math.inf; best_epoch=0; stale=0; history=[]; steps=0; start_epoch=1
     profile=config.get('profile',False)
     radial_matrix=torch.from_numpy(geometry.matrix.reshape(len(geometry.counts),-1)).to(device) if radial_weight else None
@@ -217,6 +241,7 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
         if cuda and profile:
             torch.cuda.reset_peak_memory_stats(device)
         model.train(); running=torch.zeros(5,device=device); host_input_seconds=0.; transfers=[]; attempts=0
+        band_running=torch.zeros(len(names),device=device) if auxiliary else None
         order=torch.randperm(len(view_rows),generator=generator)[:samples_per_epoch]
         for view_ix in order.split(batch_size):
             batch_started=time.perf_counter() if profile else 0.
@@ -241,12 +266,21 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
                 host_input_seconds+=time.perf_counter()-batch_started
             opt.zero_grad(set_to_none=True)
             with torch.autocast(device.type,dtype=dtype,enabled=dtype is not None):
-                q=model(bx)
+                if auxiliary:
+                    q,bands=model.outputs(bx)
+                else:
+                    q=model(bx)
             q=q.float()
+            if auxiliary:
+                by,*band_targets=by.split(3,dim=1)
             pixel_loss=pixel_objective(q,by,weights)
             unweighted=pixel_loss if weights is None else F.l1_loss(q,by)
             radial_loss=radial_objective(bx,q,by,transform,kind,radial_matrix) if radial_weight else torch.zeros_like(pixel_loss)
             loss=pixel_loss+radial_weight*radial_loss if radial_weight else pixel_loss
+            if auxiliary:
+                errors=auxiliary.errors(bands,band_targets)
+                loss=loss+config['stage3_component_weight']*errors.mean()
+                band_running+=errors.detach()*len(batch_ix)
             torch._assert_async(torch.isfinite(loss),'Nonfinite training loss')
             if scaled:
                 scaler.scale(loss).backward()
@@ -270,7 +304,7 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
         validation_started=time.perf_counter()
         score=None
         if val_ix is not None and (epoch%frequency==0 or epoch==stop):
-            vp,_=predict(model,vx,transform,kind,geometry,config,device,val_meta)
+            vp,_=predict(model,vx,transform,kind,geometry,config,device,val_meta,prepared_features=val_features)
             score=validation_score(vp,vy,meta['halo'][val_ix],config['primary_metric'])
             if not math.isfinite(score):
                 raise FloatingPointError('Nonfinite validation score')
@@ -286,6 +320,13 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
                    unweighted_pixel_loss=unweighted/samples_per_epoch,radial_loss=radial/samples_per_epoch,validation_score=score,
                    learning_rate=opt.param_groups[0]['lr'],seconds=previous+time.perf_counter()-epoch_started,
                    optimizer_steps=steps,skipped_steps=int(skipped))
+        if auxiliary:
+            entry['normalized_component_mae']=dict(zip(names,(band_running/samples_per_epoch).cpu().tolist()))
+        every=config.get('stage3_correction_every',0)
+        if score is not None and every and (epoch%every==0 or epoch==stop):
+            from .diagnostics import validation_metrics
+            scientific=validation_metrics(vx,vy,vp,{k:meta[k][val_ix] for k in ('halo','redshift')},geometry)['overall']
+            entry['validation_correction']={k:scientific[k] for k in ('delta_correlation','angular_correlation','delta_l1_skill','radial_change_mae_pp')}
         if profile:
             entry.update(training_seconds=training_seconds,samples_per_second=samples_per_epoch/training_seconds,
                          input_host_seconds=host_input_seconds,transfer_cuda_seconds=(sum(a.elapsed_time(b) for a,b in transfers)/1000 if cuda else None),
@@ -314,6 +355,8 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
                        mean_training_samples_per_second=len(history)*samples_per_epoch/training_seconds,
                        validation_seconds=sum(entry['validation_seconds'] for entry in history),
                        peak_cuda_bytes=max(entry['peak_cuda_bytes'] for entry in history) if cuda else None)
+    if auxiliary:
+        summary['training_component_rms']=dict(zip(names,auxiliary.rms.tolist()))
     write_json(out/'run.json',summary)
     return model,transform,summary
 
