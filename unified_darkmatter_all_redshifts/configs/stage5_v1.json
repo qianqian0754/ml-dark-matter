@@ -1,0 +1,14 @@
+{
+  "seed": 433,
+  "outer_fold": 0,
+  "refinement_fold": 1,
+  "inner_fractions": [0.7, 0.15, 0.15],
+  "base_epochs": 80,
+  "epochs": 30,
+  "width": 24,
+  "residual_bound_dex": 0.1,
+  "alpha_grid": [0.0, 0.25, 0.5, 0.75, 1.0],
+  "loss_weights": [1.0, 0.1, 0.1, 0.01],
+  "promotion_gain_pct": 1.0,
+  "ambitious_gain_pct": 3.0
+}
