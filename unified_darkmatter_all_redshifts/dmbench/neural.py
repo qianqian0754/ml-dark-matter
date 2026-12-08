@@ -126,7 +126,11 @@ def validation_score(pred,truth,halos,metric):
     return float(np.mean([per[halos==h].mean() for h in np.unique(halos)]))
 
 def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_epochs=None,radial_weight=0.,
-          stop_epoch=None,resumable=False):
+          stop_epoch=None,resumable=False,validation_hook=None):
+    if config.get('stage4_variant') and (
+            val_ix is None or np.any(np.asarray(train_ix)<0) or np.any(np.asarray(val_ix)<0)
+            or np.any(meta['fold'][train_ix]<0) or np.any(meta['fold'][val_ix]<0)):
+        raise ValueError('Stage 4 may read only development training and validation rows')
     out=Path(out); out.mkdir(parents=True,exist_ok=True)
     setup_started=time.perf_counter()
     seed_all(seed,config['threads'])
@@ -154,17 +158,31 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
             auxiliary=ComponentObjective(names,geometry)
     radius=geometry.radius if config['radius_input'] else None
     shape=geometry.radius.shape
+    structure=None
+    if config.get('stage4_variant'):
+        from .structure_losses import StructureObjective
+        if (kind!='log_ratio' or auxiliary or radial_weight or not config['radius_input']
+                or keys):
+            raise ValueError('Stage 4 requires the unconditioned development log-ratio protocol')
+        structure=StructureObjective(config['stage4_variant'],shape)
     features=torch.empty((len(train_ix),input_channels(config),*shape),dtype=torch.float32)
-    targets=torch.empty((len(train_ix),3*(1+len(names)),*shape),dtype=torch.float32)
+    channels=structure.channels if structure else 3*(1+len(names))
+    targets=torch.empty((len(train_ix),channels,*shape),dtype=torch.float32)
     for start in range(0,len(train_ix),64):
         rows=train_ix[start:start+64]
         destination=slice(start,start+len(rows))
         x,y=maps[rows,0],maps[rows,1:]
         features[destination]=torch.from_numpy(transform.input(x,radius,{k:meta[k][rows] for k in keys}))
         target=transform.target(x,y,kind)
-        targets[destination]=torch.from_numpy(auxiliary.prepare(target) if auxiliary else target)
+        if structure:
+            target=structure.prepare(target,x,y)
+        elif auxiliary:
+            target=auxiliary.prepare(target)
+        targets[destination]=torch.from_numpy(target)
     if auxiliary:
         auxiliary.to(device)
+    if structure:
+        structure.ready(device)
     if not torch.isfinite(features).all() or not torch.isfinite(targets).all():
         raise FloatingPointError('Nonfinite transformed training tensors')
     cache_bytes=sum(t.numel()*t.element_size() for t in (features,targets))
@@ -229,6 +247,10 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
         generator.set_state(state['generator']); torch.set_rng_state(state['rng'])
         if cuda:
             torch.cuda.set_rng_state(state['cuda_rng'],device)
+        if structure:
+            random.setstate(state['python_rng'])
+            name, rng_keys, pos, has_gauss, cached=state['numpy_rng']
+            np.random.set_state((name,np.asarray(rng_keys,dtype=np.uint32),pos,has_gauss,cached))
         best,best_epoch,stale,steps,history=state['progress']
         start_epoch=history[-1]['epoch']+1
     setup_seconds=time.perf_counter()-setup_started
@@ -242,6 +264,7 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
             torch.cuda.reset_peak_memory_stats(device)
         model.train(); running=torch.zeros(5,device=device); host_input_seconds=0.; transfers=[]; attempts=0
         band_running=torch.zeros(len(names),device=device) if auxiliary else None
+        structure_running={}
         order=torch.randperm(len(view_rows),generator=generator)[:samples_per_epoch]
         for view_ix in order.split(batch_size):
             batch_started=time.perf_counter() if profile else 0.
@@ -266,21 +289,30 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
                 host_input_seconds+=time.perf_counter()-batch_started
             opt.zero_grad(set_to_none=True)
             with torch.autocast(device.type,dtype=dtype,enabled=dtype is not None):
-                if auxiliary:
+                if structure:
+                    q,bands=structure.forward(model,bx)
+                elif auxiliary:
                     q,bands=model.outputs(bx)
                 else:
                     q=model(bx)
             q=q.float()
-            if auxiliary:
-                by,*band_targets=by.split(3,dim=1)
-            pixel_loss=pixel_objective(q,by,weights)
-            unweighted=pixel_loss if weights is None else F.l1_loss(q,by)
-            radial_loss=radial_objective(bx,q,by,transform,kind,radial_matrix) if radial_weight else torch.zeros_like(pixel_loss)
-            loss=pixel_loss+radial_weight*radial_loss if radial_weight else pixel_loss
-            if auxiliary:
-                errors=auxiliary.errors(bands,band_targets)
-                loss=loss+config['stage3_component_weight']*errors.mean()
-                band_running+=errors.detach()*len(batch_ix)
+            if structure:
+                loss,pixel_loss,terms=structure.loss(q,by,bands)
+                unweighted=pixel_loss
+                radial_loss=torch.zeros_like(pixel_loss)
+                for name,value in terms.items():
+                    structure_running[name]=structure_running.get(name,0)+value.detach()*len(batch_ix)
+            else:
+                if auxiliary:
+                    by,*band_targets=by.split(3,dim=1)
+                pixel_loss=pixel_objective(q,by,weights)
+                unweighted=pixel_loss if weights is None else F.l1_loss(q,by)
+                radial_loss=radial_objective(bx,q,by,transform,kind,radial_matrix) if radial_weight else torch.zeros_like(pixel_loss)
+                loss=pixel_loss+radial_weight*radial_loss if radial_weight else pixel_loss
+                if auxiliary:
+                    errors=auxiliary.errors(bands,band_targets)
+                    loss=loss+config['stage3_component_weight']*errors.mean()
+                    band_running+=errors.detach()*len(batch_ix)
             torch._assert_async(torch.isfinite(loss),'Nonfinite training loss')
             if scaled:
                 scaler.scale(loss).backward()
@@ -322,6 +354,12 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
                    optimizer_steps=steps,skipped_steps=int(skipped))
         if auxiliary:
             entry['normalized_component_mae']=dict(zip(names,(band_running/samples_per_epoch).cpu().tolist()))
+        if structure:
+            entry['structure_loss_components']={k: float(v.cpu())/samples_per_epoch for k,v in structure_running.items()}
+        if validation_hook and score is not None:
+            validation_hook(entry,history,model,identity,transform,vx,vy,vp,best_epoch)
+            validation_seconds=time.perf_counter()-validation_started
+            entry['seconds']=previous+time.perf_counter()-epoch_started
         every=config.get('stage3_correction_every',0)
         if score is not None and every and (epoch%every==0 or epoch==stop):
             from .diagnostics import validation_metrics
@@ -334,12 +372,17 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
         history.append(entry)
         scheduler.step()
         if resumable:
+            extra_rng={}
+            if structure:
+                name, rng_keys, pos, has_gauss, cached=np.random.get_state()
+                extra_rng=dict(python_rng=random.getstate(),numpy_rng=(name,rng_keys.tolist(),pos,has_gauss,cached))
             save_checkpoint(latest,dict(identity=identity,device=str(device),precision=str(dtype),weights=model.state_dict(),
                 optimizer=opt.state_dict(),scheduler=scheduler.state_dict(),scaler=scaler.state_dict() if scaled else None,
                 generator=generator.get_state(),rng=torch.get_rng_state(),cuda_rng=torch.cuda.get_rng_state(device) if cuda else None,
-                progress=[best,best_epoch,stale,steps,history]))
+                progress=[best,best_epoch,stale,steps,history],**extra_rng))
         write_json(out/'history.json',history)
-        print(f'{family}/{kind}/s{seed} epoch {epoch}/{epochs}: loss={history[-1]["training_objective"]:.5f}, val={score}, best={best_epoch}',flush=True)
+        if validation_hook is None:
+            print(f'{family}/{kind}/s{seed} epoch {epoch}/{epochs}: loss={history[-1]["training_objective"]:.5f}, val={score}, best={best_epoch}',flush=True)
     model,transform,saved=load(out/'checkpoint.pt',device)
     if start_epoch>stop:
         write_json(out/'history.json',history)
@@ -357,6 +400,8 @@ def train(maps,meta,train_ix,val_ix,geometry,config,family,kind,seed,out,fixed_e
                        peak_cuda_bytes=max(entry['peak_cuda_bytes'] for entry in history) if cuda else None)
     if auxiliary:
         summary['training_component_rms']=dict(zip(names,auxiliary.rms.tolist()))
+    if structure:
+        summary['structure_normalization']=structure.stats
     write_json(out/'run.json',summary)
     return model,transform,summary
 

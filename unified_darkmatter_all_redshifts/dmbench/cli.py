@@ -11,6 +11,8 @@ from . import pipeline
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     commands=ap.add_subparsers(dest='command',required=True)
+    from .stage4_cli import add_commands
+    add_commands(commands)
     p=commands.add_parser('prepare'); p.add_argument('--data',type=Path,required=True); p.add_argument('--cache',type=Path,required=True)
     p.add_argument('--redshift',default='0',help='Numeric redshift or all'); p.add_argument('--seed',type=int,default=433)
     for name in ('plan','cv','refit','evaluate','all'):
@@ -92,6 +94,9 @@ def main():
             p.add_argument('--unet',type=Path,required=True); p.add_argument('--rf',type=Path,required=True)
             p.add_argument('--space',choices=('log','linear'),default='linear')
     args=ap.parse_args()
+    if args.command.startswith('stage4-'):
+        from .stage4_cli import dispatch
+        return dispatch(args)
     if args.command.startswith('stage3-'):
         from . import stage3
         if args.command=='stage3-plan':

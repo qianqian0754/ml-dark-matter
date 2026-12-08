@@ -50,6 +50,9 @@ def input_channels(config):
 
 
 def make_model(family,config):
+    if config.get('stage4_variant'):
+        from .structure_models import model_for
+        return model_for(config)
     cin=input_channels(config)
     if family=='unet':
         return UNet(cin,tuple(config['unet_widths']))

@@ -1,0 +1,11 @@
+{
+  "base_config": "all_redshifts_rot4_logratio.json",
+  "seed": 433,
+  "screen_epochs": 30,
+  "epochs": 80,
+  "structure_every": 5,
+  "variants": ["B0", "F1a", "F1b", "F1c", "F2a", "F2b", "F2c", "F3a", "F3b", "F5a", "F5b", "F5c"],
+  "cohort_hash": "642d83caa965cfd32cc74a917c954d6341d4e1ed83deec2a1e1c56127ff8083c",
+  "benchmark_protocol": "df6fd550b54f69aceccd360e5f6d936ea6f51b71eb2dc82b75b854f191c69171",
+  "stage3_protocol": "b4c1d93a93e3ffbf0b5ddc2975b9c8e72bd84597722314b01c48ee66ff8ec816"
+}
