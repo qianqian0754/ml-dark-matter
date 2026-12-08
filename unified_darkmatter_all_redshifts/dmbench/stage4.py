@@ -15,6 +15,7 @@ from .data import load_cache, partitions
 from .geometry import Geometry
 from .io import digest, read_json, write_csv, write_json
 from .neural import load, predict, save_checkpoint, train, validation_score
+from .npz_storage import accept_storage_revision, write_npz_atomic
 from .pipeline import fingerprint
 from .screening import code_hashes
 from .structure_metrics import PRIMARY, StructureEvaluator, halo_metrics, means
@@ -95,8 +96,9 @@ def context(cache, out):
     state = read_json(Path(out)/'plan.json')
     if state['protocol_id'] != fingerprint({k: v for k, v in state.items() if k!='protocol_id'}):
         raise ValueError('Invalid Stage 4 plan fingerprint')
-    if state['code_hashes'] != code_hashes():
-        raise ValueError('Stage 4 code differs from its frozen run plan')
+    current_hashes = code_hashes()
+    if state['code_hashes'] != current_hashes:
+        state['storage_revision'] = accept_storage_revision(out,state,current_hashes)
     maps, meta, cohort = verify_cohort(cache, state['spec']['cohort_hash'])
     if state['cohort'] != cohort:
         raise ValueError('Stage 4 cohort provenance changed')
@@ -360,7 +362,7 @@ def save_policy(checkpoint, policy, x, y, monitor, config, out):
     elapsed = time.perf_counter()-started
     checkpoint_out = out/f'{policy}_checkpoint.pt'
     shutil.copyfile(checkpoint,checkpoint_out)
-    np.savez(out/f'{policy}_predictions.npz',row=monitor.meta['row'],prediction=estimate)
+    write_npz_atomic(out/f'{policy}_predictions.npz',row=monitor.meta['row'],prediction=estimate)
     return dict(epoch=saved['epoch'], metrics=monitor.measure(x,y,estimate),
                 inference_seconds=elapsed,checkpoint_sha256=digest(checkpoint_out))
 

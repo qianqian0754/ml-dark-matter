@@ -1,5 +1,7 @@
 # Stage 4 · Learning small-scale SIDM structure
 
+For the frozen run that reached the shared storage quota, use the [verified storage recovery](STAGE4_STORAGE.md). It preserves the run and training checkpoints and uses a separate deployment and output filesystem.
+
 Stage 4 uses the original 834 development snapshot halos across five folds, four redshifts and three cross-sections. The plan verifies the exact existing cohort checksum and fold counts. The training and scoring paths index development rows before reading image data. All primary forecasts use standard inference and the original log-ratio decoding and positivity floor.
 
 ## Fixed screening matrix

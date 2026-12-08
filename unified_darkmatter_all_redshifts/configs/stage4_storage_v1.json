@@ -1,0 +1,11 @@
+{
+  "revision": "stage4-atomic-deflate-v1",
+  "protocol_id": "6066aa566ed65478935962fe7390099556a0bc36551a06658bfdca896ffd2c8b",
+  "before": {
+    "stage4.py": "365f6de3338a04aecd848fae1706a41c07e16fdb2dbaf7843ace0571cb6708ee"
+  },
+  "after": {
+    "stage4.py": "184139488fb47ef3694f1098e07ed158d552bbee263bb10089a80e594fa9e031",
+    "npz_storage.py": "95119e1157bc131b5bbcdddbfdbe70a29373ca3c0a2572a0073dc6d16eff3143"
+  }
+}
