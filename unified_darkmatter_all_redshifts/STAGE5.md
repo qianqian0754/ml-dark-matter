@@ -80,6 +80,14 @@ Let `s_pixel`, `s_radial`, and `s_structure` be the corresponding mean errors of
 
 The Phase B report writes per-map and per-halo metrics, equal-halo means overall and per cross section, paired halo bootstrap intervals against E1 and H1, training and inference costs, and the existing windowed density and correction power statistics. Peak scoring uses the Stage 4 primary threshold of 0.10 dex and a 2-pixel match radius. Examples use the E1 10th, 50th and 90th Log MAE percentiles for each cross section, with scientific panels for density, signed errors, radial profiles and high-pass fields. The same examples show the four learned operator weights and fusion gate for each adaptive variant. Best and final epochs have separate score tables. Plotted gate fields replay the chosen checkpoint in FP32 on CPU.
 
+The Slurm report phase automatically writes `results/stage5_report.pdf` after scoring. It consolidates the existing score tables and all nine matched examples, and computes CDM identity with the same evaluator on the verified outer rows. The PDF labels smoke and formal runs separately. PDF generation lives outside the frozen experiment sources and uses the existing Matplotlib environment. It can also run directly on a completed evaluation without replaying any checkpoint.
+
+```sh
+stage4_python -B -m dmbench.stage5_pdf --cache "$DM_CACHE" --run "$DM_RUN" --results "$DM_RUN/results"
+```
+
+Rerun the report phase if only PDF generation failed. The published CSVs, review record and images serve as inputs to the retry.
+
 Phase C proposes at most one variant for manual review. The primary threshold is a 1% paired reduction in halo-averaged Log MAE relative to the frozen H2 input, with 3% shown as the ambitious target. For the secondary path, the fixed engineering guard requires at least 10% lower HF MAE, at least 0.02 higher peak F1, at least 0.03 higher structure skill, and at most 0.25% relative Log MAE degradation. These numerical secondary thresholds are screening choices without prior statistical validation. Compare the matched gain with the published Stage 3 E1 quality before promotion, since the isolated E1 fit uses fewer training halos. One outer fold gives no independent estimate for a candidate selected across variants on that same fold. If no variant qualifies, retain the strongest established image-only configuration.
 
 Phase D requires approval. The initial implementation runs outer fold 0 only. An approved continuation would repeat the isolated role construction for the other outer folds with a fixed inner-fold rule, fit the reviewed candidate once per fold, report paired halo comparisons and five-fold variability, and disclose that fold 0 supplied promotion evidence.
@@ -187,3 +195,7 @@ stage4_python -B -m dmbench.stage5 predict --out "$DM_RUN" --model e1 \
 - `scripts/slurm_stage5.sh` and `scripts/submit_stage5.sh` implement the Kuma workflow using the existing GPU environment check.
 - `tests/test_stage5.py` covers single-image inference, fallback, operators, annular profiles, gradients and paired transforms, isolation, checkpoint replay, score compatibility, lossless archive publication, and simulated quota recovery.
 - `STAGE5.md` records the audit, mathematics and runbook.
+
+The local suite passed 67 tests. The separate archive smoke exercised 25 synthetic benchmark and Stage 3 completion receipts across all five folds and produced 960 exploratory trade-off records. A native-data CPU smoke used 30 development projections and ran two epochs for E1 and each H2 variant. The three refinements each committed 24 optimizer steps. The smoke produced all metric tables, 18 matched figures and a successful single-image replay for every model. The fit/forecast retry test injected a quota error, then confirmed the checkpoint stayed byte-identical during publication retry. The native smoke is a functional check with a small RF and two training epochs.
+
+Kuma did not resolve from this session. The five-fold archived Phase A scores, the native BF16 Stage 5 smoke and the formal fold-0 screen remain pending. The historical benchmark and Stage 3 results above come from the saved reports.

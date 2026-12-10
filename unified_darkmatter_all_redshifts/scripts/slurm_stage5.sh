@@ -18,7 +18,13 @@ case "$action" in
         ;;
     rf) args+=(--out "$DM_RUN") ;;
     explore) args+=(--benchmark "$DM_BENCHMARK" --stage3 "$DM_STAGE3" --destination "$DM_RUN/exploratory") ;;
-    report) args+=(--out "$DM_RUN" --destination "$DM_RUN/results") ;;
+    report)
+        results="$DM_RUN/results"
+        if [[ ! -d "$results" ]]; then
+            stage4_python -B -m dmbench.stage5 report "${args[@]}" --out "$DM_RUN" --destination "$results"
+        fi
+        exec "$DM_PYTHON" -s -B -m dmbench.stage5_pdf "${args[@]}" --run "$DM_RUN" --results "$results"
+        ;;
     *) printf 'Unknown Stage 5 action %s\n' "$action" >&2; exit 2 ;;
 esac
 exec "$DM_PYTHON" -s -B -m dmbench.stage5 "$action" "${args[@]}"
