@@ -6,36 +6,17 @@ set -euo pipefail
 source "$DM_PROJECT/scripts/stage4_env.sh"
 cd "$DM_PROJECT"
 action=${1:?Specify a Stage 5 CV phase}
+run_path=$(cd "$DM_RUN" && pwd -P)
+[[ "$run_path" == /home/"$USER"/* ]] ||
+    { printf 'Set DM_RUN to a run directory under /home/%s.\n' "$USER" >&2; exit 2; }
 args=(--out "$DM_RUN" --cache "$DM_CACHE")
 case "$action" in
     preflight)
-        mode=${2:?Specify the plan mode}
-        case "$mode" in smoke) need=2 ;; final) need=12 ;; cv) need=25 ;; *) exit 2 ;; esac
-        if [[ "$mode" == cv ]]; then
-            extra=$(stage4_python -B -c 'import json,sys; p=json.load(open(sys.argv[1])); print(4*sum("rf" in f["training"] for f in p["folds"].values()))' "$DM_RUN/plan.json")
-            need=$(( need + extra ))
-        fi
-        gpfs=/usr/lpp/mmfs/bin/mmlsquota
-        "$gpfs" -j cs-433 --block-size auto swork
-        "$gpfs" -u "$USER" --block-size auto shome
-        used_kib=$(du -sk "$DM_RUN" | awk '{print $1}')
-        remaining=$(( need*1024*1024 - used_kib ))
-        if (( remaining < 1024*1024 )); then remaining=$((1024*1024)); fi
-        # GPFS reports integer GiB in this query. Round the requirement up.
-        remaining_gib=$(( (remaining + 1024*1024 - 1)/(1024*1024) ))
-        run_path=$(cd "$DM_RUN" && pwd -P)
-        if [[ "$run_path" == /home/"$USER"/* ]]; then
-            quota=$("$gpfs" -u "$USER" --block-size 1G shome)
-            quota_filesystem=shome
-        elif [[ "$run_path" == /work/cs-433/* ]]; then
-            quota=$("$gpfs" -j cs-433 --block-size 1G swork)
-            quota_filesystem=swork
-        fi
-        if [[ -n "${quota_filesystem:-}" ]]; then
-            awk -v fs="$quota_filesystem" -v target="$remaining_gib" '$1==fs && $5-$3-$6 >= target {ok=1} END {exit !ok}' <<< "$quota" ||
-                { printf 'Allow %s GiB of remaining quota for this run.\n' "$remaining_gib" >&2; exit 1; }
-        fi
-        df -Pk "$DM_RUN" | awk -v target="$remaining" 'END {exit !($4 >= target)}'
+        remaining=${2:?Submit preflight with scripts/submit_stage5_cv.sh}
+        [[ "$remaining" =~ ^[1-9][0-9]*$ ]] ||
+            { printf 'Expected the remaining storage budget in KiB from the submission script.\n' >&2; exit 2; }
+        df -Pk "$DM_RUN" | awk -v target="$remaining" 'END {exit !($4 >= target)}' ||
+            { printf 'Filesystem needs %s KiB of free space for this run.\n' "$remaining" >&2; exit 1; }
         exec "$DM_PYTHON" -s -B -m dmbench.stage5_cv preflight "${args[@]}"
         ;;
     experts|forests|prepare|refine|forecast)
