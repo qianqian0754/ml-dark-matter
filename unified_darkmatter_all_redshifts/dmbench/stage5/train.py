@@ -51,6 +51,8 @@ def fit(path, variant, data, monitor, config, spec, identity, stop=None):
     model_args = dict(variant=variant, mean=float(log_x.mean()), std=max(float(log_x.std()), 1e-6),
                       width=spec['width'], residual_bound=spec['residual_bound_dex'])
     model = Refinement(**model_args).to(device)
+    if variant != 'h2-control' and 'fusion_init_bias' in spec:
+        torch.nn.init.constant_(model.fusion_logits.bias, spec['fusion_init_bias'])
     objective = Objective(cfg['radial_bin_width']).to(device)
     joined = torch.as_tensor(np.concatenate((x[:, None], base), axis=1), dtype=torch.float32, device=device)
     truth = torch.as_tensor(y, dtype=torch.float32, device=device)

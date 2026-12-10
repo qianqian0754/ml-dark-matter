@@ -15,6 +15,7 @@ CONFIG = CONFIGS / 'stage5_v1.json'
 BASE = CONFIGS / 'all_redshifts_rot4_logratio.json'
 ARCHITECTURE = CONFIGS / 'stage3_v1.json'
 HISTORY = CONFIGS / 'stage4_v1.json'
+SOURCE_REVISION = CONFIGS / 'stage5_legacy_source_revision.json'
 
 
 def source_hashes():
@@ -132,10 +133,24 @@ def plan(cache, out, device='cuda', smoke=False):
     return state
 
 
+def compatible_sources(previous, current):
+    if previous == current:
+        return True
+    # The reviewed formal-CV extension leaves the original fit behavior as the default.
+    if not SOURCE_REVISION.is_file():
+        return False
+    revision = read_json(SOURCE_REVISION)
+    changes = {k for k in previous.keys() | current.keys() if previous.get(k) != current.get(k)}
+    return (changes == revision['before'].keys() == revision['after'].keys()
+            and all(previous.get(k) == revision['before'][k] and current.get(k) == revision['after'][k]
+                    for k in changes))
+
+
 def check_plan(out):
     state = read_json(Path(out) / 'plan.json')
     if (fingerprint({k: v for k, v in state.items() if k != 'protocol_id'}) != state['protocol_id']
-            or state['code_hashes'] != source_hashes() or state['config_hashes'] != config_hashes()):
+            or not compatible_sources(state['code_hashes'], source_hashes())
+            or state['config_hashes'] != config_hashes()):
         raise ValueError('Stage 5 plan or source hash changed')
     return state
 

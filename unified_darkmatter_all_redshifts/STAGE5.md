@@ -1,5 +1,7 @@
 # Stage 5 deterministic hybrid
 
+The current launch workflow uses all five original development folds. See [STAGE5_CV.md](STAGE5_CV.md) for formal comparison and final refitting. This document records the original Stage 5 fold-0 implementation.
+
 Stage 5 compares a frozen E1, RF annular calibration, and three matched local refinements. It uses the original one-image, three-cross-section inference contract and the existing halo-grouped development cohort. The held-out targets are never indexed by the Stage 5 workflow.
 
 ## Audit of the existing experiments
