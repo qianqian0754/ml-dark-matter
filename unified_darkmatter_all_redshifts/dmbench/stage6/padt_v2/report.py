@@ -1,4 +1,5 @@
 """Comparable development reports and native-pixel scientific figures."""
+import csv
 from html import escape
 
 import matplotlib
@@ -12,6 +13,7 @@ from ...structure_metrics import detect_peaks, high_pass, match_peaks, valid_reg
 from ...geometry import Geometry
 from ..padt.physics import TERMS
 from .selection import PROMOTION_RULE
+from .gradient_diagnostics import GROUPS, MODELS
 
 LABEL = {'identity':'CDM identity', 'unet':'Archived Original U-Net', 'matched-unet':'Matched Original U-Net',
          'h1':'Stage 5 H1', 'h2-full':'Stage 5 H2-full', 'p4':'Empirical P4', 'radial-expert':'Radial expert',
@@ -161,6 +163,67 @@ def multipliers(write_figure, rows):
     write_figure('adaptive_detail',fig)
 
 
+def gradient_figures(folder, write_figure):
+    """Plot recorded values at their measured epochs, with shared comparison axes."""
+    def records(name):
+        with (folder/f'{name}.csv').open(encoding='utf-8-sig', newline='') as f:
+            return list(csv.DictReader(f))
+
+    norms, alignment = records('gradient_norms'), records('gradient_alignment')
+    colors = dict(zip(TERMS, plt.get_cmap('tab10').colors[:len(TERMS)]))
+    epochs = sorted({int(row['epoch']) for row in norms})
+
+    def grid(name, models, rows, key, term_key, ylabel, limits=None):
+        fig, axes = plt.subplots(len(models),len(GROUPS),figsize=(13,2.25*len(models)),
+                                 sharex=True,sharey=True,squeeze=False,layout='constrained')
+        for i, model in enumerate(models):
+            for j, group in enumerate(GROUPS):
+                ax = axes[i,j]
+                for term in TERMS:
+                    samples = [r for r in rows if r['model_id']==model and r['parameter_group']==group
+                               and r[term_key]==term and r[key]!='']
+                    ax.scatter([int(r['epoch']) for r in samples],[float(r[key]) for r in samples],
+                               color=colors[term],s=15)
+                if key == 'cosine_similarity_with_log_mae':
+                    ax.axhline(0, color='.45', linewidth=.7)
+                if limits is not None:
+                    ax.set_ylim(*limits)
+                ax.set_xticks(epochs)
+                if i==0:
+                    ax.set_title(group.replace('_',' '))
+                if j==0:
+                    ax.set_ylabel(model,fontsize=8)
+        legend = [plt.Line2D([],[],marker='o',ms=4,ls='',color=color,label=term)
+                  for term,color in colors.items() if term in {r[term_key] for r in rows}]
+        fig.legend(handles=legend,loc='outside upper center',ncol=len(legend),fontsize=7)
+        fig.supxlabel('Diagnostic epoch')
+        fig.supylabel(ylabel)
+        write_figure(name,fig)
+
+    grid('gradient_weighted_norms', MODELS, norms, 'weighted_gradient_l2','loss_name','Weighted gradient L2')
+    grid('gradient_relative_norms', MODELS, norms, 'relative_gradient_norm','loss_name','Relative gradient norm', (0,1))
+    grid('gradient_alignment', MODELS, alignment, 'cosine_similarity_with_log_mae','physical_loss_name',
+         'Cosine with weighted Log MAE', (-1,1))
+    grid('gradient_physics_comparison', MODELS[-2:], norms, 'weighted_gradient_l2','loss_name','Weighted gradient L2')
+
+
+def report_tradeoff(decision, role):
+    if role != 'calibration':
+        return ''
+    candidates = [r for r in decision['candidates'] if r['model']=='padt-physics-first']
+    if not candidates:
+        return ''
+    cells = []
+    for row in candidates:
+        radial = row['radial_reduction']
+        tv = row['tv_reduction']
+        change = lambda n: 'N/A' if n is None else f'{100*n:+.2f}%'
+        status = ', '.join(row['reasons']) if row['reasons'] else 'eligible'
+        cells.append(f'<li>Epoch {row["epoch"]} · radial reduction {change(radial)} · '
+                     f'TV error reduction {change(tv)} · {escape(status)}</li>')
+    return '<h2>Physics-First calibration trade-off</h2><ul>'+''.join(cells)+'</ul>'
+
+
 def render(tmp, result, histories, decision, state, role):
     folder = tmp/'figures'
     folder.mkdir()
@@ -197,6 +260,18 @@ def render(tmp, result, histories, decision, state, role):
         if role=='assessment' or label=='Median':
             rows.append((label,{k:maps[k] for name in details if (k:=f'{name}/detail') in maps}))
     multipliers(write_figure,rows)
+    gradient_text = ''
+    if 'diagnostics' in state:
+        gradient_figures(tmp,write_figure)
+        gradient_text = (
+            '<h2>Fit-only gradient diagnostics</h2>'
+            '<p>Configured coefficients are fixed inputs. Weighted objective-value shares divide each '
+            'weighted loss by the total objective value. Weighted gradient L2 measures the derivative '
+            'of each weighted loss before optimizer transformations. Relative gradient norms divide each '
+            'L2 norm by the sum of loss-gradient norms within its parameter group. Cosines measure '
+            'alignment with the weighted Log MAE gradient. They do not establish a causal effect on '
+            'benchmark metrics. Missing points are undefined.</p>'
+        ) + report_tradeoff(decision,role)
 
     scope = 'Real-development-data smoke test · two epochs' if state['smoke'] else 'Controlled development screen · fold 0'
     decision_text = f'Frozen candidate {chosen}' if chosen else 'No candidate qualified on calibration.'
@@ -230,5 +305,5 @@ N/A denotes an undefined metric or a diagnostic without applicable model outputs
 means, standard deviations and tail fractions. Loss shares describe objective values.</p>
 <p>{detail_text} Representative masses and projection IDs are frozen from CDM alone.
 Tied smoke ranks may share the same halo. Color limits are shared within each map row.</p>
-<p>{links}</p><table><thead><tr>{''.join(f'<th>{h}</th>' for h in headers)}</tr></thead>
+{gradient_text}<p>{links}</p><table><thead><tr>{''.join(f'<th>{h}</th>' for h in headers)}</tr></thead>
 <tbody>{content}</tbody></table>{figures}</html>''', encoding='utf-8')

@@ -6,6 +6,13 @@ set -euo pipefail
 : "${DM_PADT_CV:?Set the completed Stage 5 run path}"
 : "${DM_PADT_PHASE_A:?Set the verified Stage 6 v1 Phase A parent directory}"
 request=${1:-all}
+DM_PADT_VERSION=${DM_PADT_VERSION:-v2}
+export DM_PADT_VERSION
+case "$DM_PADT_VERSION" in
+    v2) spatial_array=0-5%3 ;;
+    v2.1) spatial_array=0-6%3 ;;
+    *) echo 'DM_PADT_VERSION must be v2 or v2.1.' >&2; exit 2 ;;
+esac
 [[ "$request" == all || "$request" == preflight ]] || { echo 'Use preflight or all.' >&2; exit 2; }
 [[ -z "${SLURM_JOB_ID:-}" ]] || { echo 'Run submission on the Kuma login node.' >&2; exit 2; }
 DM_PROJECT=$(realpath -e "$DM_PROJECT")
@@ -16,6 +23,10 @@ DM_CACHE=$(realpath -e "${DM_CACHE:-${DM_WORK:-/work/cs-433/qili/dm_screening}/c
 export DM_PROJECT DM_PADT_RUN DM_PADT_CV DM_PADT_PHASE_A DM_CACHE
 [[ "$DM_PADT_RUN" == /home/"$USER"/* && "$DM_PROJECT" == /home/"$USER"/* ]] ||
     { echo 'Use a home directory for the deployment and run.' >&2; exit 2; }
+if [[ "$DM_PADT_VERSION" == v2.1 && "$DM_PADT_RUN/" != */stage6_padt_v2_1/* ]]; then
+    echo 'Use a separate stage6_padt_v2_1 output root.' >&2
+    exit 2
+fi
 for input in "$DM_PROJECT" "$DM_PADT_CV" "$DM_PADT_PHASE_A" "$DM_CACHE"; do
     if [[ "$DM_PADT_RUN/" == "$input/"* || "$input/" == "$DM_PADT_RUN/"* ]]; then
         echo 'Use a run directory separate from the deployment and input archives.' >&2
@@ -65,6 +76,6 @@ if [[ "$request" == preflight ]]; then exit 0; fi
 radial=$(submit radial 01:00:00 "$preflight")
 matched=$(submit matched 02:00:00 "$preflight")
 refs=$(submit references 00:25:00 "$radial:$matched")
-spatial=$(submit spatial 02:00:00 "$refs" '0-5%3')
+spatial=$(submit spatial 02:00:00 "$refs" "$spatial_array")
 calibration=$(submit calibration 01:30:00 "$spatial")
 submit assessment 01:00:00 "$calibration" >/dev/null

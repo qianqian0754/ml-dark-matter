@@ -12,10 +12,12 @@ from ...stage5.experiment import verify_receipt
 from ...stage5_cv.metrics import validate_density
 from ..padt import protocol as legacy
 from ..padt.model import RADIAL
+from .gradient_diagnostics import freeze_batch, verify_batch
 
 MATCHED = 'matched-unet'
 HERE = Path(__file__).resolve().parent
 CONFIG = HERE.parents[2] / 'configs/stage6_padt_v2.json'
+CONFIG_V2_1 = CONFIG.with_name('stage6_padt_v2_1.json')
 FOLDS = dict(fit=(1, 2, 3), monitor=(4,), calibration=(0,), assessment=(0,))
 
 
@@ -60,7 +62,11 @@ def roles(source, frozen, smoke):
     return result
 
 
-def prepare(cache, cv, phase_a, out, device, smoke):
+def prepare(cache, cv, phase_a, out, device, smoke, version='v2', initialize=True):
+    v2_1 = version == 'v2.1'
+    config_path = CONFIG_V2_1 if v2_1 else CONFIG
+    if v2_1 and 'stage6_padt_v2_1' not in out.resolve().parts:
+        raise ValueError('Use an independent stage6_padt_v2_1 output root')
     for origin in (cache, cv, phase_a):
         if (out.resolve().is_relative_to(origin.resolve())
                 or origin.resolve().is_relative_to(out.resolve())):
@@ -87,11 +93,11 @@ def prepare(cache, cv, phase_a, out, device, smoke):
         raise ValueError('Phase A completion must include both existing reports')
     groups = roles(source, old['rows'], smoke)
     source = replace(source, maps=DevelopmentMaps(source.maps, source.meta['fold']))
-    config = read_json(CONFIG)
+    config = read_json(config_path)
     if smoke:
         config['epochs'] = 2
-    state = dict(experiment='stage6-padt-v2', device=device, smoke=smoke, config=config,
-                 config_sha256=digest(CONFIG), source_sha256=files,
+    state = dict(experiment='stage6-padt-'+version, device=device, smoke=smoke, config=config,
+                 config_sha256=digest(config_path), source_sha256=files,
                  v2_sha256={p.name:digest(p) for p in sorted(HERE.glob('*.py'))},
                  runtime=dict(torch=str(torch.__version__), numpy=np.__version__, cuda=torch.version.cuda,
                               deterministic_mode='warn_only' if device=='cuda' else 'cpu'),
@@ -99,14 +105,22 @@ def prepare(cache, cv, phase_a, out, device, smoke):
                  stage5=source.provenance, heldout_scored=False, rows=old['rows'],
                  row_sha256={role:fingerprint(ids) for role, ids in old['rows'].items()},
                  tasks=[RADIAL, MATCHED, *config['objectives']])
-    state['protocol_id'] = fingerprint(state)
     plan = out/'plan.json'
+    if v2_1 and not initialize and not plan.is_file():
+        raise ValueError('Run v2.1 preflight before using the frozen plan')
     if not plan.exists():
         with locked(out/'plan.lock'):
             if not plan.exists():
                 if any(p.name not in ('plan.lock', 'logs') for p in out.iterdir()):
                     raise ValueError('Use a new output directory for Stage 6 v2')
-                write_json(plan, state)
-    if read_json(plan) != state:
+                if v2_1:
+                    state['diagnostics'] = freeze_batch(old['rows']['fit'],state['row_sha256']['fit'],smoke)
+                write_json(plan, dict(state, protocol_id=fingerprint(state)))
+    stored = read_json(plan)
+    if v2_1:
+        state['diagnostics'] = stored['diagnostics']
+        verify_batch(state['diagnostics'],old['rows']['fit'],state['row_sha256']['fit'],smoke)
+    state['protocol_id'] = fingerprint(state)
+    if stored != state:
         raise ValueError('Frozen v2 plan differs from the current sources, configuration or runtime')
     return source, peers, state, groups

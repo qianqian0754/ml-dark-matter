@@ -10,7 +10,7 @@ run_path=$(realpath -e "$DM_PADT_RUN")
 cd "$DM_PROJECT"
 source scripts/stage4_env.sh
 export MPLCONFIGDIR="$run_path/logs/matplotlib" PYTHONDONTWRITEBYTECODE=1
-args=(--cache "$DM_CACHE" --cv "$DM_PADT_CV" --phase-a "$DM_PADT_PHASE_A" --out "$run_path" --device cuda)
+args=(--version "${DM_PADT_VERSION:-v2}" --cache "$DM_CACHE" --cv "$DM_PADT_CV" --phase-a "$DM_PADT_PHASE_A" --out "$run_path" --device cuda)
 if [[ "${DM_PADT_SMOKE:-0}" == 1 ]]; then args+=(--smoke); fi
 case "${1:?Missing Stage 6 v2 phase}" in
     preflight)
@@ -26,7 +26,8 @@ case "${1:?Missing Stage 6 v2 phase}" in
     spatial)
         index=${SLURM_ARRAY_TASK_ID:?Missing Stage 6 v2 array index}
         variants=(padt-fixed padt-adaptive padt-radial padt-tv-low padt-tv-strong padt-physics)
-        [[ "$index" =~ ^[0-5]$ ]] || exit 2
+        if [[ "${DM_PADT_VERSION:-v2}" == v2.1 ]]; then variants+=(padt-physics-first); fi
+        [[ "$index" =~ ^[0-6]$ ]] && (( index < ${#variants[@]} )) || exit 2
         args+=(--phase fit --task "${variants[index]}")
         ;;
     references|calibration|assessment) args+=(--phase "$1") ;;

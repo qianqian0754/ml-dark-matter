@@ -9,6 +9,7 @@ from ...io import read_json
 from ...stage5.experiment import verify_receipt
 from ..padt.protocol import statistics
 from .evaluate import run
+from .gradient_diagnostics import shared_normalization
 from .protocol import prepare
 from .train import reference_records, references, train
 
@@ -21,6 +22,7 @@ def main():
     parser.add_argument('--smoke', action='store_true')
     parser.add_argument('--phase', choices=('preflight','fit','references','calibration','assessment','all'), default='all')
     parser.add_argument('--task')
+    parser.add_argument('--version', choices=('v2','v2.1'), default='v2')
     a = parser.parse_args()
     if bool(a.task) != (a.phase=='fit'):
         parser.error('--task is required for fit only')
@@ -35,7 +37,8 @@ def main():
         # CUDA 2.3.1 uses atomic gradients in the frozen reflection padding and
         # bilinear upsampling. Keep these operators and surface any warnings.
         torch.use_deterministic_algorithms(True, warn_only=True)
-    source, peers, state, groups = prepare(a.cache,a.cv,a.phase_a,a.out,a.device,a.smoke)
+    initialize = a.phase in ('preflight','all')
+    source, peers, state, groups = prepare(a.cache,a.cv,a.phase_a,a.out,a.device,a.smoke,a.version,initialize)
     torch.set_num_threads(state['config']['threads'])
     if a.phase in ('preflight','all'):
         stats, stats_hash = statistics(source,a.out,state,groups['fit'])
@@ -45,6 +48,7 @@ def main():
         if marker['fit_rows'] != state['rows']['fit']:
             raise ValueError('Fit statistics were calculated on different rows')
         stats, stats_hash = read_json(folder/'fit.json'), marker['artifacts']['fit.json']
+    normalization = shared_normalization(a.out,state,stats,stats_hash,initialize)
     if a.phase == 'preflight':
         print(f"Verified {state['protocol_id']} in {a.out}",flush=True)
         return
@@ -57,14 +61,14 @@ def main():
         reference_records(source,a.out,state,groups,stats,stats_hash)
     if a.phase=='fit':
         refs = references(a.out,state,stats_hash) if a.task in state['config']['objectives'] else None
-        train(source,a.out,state,groups,a.task,stats,stats_hash,refs)
+        train(source,a.out,state,groups,a.task,stats,stats_hash,refs,normalization)
     if a.phase in ('calibration','assessment','all'):
         refs = references(a.out,state,stats_hash)
         if a.phase=='all':
             for name in state['config']['objectives']:
-                train(source,a.out,state,groups,name,stats,stats_hash,refs)
+                train(source,a.out,state,groups,name,stats,stats_hash,refs,normalization)
         for role in ('calibration','assessment') if a.phase=='all' else (a.phase,):
-            run(source,peers,a.out,state,groups,stats,stats_hash,refs,role)
+            run(source,peers,a.out,state,groups,stats,stats_hash,refs,role,normalization)
             print(a.out/role/'index.html',flush=True)
 
 

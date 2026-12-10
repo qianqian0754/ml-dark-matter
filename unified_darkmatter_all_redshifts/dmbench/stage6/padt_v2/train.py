@@ -18,6 +18,7 @@ from ...stage5_cv.report import values
 from ..padt.model import PADTNet, RADIAL
 from ..padt.physics import Objectives, Reconstruction, SHAPE, TERMS, normalize_numpy
 from .protocol import MATCHED
+from .gradient_diagnostics import Events, MODELS
 from .selection import eligibility, picks, radial_decision, RADIAL_MAE
 
 
@@ -41,6 +42,8 @@ class MatchedUNet(nn.Module):
 
 def model_for(name, config, stats, device, transfer=None):
     # Seed CPU module construction in isolation without changing CUDA RNG.
+    if name == 'padt-physics-first':
+        name = 'padt-physics'
     with torch.random.fork_rng(devices=[]):
         seed = config['seed']
         torch.random.default_generator.manual_seed(seed)
@@ -115,7 +118,7 @@ def radial_mse(model, x, y):
     return (model.expert(x) - model.annular.profile(y)/model.annular.profile(x)).square().mean()
 
 
-def fit(path, source, groups, state, name, stats, stats_hash, refs=None, transfer=None, stop=None):
+def fit(path, source, groups, state, name, stats, stats_hash, refs=None, transfer=None, stop=None, normalization=None):
     cfg, device = state['config'], torch.device(state['device'])
     precision = precision_dtype('bf16' if device.type=='cuda' else 'float32', device)
     seed_all(cfg['seed'], cfg['threads'])
@@ -130,6 +133,12 @@ def fit(path, source, groups, state, name, stats, stats_hash, refs=None, transfe
     ref = torch.as_tensor(stats['loss_reference'], device=device).clamp_min(1e-6)
     weights = ref.new_tensor(cfg['objectives'].get(name, (0,1,0,0,0) if radial else (1,0,0,0,0)))
     scale = ref[0]/ref if spatial else torch.ones_like(ref)
+    events, stamps = None, {}
+    if spatial and 'diagnostics' in state:
+        if normalization is None or scale.tolist() != normalization['scales']:
+            raise ValueError('PADT loss scales differ from the frozen shared normalization')
+        if name in MODELS:
+            events = Events(path.parent/'diagnostics',state,name,source,normalization)
     optimizer, scheduler = optimizer_for(model, cfg, refs['radial'] if spatial else None)
     views, turns = map(torch.from_numpy, training_views(len(fit_data), {'augmentation':'none' if radial else cfg['augmentation']}))
     permutations = d4_permutations(SHAPE, device)
@@ -137,12 +146,16 @@ def fit(path, source, groups, state, name, stats, stats_hash, refs=None, transfe
     identity = dict(protocol_id=state['protocol_id'], model=name, config_sha256=state['config_sha256'],
                     stats_sha256=stats_hash, references=refs['hashes'] if spatial else None,
                     row_sha256={r:state['row_sha256'][r] for r in ('fit','monitor')}, precision=str(precision))
+    if normalization is not None and spatial:
+        identity['loss_normalization_sha256'] = normalization['sha256']
     history, snapshots = [], {}
     if path.is_file():
         saved = torch.load(path, weights_only=True, map_location='cpu')
         if saved['identity'] != identity:
             raise ValueError('Training checkpoint differs from the frozen v2 fit')
         model.load_state_dict(saved['weights'])
+        if events is not None:
+            stamps = dict(events.recover(saved,model,objectives))
         optimizer.load_state_dict(saved['optimizer'])
         scheduler.load_state_dict(saved['scheduler'])
         rng.set_state(saved['order_rng'])
@@ -205,11 +218,15 @@ def fit(path, source, groups, state, name, stats, stats_hash, refs=None, transfe
         retained = set(chosen.values()) - {None, epoch}
         snapshots = {e:snapshots[e] for e in retained}
         current = cpu_weights(model)
+        if events is not None and epoch in events.batch['epochs']:
+            stamps[epoch] = events.record(epoch,model,objectives,current)
         scheduler.step()
         saved = dict(identity=identity, weights=current, optimizer=optimizer.state_dict(), scheduler=scheduler.state_dict(),
                      order_rng=rng.get_state(), torch_rng=torch.get_rng_state(),
                      cuda_rng=torch.cuda.get_rng_state(device) if device.type=='cuda' else None,
                      history=history, snapshots=snapshots, picks=chosen)
+        if events is not None:
+            saved['diagnostic_events'] = stamps
         save_checkpoint(path, saved)
         # This epoch can become a retained best in the subsequent transaction.
         snapshots = {**snapshots, epoch:current}
@@ -225,18 +242,26 @@ def monitor_records(history):
                    physics_reasons='; '.join(physics.get('reasons', ())))
 
 
-def train(source, out, state, groups, name, stats, stats_hash, refs=None):
+def train(source, out, state, groups, name, stats, stats_hash, refs=None, normalization=None):
     folder = out/'training'/name
     with locked(folder/'job.lock'):
         if (folder/'selected').exists():
-            return catalog(out, state, name, stats_hash)
+            info = catalog(out,state,name,stats_hash)
+            if normalization is not None and name in MODELS:
+                latest = torch.load(folder/'latest.pt',weights_only=True,map_location='cpu')
+                events = Events(folder/'diagnostics',state,name,source,normalization)
+                model = model_for(name,state['config'],stats,state['device'])
+                objectives = Objectives(model.annular,state['config']['sigma']).to(state['device'])
+                events.recover(latest,model,objectives)
+            return info
         transfer = None
         if refs is not None and refs['radial']['accepted']:
             info = category(catalog(out, state, RADIAL, stats_hash), 'best_radial')
             weights = read_checkpoint(out, info)['weights']
             transfer = {key.removeprefix('expert.net.'):value for key, value in weights.items()
                         if key.startswith('expert.net.')}
-        saved = fit(folder/'latest.pt', source, groups, state, name, stats, stats_hash, refs, transfer)
+        saved = fit(folder/'latest.pt', source, groups, state, name, stats, stats_hash, refs, transfer,
+                    normalization=normalization)
         with publish_directory(folder/'selected') as tmp:
             write_json(tmp/'history.json', saved['history'])
             write_csv(tmp/'monitor.csv', list(monitor_records(saved['history'])))

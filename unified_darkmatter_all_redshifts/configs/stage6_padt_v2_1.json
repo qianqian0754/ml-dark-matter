@@ -1,0 +1,35 @@
+{
+  "seed": 433,
+  "sigma": 2.0,
+  "detail_width": 16,
+  "detail_amplitude": 0.5,
+  "epochs": 30,
+  "batch_size": 16,
+  "threads": 4,
+  "learning_rate": 0.001,
+  "min_learning_rate": 0.00001,
+  "transfer_learning_rate": 0.0001,
+  "transfer_min_learning_rate": 0.000001,
+  "weight_decay": 0.0001,
+  "gradient_clip": 2.0,
+  "augmentation": "rot4",
+  "positive_ratio_floor": 0.000001,
+  "radial_transfer_min_reduction": 0.02,
+  "objectives": {
+    "padt-fixed": [1, 0, 0, 0, 0],
+    "padt-adaptive": [1, 0, 0, 0, 0],
+    "padt-radial": [1, 0.1, 0, 0, 0],
+    "padt-tv-low": [1, 0.1, 0.1, 0, 0],
+    "padt-tv-strong": [1, 0.1, 0.5, 0, 0],
+    "padt-physics": [1, 0.1, 0.5, 0.1, 0.1],
+    "padt-physics-first": [0.3, 0.5, 1.0, 0.5, 0.2]
+  },
+  "promotion": {
+    "min_physical_reduction": 0.05,
+    "max_log_mae_increase": 0.01,
+    "max_sliced_w1_increase": 0.02,
+    "max_delta_correlation_drop": 0.01
+  },
+  "bootstrap_seed": 2026,
+  "bootstrap_samples": 1000
+}

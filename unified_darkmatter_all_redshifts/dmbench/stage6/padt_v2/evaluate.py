@@ -12,6 +12,7 @@ from ...structure_metrics import rates
 from ..padt.model import RADIAL
 from ..padt.physics import PeakAudit, RingJumps, TERMS, normalize_numpy
 from .protocol import MATCHED
+from .gradient_diagnostics import publish_tables
 from .selection import choose, eligibility
 from .train import catalog, category, forecast, load_model, monitor_records, read_checkpoint
 
@@ -190,7 +191,7 @@ def publish(tmp, scored, out, state, refs, decision, catalogs, role):
     render(tmp, scored, histories, decision, state, role)
 
 
-def run(source, peers, out, state, groups, stats, stats_hash, refs, role):
+def run(source, peers, out, state, groups, stats, stats_hash, refs, role, normalization=None):
     dest = out/role
     with locked(out/f'{role}.lock'):
         # Always revalidate the selection before even reusing a completed assessment.
@@ -230,6 +231,10 @@ def run(source, peers, out, state, groups, stats, stats_hash, refs, role):
                     {**{k:v for k,v in row.items() if k not in ('metrics','categories','reasons')}, **row['metrics'],
                      'categories':'; '.join(row['categories']), 'reasons':'; '.join(row['reasons'])}
                     for row in decision['candidates']])
+            if 'diagnostics' in state:
+                if normalization is None:
+                    raise ValueError('The gradient report requires verified loss normalization')
+                publish_tables(tmp,out,state,source,normalization)
             publish(tmp,scored,out,state,refs,decision,catalogs,role)
             return receipt(tmp,state,sorted(str(p.relative_to(tmp)) for p in tmp.rglob('*') if p.is_file()),
                            role=role, calibration_selection_sha256=selection_sha)
