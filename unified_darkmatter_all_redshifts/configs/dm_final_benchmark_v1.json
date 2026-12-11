@@ -1,0 +1,11 @@
+{
+  "experiment": "dm_final_benchmark_v1",
+  "reference_commit": "5146dd3633e385195d82244cfff178dd827f20fa",
+  "source_experiment": "stage6_final_cv_v1",
+  "bootstrap": {"seed": 2026, "resamples": 1000, "percentiles": [2.5, 97.5]},
+  "gaussian": {"sigma_pixels": 2, "radius_pixels": 8, "boundary": "reflect", "dtype": "float32"},
+  "primary_reconstruction_tolerance": 0.05,
+  "sensitivity_tolerances": [0.01, 0.03, 0.05],
+  "heldout_scored": false,
+  "training": false
+}
