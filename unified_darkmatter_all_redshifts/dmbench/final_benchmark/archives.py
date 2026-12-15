@@ -1,4 +1,7 @@
 """Read-only audit of completed development forecasts and optional historical sources."""
+from dataclasses import replace
+from pathlib import Path
+
 import numpy as np
 import torch
 
@@ -45,9 +48,35 @@ def eligibility(models, smoke=False):
                    training_protocol=protocol_label(m,smoke)) for m in models}
 
 
+def mirrored_path(path, archive_root):
+    original = Path(path)
+    if archive_root is None:
+        return original
+    if not original.is_absolute() or '..' in original.parts:
+        raise ValueError(f'Expected a canonical absolute archive path: {path}')
+    return archive_root/original.relative_to('/')
+
+
+def local_baseline_inputs(source, fold, marker, archive_root):
+    """Rebase the reader inputs only, after validation of the original plans and receipts."""
+    if archive_root is None:
+        return source, marker
+
+    def rebase(entry):
+        return dict(entry, path=str(mirrored_path(entry['path'],archive_root)),
+                    checks={str(mirrored_path(p,archive_root)):sha for p,sha in entry['checks'].items()})
+
+    folds = dict(source.historical['folds'])
+    bound = folds[str(fold)]
+    folds[str(fold)] = dict(bound,reuse={name:rebase(entry) for name,entry in bound['reuse'].items()})
+    if marker.get('archive_rf') is not None:
+        marker = dict(marker,archive_rf=rebase(marker['archive_rf']))
+    return replace(source,historical=dict(source.historical,folds=folds)), marker
+
+
 class Audit:
-    def __init__(self, run, cv, cache, smoke, historical=None):
-        self.run, self.smoke = run, smoke
+    def __init__(self, run, cv, cache, smoke, historical=None, archive_root=None):
+        self.run, self.smoke, self.archive_root = run, smoke, archive_root
         self.state = state = check_fingerprint(read_json(run/'plan.json'))
         self.source = open_source(cache,cv,smoke)
         self.meta = self.source.meta
@@ -132,6 +161,11 @@ class Audit:
                 or set(marker['artifacts'])!={f'{n}.npz' for n in self.models}|{'historical.json'}):
             raise ValueError(f'Final CV Fold {fold} receipt or model inventory changed')
         h1,_ = stage5_markers(self.source,fold)
+        source, h1 = local_baseline_inputs(self.source,fold,h1,self.archive_root)
+        checkpoint_state = state
+        if state['source_paths']['legacy'] and self.archive_root is not None:
+            legacy = mirrored_path(state['source_paths']['legacy'],self.archive_root)
+            checkpoint_state = dict(state,source_paths=dict(state['source_paths'],legacy=str(legacy)))
         stats = verify_receipt(root/'statistics',state)
         if stats['fit_rows']!=state['rows']['fit']:
             raise ValueError('Fold preprocessing used different fit rows')
@@ -144,7 +178,7 @@ class Audit:
             p,_,_,tag = read_forecast(path,self.meta,idx,fold,n)
             origin,epoch = state['protocol_id'],None
             if n in HISTORICAL:
-                historical,expected = baseline(self.source,fold,n,ids,h1)
+                historical,expected = baseline(source,fold,n,ids,h1)
                 if (published[n]['checkpoint']!=expected or published[n]['protocol']!=self.source.historical['protocol_id']
                         or p.dtype!=historical.dtype or not np.array_equal(p,historical)):
                     raise ValueError(f'{n} Fold {fold} differs from its verified Stage 5 predictions')
@@ -156,7 +190,7 @@ class Audit:
             elif n=='p4':
                 expected = stats_hash
             else:
-                _,entry = checkpoint(root,state,n,'best_radial' if n=='radial-expert' else 'final')
+                _,entry = checkpoint(root,checkpoint_state,n,'best_radial' if n=='radial-expert' else 'final')
                 identity = entry.get('identity',entry)
                 if (identity['model']!=n or identity['stats_sha256']!=stats_hash
                         or identity['config_sha256'] not in (state['config_sha256'],state['base_config_sha256'])
@@ -181,17 +215,23 @@ class Audit:
 
 def optional_fold(root, old, source, name, fold, idx):
     job, = [j for j in old['jobs'] if j['fold']==fold and j['name']==('classical' if name=='gaussian' else 'cnn')]
-    done = completion(root,old,job)
     folder = folder_for(root,job)
     path = folder/'predictions.npz'
     ids = source.meta['row'][idx]
-    if done is None or done['validation_rows']!=ids.tolist():
-        raise ValueError('Missing completion marker or mismatched development rows')
     if name=='cnn':
+        # Reject incompatible checkpoint provenance before requesting its prediction files.
+        marker = read_json(folder/'complete.json')
+        if (marker['protocol_id']!=old['protocol_id'] or marker['job']!=job
+                or marker['validation_rows']!=ids.tolist()):
+            raise ValueError('Missing completion marker or mismatched development rows')
         saved = torch.load(folder/'training/checkpoint.pt',weights_only=True,map_location='cpu')
         if saved['validation_rows']:
             raise ValueError(f'Archived CNN uses an outer-fold-selected checkpoint (epoch {saved["epoch"]}); '
                              'no leakage-safe OOF archive is attested')
+    done = completion(root,old,job)
+    if done is None or done['validation_rows']!=ids.tolist():
+        raise ValueError('Missing completion marker or mismatched development rows')
+    if name=='cnn':
         if (saved['epoch']!=old['epochs'] or saved['config']!=job['config']
                 or saved['family']!='cnn' or saved['kind']!='log_ratio' or conditioning_keys(saved['config'])
                 or saved['transform'].get('conditioning') or saved['seed']!=old['seed']

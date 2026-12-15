@@ -1,14 +1,19 @@
 """Analytical checks for the frozen development evaluation and ranking."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 
-from dmbench.final_benchmark.archives import eligibility
+from dmbench.final_benchmark.archives import Audit, eligibility, local_baseline_inputs
 from dmbench.final_benchmark.evaluate import CONFIG
 from dmbench.final_benchmark.metrics import ADJACENT, METRICS, Bootstrap, Evaluation, frequency, reduce_halos
 from dmbench.final_benchmark.selection import NO_MODEL, dominates, select
 from dmbench.geometry import Geometry
-from dmbench.io import read_json
+from dmbench.io import digest, read_json
+from dmbench.stage6.final_cv.protocol import Source
 from dmbench.stage6.padt_v2.protocol import DevelopmentMaps
 from dmbench.structure_metrics import high_pass
 
@@ -121,6 +126,56 @@ class FinalBenchmarkTests(unittest.TestCase):
         self.assertEqual(result['best_reconstruction_model'],'padt-a')
         self.assertEqual(result['balanced_physics_guided_model'],'padt-a')
         self.assertEqual(result['sensitivity'][-1]['frontier'],['padt-a','padt-b'])
+
+    def test_formal_predictions_load_verified_gaussian_archive(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            archive = root/'predictions.npz'
+            np.savez(archive,row=[7,8,9],gaussian=self.y)
+            stamp = digest(archive)
+            audit = Audit.__new__(Audit)
+            audit.run, audit.smoke, audit.archive_root = root, False, None
+            audit.state = {'protocol_id':'formal','folds':[{'outer':[7,8,9],'fit':[3]}],
+                           'source_paths':{'legacy':None}}
+            audit.meta = {'row':np.asarray([7,8,9])}
+            audit.groups = [{'outer':np.arange(3)}]
+            audit.models = ()
+            audit.optional = {'gaussian':[{'archive':str(archive),'archive_sha256':stamp}]}
+            audit.summary = {'folds':[]}
+            audit.source = SimpleNamespace()
+            forecast = dict(heldout_scored=False,rows=[7,8,9],artifacts={'historical.json':'sha'})
+            stats = dict(fit_rows=[3],artifacts={'fit.json':'sha'})
+            audit.markers = [forecast]
+            module = 'dmbench.final_benchmark.archives'
+            def forecasts():
+                with (patch(module+'.verify_receipt',side_effect=[forecast,stats]),
+                      patch(module+'.stage5_markers',return_value=({},{})),
+                      patch(module+'.read_json'), patch(module+'.digest',
+                            side_effect=lambda p: digest(p) if p==archive else 'receipt') as checks):
+                    (model, prediction), = audit.predictions(0)
+                    checks.assert_any_call(archive)
+                    return model,prediction
+
+            model,prediction = forecasts()
+            self.assertEqual(model,'gaussian')
+            np.testing.assert_array_equal(prediction,self.y)
+            np.savez(archive,row=[7,8,9],gaussian=self.y*2)
+            with self.assertRaisesRegex(ValueError,'Verified historical archive changed'):
+                forecasts()
+
+    def test_portability_preserves_check_hashes_and_original_manifests(self):
+        entry = {'path':'/work/source/forecast.npz',
+                 'checks':{'/work/source/forecast.npz':'pinned','/work/source/complete.json':'receipt'}}
+        plan = {'protocol_id':'source','folds':{'0':{'reuse':{'rf':entry}}}}
+        marker = {'archive_rf':entry}
+        src = Source(None,{},None,Path('/mirror/cv'),plan)
+        mapped, receipt = local_baseline_inputs(src,0,marker,Path('/mirror'))
+        item = mapped.historical['folds']['0']['reuse']['rf']
+        self.assertEqual(item,receipt['archive_rf'])
+        self.assertEqual(mapped.historical['protocol_id'],'source')
+        self.assertEqual(item['checks'],{'/mirror/'+k.lstrip('/'):v for k,v in entry['checks'].items()})
+        self.assertEqual(marker['archive_rf']['path'],'/work/source/forecast.npz')
+        self.assertEqual(plan['folds']['0']['reuse']['rf']['path'],'/work/source/forecast.npz')
 
     def test_best_reconstruction_breaks_log_tie_on_hf_before_lf(self):
         rows = {'matched-unet':dict(zip(METRICS,(1,1,1,1,1))),

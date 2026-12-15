@@ -227,15 +227,15 @@ def publish_scores(tmp, audit, spec):
     return chosen,example
 
 
-def run(cache, cv, final_cv, out, smoke=False, historical=None):
-    sources = [cache,cv,final_cv]+([historical] if historical else [])
+def run(cache, cv, final_cv, out, smoke=False, historical=None, archive_root=None):
+    sources = [p for p in (cache,cv,final_cv,historical,archive_root) if p is not None]
     output = out.resolve()
     if any(output.is_relative_to(p.resolve()) or p.resolve().is_relative_to(output) for p in sources):
         raise ValueError('Use an independent benchmark output outside all source artifacts')
     cfg = read_json(CONFIG)
     if cfg['source_experiment']!='stage6_final_cv_v1' or cfg['heldout_scored'] or cfg['training']:
         raise ValueError('Unexpected frozen benchmark configuration')
-    audit = Audit(final_cv,cv,cache,smoke,historical)
+    audit = Audit(final_cv,cv,cache,smoke,historical,archive_root)
     spec = dict(**cfg,mode='development_smoke' if smoke else 'development_oof',
                 config_sha256=digest(CONFIG),sources={p.name:digest(p) for p in sorted(HERE.glob('*.py'))},
                 final_cv_protocol=audit.state['protocol_id'],cohort_sha256=audit.summary['cohort_sha256'],
