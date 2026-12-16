@@ -1,98 +1,89 @@
-# Final development and internal held-out execution
+# Final analytical approval and Kuma execution
 
-Use the [implementation ledger](IMPLEMENTATION_LEDGER.md) for verified work and pending dependencies. The standalone package requires the dependencies in [requirements.txt](../requirements.txt). The local scientific execution used macOS arm64, Python 3.12.11, NumPy 2.5.5, SciPy 1.18.1, scikit-learn 1.10.0, Joblib 1.6.0, PyTorch 2.15.0 and Matplotlib 3.11.2. The historical Kuma module file loads GCC 13.2.0, Python 3.11.7, NumPy 1.26.4, SciPy 1.13.0 and scikit-learn 1.4.2 OpenMP, with the project environment’s cu121 PyTorch. Use that existing environment and the verified L40S resource configuration. The new SLURM jobs remain unsubmitted.
+The authors approved `simple-function-logratio`. The explicit selection and the regenerated [five-model development publication](../paper_ready_approved/REPORT_EVIDENCE_MAP.md) are complete. The original additive publication remains in [paper_ready](../paper_ready/REPORT_EVIDENCE_MAP.md). No formal job has been submitted. The held-out target authorization is a distinct operator action after prediction freezing.
 
-## Local reviewed development commands
+## Verified Kuma configuration
 
-From `darkmatter_final/`, with the verified original archive and prepared development cache:
+| Item | Verified path or setting |
+|---|---|
+| SSH login | `qili@kuma.hpc.epfl.ch`, tested on `kuma1.kuma.cluster` and `kuma2.kuma.cluster` |
+| Source checkout on Mac | `/Users/liqian/Documents/EPFL/courses/CS-433_ML/Project 2/ml-project2` |
+| Deployment destination | `/home/qili/ml-project2/darkmatter_final`, new directory under the verified writable parent |
+| Formal output root | `/home/qili/cs433-internal-heldout`, new directory under the verified writable home |
+| Raw BAHAMAS pickle | `/work/cs-433/qili/data/bahamas_matched.pkl`, readable, 1,150,812,215 bytes |
+| Development RF references | `/work/cs-433/qili/dm_screening/benchmark_v1`, the five frozen fold archives |
+| Environment script | `/home/qili/ml-project2/unified_darkmatter_all_redshifts_stage6_final_cv/scripts/stage4_env.sh` |
+| Existing Python environment | `/work/cs-433/qili/dm_screening/venv/bin/python` |
+| Slurm | Account `cs-433`, QOS `academic`, partition `l40s` |
 
-```bash
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 MPLBACKEND=Agg
-python -B run.py verify-data --cache results/prepared
-python -B run.py analytical-investigation --cache results/prepared \
-  --benchmark results/submission/benchmark --out results/analytical \
-  --reference-script /path/to/fit_simple_function_mass.py
-python -B run.py verify-development-scores --benchmark results/submission/benchmark \
-  --development-cache results/prepared --investigation results/analytical \
-  --out results/development-score-verification-full
-python -B run.py export-heldout-members --development-cache results/prepared \
-  --out results/heldout-members
-python -B run.py inventory-heldout --cache results/prepared --bundle results/heldout-members \
-  --investigation results/analytical --out results/heldout-readiness
-python -B run.py publish-development --scores results/submission/benchmark \
-  --ablation results/submission/padt_ablation --eda results/eda \
-  --bundle results/heldout-members --investigation results/analytical \
-  --verification results/development-score-verification-full --out paper_ready
-```
+The existing environment imported Python 3.11.7, NumPy 1.26.4, SciPy 1.13.0, scikit-learn 1.4.2, PyTorch 2.3.1+cu121, Joblib 1.6.0 and Matplotlib 3.11.2 on Kuma. The raw file was checked by path, readability and size. Preflight verifies the development density stream against the frozen source. The whole raw-file SHA-256 check belongs to authorized scoring because that check reads the target bytes.
 
-The optional `--reference-script` runs only the hashed review file’s mass-independent fitting function. Omit it if the reviewer only needs to execute the adapted model. Use a separate output directory if changing that option on an existing run. The five-member prediction bundles and comparisons include independent integrity receipts. The official benchmarks and the candidate output are separate. [Data and archives](SOURCE_AND_ARTIFACTS.md) · [Numerical results](../paper_ready/analytical_investigation/RESULTS_ANALYSIS.md)
+The SCITAS report updated **2026-12-16 03:00** showed **23.85 of 100 GiB** used in personal home and **1,023.99 of 1,024 GiB** in the `cs-433` work fileset. `mmlsquota` could not read its GPFS configuration on either login node during verification. The submission script now uses the supported `sausage quotas --unit GiB` login-node report for the same 20 GiB run budget. The preflight still checks filesystem free space on the allocated worker. All new writes use home. [SCITAS quota documentation](https://scitas-doc.epfl.ch/faq/) · [Kuma resources](https://scitas-doc.epfl.ch/supercomputers/kuma/)
 
-The additive model fits three independent signed radial functions to the halo-mean **linear** density difference and evaluates them at each native pixel radius, with a positive floor. The shared candidate has five parameters. It fits **log10 of the ratio of linear annular means** using equal weights over projections, channels and rings. It keeps the supplied bounds, nine starts, finite-difference optimizer, convergence rule, and q = 0. Its piecewise annular prediction retains within-ring CDM ratios and uses exact CDM identity outside the 50 px disk. Halo mass is available for frozen split verification and is excluded from the prediction function. The supplied script’s original main would use a different split, refit on all development data and score the holdout. The implemented run uses the frozen grouped folds and only calls its mass-independent optimizer as a numerical check.
+## Transfer the verified input artifacts
 
-## Transfer authorized input artifacts
-
-Use a host alias already configured for Kuma. On the local machine from the repository root, provide the actual home paths. These commands ship the portable recorded weights and development evidence. The lab raw dataset should come from its existing authorized Kuma location. Keep all new writes under personal `/home`.
+Run on the Mac. This copies the existing development evidence and the 15-history member bundle. It leaves the raw pickle and the original RF archives on Kuma. The transfer excludes local results and paper output from the code copy, then copies only the named inputs.
 
 ```bash
-export KUMA_HOST=kuma2
-export KUMA_PROJECT=/home/YOUR_KUMA_USER/cs433-final/darkmatter_final
-export KUMA_RUN=/home/YOUR_KUMA_USER/cs433-internal-heldout
-
-ssh "$KUMA_HOST" mkdir -p "$KUMA_PROJECT" "$KUMA_RUN/inputs"
-rsync -a --exclude=results --exclude=paper_ready --exclude=paper_results --exclude=__pycache__ \
+cd "/Users/liqian/Documents/EPFL/courses/CS-433_ML/Project 2/ml-project2"
+export KUMA_HOST=qili@kuma.hpc.epfl.ch
+export KUMA_PROJECT=/home/qili/ml-project2/darkmatter_final
+export KUMA_RUN=/home/qili/cs433-internal-heldout
+ssh "$KUMA_HOST" "mkdir -p '$KUMA_PROJECT' '$KUMA_RUN/inputs'"
+rsync -a --exclude='/results/' --exclude='/paper_ready/' --exclude='/paper_ready_approved/' \
+  --exclude='/paper_results/' --exclude='__pycache__/' --exclude='*.lock' \
   darkmatter_final/ "$KUMA_HOST:$KUMA_PROJECT/"
-rsync -a darkmatter_final/results/heldout-members/ "$KUMA_HOST:$KUMA_RUN/inputs/members/"
+rsync -a darkmatter_final/results/heldout-members-final/ "$KUMA_HOST:$KUMA_RUN/inputs/members/"
 rsync -a darkmatter_final/results/submission/benchmark/ "$KUMA_HOST:$KUMA_RUN/inputs/benchmark/"
 rsync -a darkmatter_final/results/submission/padt_ablation/ "$KUMA_HOST:$KUMA_RUN/inputs/ablation/"
 rsync -a darkmatter_final/results/eda/ "$KUMA_HOST:$KUMA_RUN/inputs/eda/"
-rsync -a darkmatter_final/results/analytical/ "$KUMA_HOST:$KUMA_RUN/inputs/analytical/"
+rsync -a --exclude='*.lock' darkmatter_final/results/analytical/ "$KUMA_HOST:$KUMA_RUN/inputs/analytical/"
 rsync -a darkmatter_final/results/development-score-verification-full/ "$KUMA_HOST:$KUMA_RUN/inputs/verification/"
 ssh "$KUMA_HOST"
 ```
 
-The input transfer is approximately 646 MiB here, chiefly the lossless candidate forecasts needed for OOF validation before selection. The portable bundle contains 10 epoch-30 neural checkpoints, their statistics, five verified additive coefficient records and five RF reference fingerprints. It contains no original RF estimator payload. Request data and artifact access from the lab or team custodian. Reviewer authorization to personal cluster storage remains unverified. The existing [artifact index](PRETRAINED_ARTIFACTS.json) identifies the authorized source files.
+## Preflight and approval on Kuma
 
-## Kuma dependency order
-
-On the Kuma login node, enter the paths used for transfer and the existing authorized raw file and environment script.
+Run on the login node. This submits only preflight. It checks space on the compute filesystem, native CUDA BF16, the frozen split and development density stream, the transferred bundle, and all five pinned RF forecast arrays, including archive hashes and exact outer-row order.
 
 ```bash
-export DM_FINAL_PROJECT="$HOME/cs433-final/darkmatter_final"
-export DM_FINAL_RUN="$HOME/cs433-internal-heldout"
-export DM_STAGE_ENV="/path/to/existing/scripts/stage4_env.sh"
-export DM_RAW="/path/to/authorized/bahamas_matched.pkl"
-export DM_BUNDLE="$DM_FINAL_RUN/inputs/members"
+export DM_FINAL_PROJECT=/home/qili/ml-project2/darkmatter_final
+export DM_FINAL_RUN=/home/qili/cs433-internal-heldout
+export DM_STAGE_ENV=/home/qili/ml-project2/unified_darkmatter_all_redshifts_stage6_final_cv/scripts/stage4_env.sh
+export DM_RAW=/work/cs-433/qili/data/bahamas_matched.pkl
+export DM_PYTHON=/work/cs-433/qili/dm_screening/venv/bin/python
+export DM_BUNDLE=/home/qili/cs433-internal-heldout/inputs/members
+export DM_RF_REFERENCE_ROOT=/work/cs-433/qili/dm_screening/benchmark_v1
+export DM_ACCOUNT=cs-433 DM_QOS=academic DM_PARTITION=l40s
 cd "$DM_FINAL_PROJECT"
-launch() { bash scripts/submit_final_execution.sh "$@"; }
-```
-
-**A. Verify environment and inputs.** This compute job checks free space and native CUDA BF16, prepares the development-only cache, verifies the development density stream, and verifies the supplied model bundle. The submission process checks GPFS quota on the login node. Wait for successful completion before author selection.
-
-```bash
+launch() { bash "$DM_FINAL_PROJECT/scripts/submit_final_execution.sh" "$@"; }
+sausage quotas --unit GiB
+sausage --account cs-433 quotas --unit GiB
 PRE=$(launch preflight)
-squeue -j "$PRE"
+printf 'Preflight job: %s\n' "$PRE"
 sacct -j "$PRE" --format=JobID,State,ExitCode,Elapsed,MaxRSS
 ```
 
-**B. Select the analytical method explicitly.** Run on Kuma after preflight. Choose `simple_function` to retain the additive method or `simple-function-logratio` to approve the new candidate. Both choices generate a new five-model artifact. The selection expires older model manifests. Once predictions have been frozen, selection is locked.
+After preflight reports `COMPLETED` and `0:0`, reproduce the existing approval in the Kuma run workspace. The local receipt is preserved. Re-running selection on Kuma binds the receipt to its local artifact paths. This is the same approved model and source evidence. It publishes the approved development results without fitting another model.
 
 ```bash
 source "$DM_STAGE_ENV"
 export PYTHONDONTWRITEBYTECODE=1 MPLCONFIGDIR="$DM_FINAL_RUN/logs/matplotlib"
-export DM_ANALYTICAL="simple_function"
-export DM_AUTHOR="Full name of approving author"
-stage4_python -B run.py select-analytical --model "$DM_ANALYTICAL" --author "$DM_AUTHOR" \
+p() { stage4_python -B "$DM_FINAL_PROJECT/run.py" "$@"; }
+p select-analytical --model simple-function-logratio --author 'Project authors' \
   --cache "$DM_FINAL_RUN/prepared" --benchmark "$DM_FINAL_RUN/inputs/benchmark" \
   --investigation "$DM_FINAL_RUN/inputs/analytical" --bundle "$DM_BUNDLE" \
   --workspace "$DM_FINAL_RUN/author"
 APPROVED_DIR=$(stage4_python -B -c 'import json, pathlib, sys; p=pathlib.Path(sys.argv[1]); print(p/"selections"/json.loads((p/"current.json").read_text())["directory"])' "$DM_FINAL_RUN/author")
-stage4_python -B run.py publish-development --scores "$APPROVED_DIR" \
+p publish-development --scores "$APPROVED_DIR" \
   --ablation "$DM_FINAL_RUN/inputs/ablation" --eda "$DM_FINAL_RUN/inputs/eda" \
   --bundle "$DM_BUNDLE" --investigation "$DM_FINAL_RUN/inputs/analytical" \
-  --verification "$DM_FINAL_RUN/inputs/verification" --out "${APPROVED_DIR}-paper"
+  --verification "$DM_FINAL_RUN/inputs/verification" --out "$DM_FINAL_RUN/approved-development-publication"
 ```
 
-**C–F. Recover RF, verify parity, prepare the manifest, execute CDM-only inference and freeze predictions.** Submit these only after the respective author and formal execution approvals. The two RF arrays each run five independent fold jobs. A failed upstream task prevents dependent jobs from running.
+## RF recovery, exact parity, manifest, inference and freeze
+
+Submit these phases when ready to start formal execution. The two arrays each have five tasks, one per fold. Slurm `afterok` dependencies stop the downstream chain if any RF fold fails exact parity.
 
 ```bash
 RF=$(launch rf "$PRE")
@@ -100,70 +91,70 @@ PARITY=$(launch parity "$RF")
 MANIFEST=$(launch manifest "$PARITY")
 INFERENCE=$(launch inference "$MANIFEST")
 FREEZE=$(launch freeze "$INFERENCE")
+printf 'RF=%s PARITY=%s MANIFEST=%s INFERENCE=%s FREEZE=%s\n' \
+  "$RF" "$PARITY" "$MANIFEST" "$INFERENCE" "$FREEZE"
 sacct -j "$PRE,$RF,$PARITY,$MANIFEST,$INFERENCE,$FREEZE" --format=JobID,State,ExitCode,Elapsed,MaxRSS
 ```
 
-The RF job reuses the frozen 200-tree estimator configuration, four-fit-fold partition, fit-only preprocessing and sampling. Its parity rule compares canonical float64 decoded linear distributions exactly by SHA-256 on the archived out-of-fold row order. The archived checkpoint-free RF evidence establishes the forecast to match, and equivalence tests established exact feature and decoding math. No comparison with a new formal forest has been measured. Any mismatch exits nonzero and requires author review on development data. Preserve the failed parity receipt and inspect the module versions and fit configuration. The local synthetic parity test establishes only the mechanism.
-
-`model-manifest/manifest.json` must say `ready` and bind to all verified inputs before the CDM-only extraction can proceed. The extractor uses exact 80,000-byte CDM channel reads and writes a dedicated artifact with CDM and alignment metadata. The inference command receives only that artifact and the verified model members. The five-member averages are accumulated in float64 after decoding. `frozen/completion.json` binds the cohort, method, immutable predictions and evaluation configuration. No target-read job is queued by this sequence.
-
-**G. Authorize scoring separately after reviewing the frozen receipt.** On the login node after freeze completes, issue the explicit authorization for these exact frozen files and then submit scoring.
+The RF recovery uses the frozen 200-tree configuration and four fit folds. The parity acceptance rule is exact SHA-256 equality of the canonical float64 decoded arrays. The parity job verifies the pinned historical reference and then writes `rf/parity/foldN/parity.json` and `per_projection.csv` even when the refit differs. These report changed pixels and projections and absolute, relative, and log-density discrepancies. Preserve those receipts if a fold fails and review the actual differences before continuing.
 
 ```bash
-cat "$DM_FINAL_RUN/frozen/completion.json"
-stage4_python -B run.py authorize-heldout-scoring \
-  --frozen "$DM_FINAL_RUN/frozen" --out "$DM_FINAL_RUN/target-authorization" \
-  --author "$DM_AUTHOR" --confirmation score-frozen-internal-holdout
-SCORE=$(launch score "$FREEZE")
-```
-
-The scoring command checks the authorization and forecast hashes before reading the target bytes. It verifies the exact archived raw dataset SHA-256. It confirms that the scoring source’s CDM agrees with the frozen inputs. The output contains one ensemble score population of 208 snapshot halos and 624 projections and has subgroup results by redshift and cross-section. `per_fold.csv` belongs to development CV only.
-
-**H–I. Generate and transfer paper assets.** After scoring, publish inside your Kuma run root. Transfer the lightweight paper results and receipts only. The second command runs on the Mac.
-
-```bash
-PAPER=$(launch publication "$SCORE")
-sacct -j "$SCORE,$PAPER" --format=JobID,State,ExitCode,Elapsed,MaxRSS
-```
-
-```bash
-mkdir -p darkmatter_final/results/formal-heldout-publication
-rsync -a "$KUMA_HOST:$KUMA_RUN/publication/" darkmatter_final/results/formal-heldout-publication/
-```
-
-## Resources and restart behavior
-
-| Phase | Allocation or estimate | Required inputs and success output |
-|---|---|---|
-| A | 4 CPUs, one L40S, 20 GiB RAM, 45-minute cap | Raw dataset, split and bundle. Verified `prepared/` and environment check. |
-| C | 4 CPUs, GPU reservation for historical academic QoS, 20 GiB RAM per fold, 4-hour cap, at most 2 concurrent | Official RF task and verified bundle. Five `rf/fits/foldN` directories with model, statistics and fit receipt. The fits use CPU. |
-| D | Same account/allocation as C, 1-hour parity and manifest caps | Five exact `rf/parity/foldN` receipts and `model-manifest/manifest.json` with readiness `ready`. |
-| E–F | 4 CPUs, one L40S and 20 GiB RAM, 2-hour inference and 45-minute freeze caps | Verified manifest and raw dataset, then `cdm-only/`, `predictions/` and `frozen/`. |
-| G–H | 4 CPUs, standard academic allocation, 20 GiB RAM, 2-hour cap per phase | Frozen forecast, author approval and verified raw data, then `scored/` and `publication/`. |
-
-These are requested caps and storage estimates, not measured runtimes for the new formal jobs. The 20 GiB personal quota allowance covers the five forest estimators, development cache, compressed forecasts and staging. Shared `/work` is read-only for this workflow. GPFS quota checks run on the login node, and filesystem free-space, CUDA and bundle checks run on the compute node.
-
-Check `sacct` and `$DM_FINAL_RUN/logs` after any failure. Correct the specific input or resource issue and submit the failed phase using the latest successful dependency. Completed outputs are verified and reused. An interrupted RF fit restarts its incomplete fold. A parity failure stops the chain. To diagnose alternatives, retain the failed evidence and use a separate output directory. A complete frozen set cannot be silently replaced, and the scoring approval must match its exact receipt.
-
-## Outstanding artifact retrieval
-
-The local mirror has the original neural checkpoints for all five folds and histories for folds 1–4. Three legacy fold-0 history files are absent. Their authorized origin is the legacy fold-0 training tree named by the Final CV catalog, under `training/<model>/selected/history.json`. The pinned SHA-256 digests are listed below.
-
-| Model | SHA-256 |
-|---|---|
-| U-Net | `53e15ff0dcfb33a7269534015a3dbe008b91b783e205afb2116affad36183ae6` |
-| PADT-Net | `c4b474fa3f655b47e47d0c4bf2fa52fe3b1e44f8218c0794302c50d68b1bf877` |
-| Radial Expert | `261795d7485cc44f036525d991999593492646e4c19d83dea87828d57f4bbee3` |
-
-If the custodian grants access, set `KUMA_LEGACY_FOLD0` to the approved source root and `LOCAL_LEGACY_FOLD0` to its local mirror path. Run this on the Mac, then export the model bundle into a fresh output directory.
-
-```bash
-for model in matched-unet padt-radial radial-expert; do
-  dest="$LOCAL_LEGACY_FOLD0/training/$model/selected"
-  mkdir -p "$dest"
-  rsync -a "$KUMA_HOST:$KUMA_LEGACY_FOLD0/training/$model/selected/history.json" "$dest/"
-  shasum -a 256 "$dest/history.json"
+for k in 0 1 2 3 4; do
+  printf '\nFold %s\n' "$k"
+  cat "$DM_FINAL_RUN/rf/parity/fold$k/parity.json" || true
 done
 ```
 
-These histories affect supplementary interpretation. The missing five fitted RF estimators and their exact parity evidence are the formal inference dependencies. Main figures use approximately 7 inches of full-page printable width. This is a stated layout assumption because this workspace has no current course template. The team owns the four-page course report, ethics discussion, AI disclosure, references, repository link, commit identification, and submission. Codex assisted with this implementation and verification. [EPFL CS-433](https://www.epfl.ch/labs/mlo/machine-learning-cs-433/)
+A successful manifest must report `ready`. Inference uses a CDM-only artifact and averages five separately decoded members in float64. Before scoring, the frozen receipt binds the 624 verified rows, selected methods, prediction archive and metric configuration.
+
+## Separate target authorization and final publication
+
+Run only after `FREEZE` completes, after reviewing the receipt, and after obtaining explicit authorization for held-out SIDM target scoring. Enter the name of the person giving that authorization. The commands above do not run this stage.
+
+```bash
+sacct -j "$FREEZE" --format=JobID,State,ExitCode,Elapsed,MaxRSS
+cat "$DM_FINAL_RUN/frozen/completion.json"
+read -r -p 'Name of the author explicitly authorizing SIDM target scoring: ' SCORING_AUTHOR
+p authorize-heldout-scoring --frozen "$DM_FINAL_RUN/frozen" \
+  --out "$DM_FINAL_RUN/target-authorization" --author "$SCORING_AUTHOR" \
+  --confirmation score-frozen-internal-holdout
+SCORE=$(launch score "$FREEZE")
+PAPER=$(launch publication "$SCORE")
+printf 'SCORE=%s PAPER=%s\n' "$SCORE" "$PAPER"
+sacct -j "$SCORE,$PAPER" --format=JobID,State,ExitCode,Elapsed,MaxRSS
+```
+
+Scoring verifies the exact authorization and prediction hashes before reading any SIDM targets. The output cohort contains 208 snapshot halos and 624 projections. It contains no held-out fold scores because the forecast is a five-member ensemble. When publication succeeds, transfer the final evidence to the Mac.
+
+```bash
+cd "/Users/liqian/Documents/EPFL/courses/CS-433_ML/Project 2/ml-project2"
+mkdir -p darkmatter_final/results/formal-heldout-publication
+rsync -a qili@kuma.hpc.epfl.ch:/home/qili/cs433-internal-heldout/publication/ \
+  darkmatter_final/results/formal-heldout-publication/
+```
+
+## Reproduce the approved paper locally
+
+From the repo root, run with the Python environment described in the [README](../README.md). The supplied comparison was generated using only the development cohort. These commands reuse the verified local inputs.
+
+```bash
+cd darkmatter_final
+python -B run.py verify-data --cache results/prepared
+python -B run.py select-analytical --model simple-function-logratio --author 'Project authors' \
+  --cache results/prepared --benchmark results/submission/benchmark \
+  --investigation results/analytical --bundle results/heldout-members-final --workspace results/final-author
+APPROVED_DIR=$(python -B -c 'import json, pathlib; p=pathlib.Path("results/final-author"); print(p/"selections"/json.loads((p/"current.json").read_text())["directory"])')
+python -B run.py publish-development --scores "$APPROVED_DIR" --ablation results/submission/padt_ablation \
+  --eda results/eda --bundle results/heldout-members-final --investigation results/analytical \
+  --verification results/development-score-verification-full --out paper_ready_approved
+```
+
+If reproducing the original comparison, the exact supplied reference script on this Mac is `/Users/liqian/Desktop/fit_simple_function_mass.py`. Its SHA-256 is pinned in the implementation. The optional reference check calls only its mass-independent fitting function. The execution path uses the frozen grouped folds and the CDM-only prediction contract.
+
+## Resources, restart and access
+
+Jobs request four CPUs, one L40S allocation and 20 GiB RAM. Preflight and freeze request 45 minutes. RF recovery requests four hours per fold and parity and manifest generation each request one hour. Inference, scoring and publication each request two hours. These are allocations and time caps. Actual new formal runtimes remain unmeasured. An incomplete RF fold restarts that fold. Completed outputs are reused only after integrity verification. Logs are in `/home/qili/cs433-internal-heldout/logs`.
+
+All fifteen archived histories are now present in the final member bundle. The three previously absent histories were recovered from `/home/qili/stage6_padt_v2_1/fold0/training` and matched their original catalog digests. No model was fit to reconstruct a history. [Training summary](../paper_ready_approved/development/appendix/TRAINING_BEHAVIOR.md)
+
+The final bundle, prepared development cache and candidate arrays are external to Git. A reviewer needs authorization for the raw pickle and checkpoint bundle to reproduce the entire workflow. The publication files are portable. [Data and artifact retrieval](SOURCE_AND_ARTIFACTS.md)

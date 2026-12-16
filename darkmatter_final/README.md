@@ -5,7 +5,7 @@ Predict three matched SIDM density maps from one 100 × 100 CDM projection. The 
 | Model ID | Method | Role |
 |---|---|---|
 | `identity` | Identity | Parameter-free null baseline |
-| `simple_function` | Simple Function | Fitted analytical annular correction |
+| `simple-function-logratio` | Simple Function (log-ratio) | Approved analytical annular correction |
 | `rf` | Random Forest | Pixel regression using image-derived features |
 | `matched-unet` | U-Net | 118,163 parameters |
 | `padt-radial` | PADT-Net | 145,617 parameters with a radial expert, spatial backbone and adaptive detail |
@@ -71,7 +71,7 @@ python run.py fit-ablation --cache results/prepared --model padt-fixed --fold 0 
 
 ## Final scientific execution
 
-The [analytical investigation](paper_ready/analytical_investigation/RESULTS_ANALYSIS.md) evaluates the mass-independent annular log-ratio model on all five real development folds. The [paper-ready package](paper_ready/REPORT_EVIDENCE_MAP.md) includes the original official benchmark, separate six-model evidence and the generated figures. The author-controlled selection operation and the frozen internal held-out workflow are documented in the [execution handover](docs/FINAL_EXECUTION.md). The original additive baseline is still the official default. The [implementation ledger](docs/IMPLEMENTATION_LEDGER.md) records execution evidence and pending formal work.
+The [analytical investigation](paper_ready/analytical_investigation/RESULTS_ANALYSIS.md) evaluates the mass-independent annular log-ratio model on all five real development folds. The [approved paper-ready package](paper_ready_approved/REPORT_EVIDENCE_MAP.md) uses `simple-function-logratio` and includes the separate six-model evidence. The additive baseline and its historical results are preserved in the [original publication](paper_ready/REPORT_EVIDENCE_MAP.md). The [execution handover](docs/FINAL_EXECUTION.md) gives the explicit selection command and the frozen held-out workflow. The archive commands reproduce the historical registry. The selection command promotes the approved model into a separate final benchmark and manifest. The [implementation ledger](docs/IMPLEMENTATION_LEDGER.md) records execution evidence and pending formal work.
 
 ## Replay the archived publication
 

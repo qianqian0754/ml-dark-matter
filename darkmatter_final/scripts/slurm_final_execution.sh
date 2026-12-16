@@ -16,6 +16,7 @@ for path in "$run/logs" "$run/rf" "$run/author"; do
 done
 : "${DM_BUNDLE:=$run/inputs/members}"
 : "${DM_SPLIT:=$project/data/frozen_split.npz}"
+: "${DM_RF_REFERENCE_ROOT:=/work/cs-433/qili/dm_screening/benchmark_v1}"
 source "$DM_STAGE_ENV"
 export MPLCONFIGDIR="$run/logs/matplotlib" PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=4
 p() { stage4_python -B "$project/run.py" "$@"; }
@@ -33,7 +34,7 @@ case "$phase" in
         stage4_python -B -c 'import torch; assert torch.cuda.is_available() and torch.cuda.is_bf16_supported(); print(torch.cuda.get_device_name(),torch.__version__,torch.version.cuda)'
         p prepare-data --data "$DM_RAW" --split-manifest "$DM_SPLIT" --out "$cache"
         p verify-data --cache "$cache"
-        p verify-heldout-members --cache "$cache" --bundle "$DM_BUNDLE"
+        p verify-heldout-members --cache "$cache" --bundle "$DM_BUNDLE" --reference-root "$DM_RF_REFERENCE_ROOT"
         ;;
     rf)
         k=${SLURM_ARRAY_TASK_ID:?Expected RF fold array index}
@@ -43,7 +44,7 @@ case "$phase" in
     parity)
         k=${SLURM_ARRAY_TASK_ID:?Expected RF parity fold array index}
         p rf-parity --cache "$cache" --bundle "$DM_BUNDLE" --fold "$k" --fit-dir "$run/rf/fits/fold$k" \
-            --out "$run/rf/parity/fold$k"
+            --out "$run/rf/parity/fold$k" --reference-root "$DM_RF_REFERENCE_ROOT"
         ;;
     manifest)
         p prepare-heldout-manifest --cache "$cache" --bundle "$DM_BUNDLE" --rf "$run/rf" \

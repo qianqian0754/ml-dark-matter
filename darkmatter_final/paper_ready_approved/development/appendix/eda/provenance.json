@@ -1,0 +1,31 @@
+{
+  "operation": "development-eda",
+  "smoke": false,
+  "implementation": {
+    "exploratory.py": "ffc64b03ffa97a073d69f660e846d116f32d39fb889d246291be188cb92c07ac"
+  },
+  "cache_receipt_sha256": "0805afe7c298da420207d24ac997e71930b12ba5e0d15a865e4aaf5e1879a7e3",
+  "shape": [
+    3126,
+    4,
+    100,
+    100
+  ],
+  "representative": {
+    "case": "fold0_median",
+    "fold": 0,
+    "mass_category": "median",
+    "halo": "z=0.25|z0.250_34",
+    "row": 1941,
+    "projection": 0,
+    "rank_zero_based": 83,
+    "cdm_mass_proxy": 8.901604071051923e+17
+  },
+  "halos": 834,
+  "projections": 2502,
+  "figures": [
+    "distributions",
+    "radial_and_central",
+    "matched_maps"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "operation": "author-selection",
+  "author": "Project authors",
+  "model": "simple-function-logratio",
+  "models": [
+    "identity",
+    "simple-function-logratio",
+    "rf",
+    "matched-unet",
+    "padt-radial"
+  ],
+  "smoke": false,
+  "cohort_sha256": "642d83caa965cfd32cc74a917c954d6341d4e1ed83deec2a1e1c56127ff8083c",
+  "cache_sha256": "0805afe7c298da420207d24ac997e71930b12ba5e0d15a865e4aaf5e1879a7e3",
+  "coefficients": [
+    "dc2a97fd67c43993c306962b06037863b08e058598bbfac9229e99f0ba87f58c",
+    "46114246b6a062bdbc8dc74fa158eb42b3015c77cb6548d9788025724042df7f",
+    "997dbd1321f4a5bbcd48c4e5e198f183ecb9cc0b00d6b2625b23b25674bd2602",
+    "78ec769a75620d4c5b256996831f28c0f09de565e91886158d13516e4b52b4e3",
+    "3a2f2372798adb0e6594e195f6a9405227a5b5bef9e48099955d28bef6d9bc0b"
+  ],
+  "benchmark_sha256": "0fbc5a0d9e22f5cc290171c0d54b16082eb0a44e20731055c88579e3237fc288",
+  "bundle_sha256": "ff636b9f2d7d2e4e8e0570ada5233c1f4941f7dd36f4fb2d98db31c140d7c377",
+  "investigation_sha256": "dfebc52bb62f9828784f6dc6491e571c13a371fa595bb94e320ba393df417dde",
+  "method": {
+    "formula": "s^p * (C + (B*r - A)*exp(-r/R))",
+    "target": "log10(mean(SIDM)/mean(CDM))",
+    "q": 0,
+    "R_bounds": [
+      2.0,
+      100.0
+    ],
+    "p_bounds": [
+      0.1,
+      3.0
+    ],
+    "R_starts": [
+      2.1,
+      8.0,
+      25.0
+    ],
+    "p_starts": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "method": "L-BFGS-B",
+    "jac": "3-point",
+    "ftol": 1e-14,
+    "gtol": 1e-09,
+    "outside_disk": "CDM identity",
+    "channels": [
+      0.1,
+      0.3,
+      1.0
+    ],
+    "source_sha256": "5d8e4e239b8e1e800fb723f6586f5414e8ae9ed14c74a864d502a0951d260ece",
+    "parameters": 5
+  },
+  "selection_receipt_sha256": "ca76ec68d9058c9dde73825c6718308b1e05532b4d9f793a1f916455a5bf315a"
+}

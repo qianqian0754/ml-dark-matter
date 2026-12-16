@@ -1,0 +1,36 @@
+{
+  "example": {
+    "case": "fold2_median",
+    "fold": "2",
+    "mass_category": "median",
+    "halo": "z=0.0|z0.000_88",
+    "row": "168",
+    "projection": "0",
+    "rank_zero_based": "83",
+    "cdm_mass_proxy": "8.893710770269362e+17"
+  },
+  "population": "Five-fold development out-of-fold evaluation on 834 snapshot halos (2,502 projections).",
+  "scales": [
+    {
+      "quantity": "Log density (dex)",
+      "limits": [
+        12.967776953318609,
+        14.803101897935857
+      ]
+    },
+    {
+      "quantity": "Relative change (%)",
+      "limits": [
+        -85.22187129996006,
+        85.22187129996006
+      ]
+    },
+    {
+      "quantity": "Signed residual (dex)",
+      "limits": [
+        -0.46121727273729635,
+        0.46121727273729635
+      ]
+    }
+  ]
+}

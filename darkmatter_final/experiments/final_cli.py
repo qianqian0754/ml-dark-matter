@@ -37,6 +37,8 @@ def add_commands(commands):
             command.add_argument('--'+key,required=True,**kwargs)
         if name=='publish-development':
             command.add_argument('--verification',type=Path)
+        if name in ('verify-heldout-members','rf-parity'):
+            command.add_argument('--reference-root',type=Path,help='Historical benchmark_v1 RF forecast root')
         for key in optional.split():
             kwargs={}
             if key in ('synthetic','allow_pending'):
@@ -65,7 +67,11 @@ def run(args):
         return model_artifacts.inventory(**kw)
     if name=='verify-heldout-members':
         record=model_artifacts.check_bundle(kw['bundle'],kw['source'])
-        return dict(verified=list(record['members']),folds=5,smoke=record['smoke'])
+        if kw['reference_root'] is not None:
+            for archive in record['members']['rf'].values():
+                model_artifacts.rf_reference(archive,kw['reference_root'])
+        return dict(verified=list(record['members']),folds=5,smoke=record['smoke'],
+                    rf_references_verified=kw['reference_root'] is not None)
     if name=='verify-heldout-manifest':
         return heldout.verify_manifest(kw['manifest_path'],kw['split'],require_ready=not kw['allow_pending'])
     if name=='prepare-heldout-manifest':

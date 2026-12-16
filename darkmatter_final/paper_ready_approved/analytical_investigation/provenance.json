@@ -1,0 +1,19 @@
+{
+  "smoke": false,
+  "benchmark_sha256": "0fbc5a0d9e22f5cc290171c0d54b16082eb0a44e20731055c88579e3237fc288",
+  "cache_sha256": "0805afe7c298da420207d24ac997e71930b12ba5e0d15a865e4aaf5e1879a7e3",
+  "members": [
+    "eabbc4c0839d9f584f364ab22f854b428bd0599c78bfc900a73eee31df05526b",
+    "503de8fc59391261fe91a68757efa37afeef79d7ef4432d3b3fa7faf59f98352",
+    "b1ab9b1d78588814719401ba469cd86aabbcca1b3f93b32ecaf538ed35c93dcc",
+    "b1793b8bb0c49b421453ff2cdb39f422f32ed371860fb5502f5f8d355320609b",
+    "07592fb0febdd95c77860a009ffa0d952dc38398e4068cc447ca0d58ee4236c5"
+  ],
+  "implementation": {
+    "analytical.py": "5f66df623c18cafc3017a9483a9b8f6165dbdbcb1050190f0b19b0755972d95a",
+    "simple_logratio.py": "0d132f370d1d8111fa90f37e5a104955c673305c3bdb24abefbf0e7748ee0c9f"
+  },
+  "reference_sha256": "5d8e4e239b8e1e800fb723f6586f5414e8ae9ed14c74a864d502a0951d260ece",
+  "comparison_seconds": 0.48864170792512596,
+  "scoring_seconds": 5.237959332996979
+}

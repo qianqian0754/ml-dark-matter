@@ -33,10 +33,25 @@ if [[ -d "$DM_FINAL_RUN" ]]; then used=$(du -sk "$DM_FINAL_RUN" | awk '{print $1
 remaining=$((budget_gib*1024*1024-used))
 if (( remaining < 1024*1024 )); then remaining=$((1024*1024)); fi
 need=$(((remaining+1024*1024-1)/(1024*1024)))
-quota=$(/usr/lpp/mmfs/bin/mmlsquota -u "$USER" --block-size 1G shome)
+quota=$(LC_ALL=C sausage quotas --unit GiB)
 printf '%s\n' "$quota" >&2
-awk -v required="$need" '$1=="shome" && $2=="USR" && $5-$3-$6>=required {pass=1} END{exit !pass}' <<< "$quota" ||
-    { echo "Need $need GiB of personal home quota." >&2; exit 2; }
+# SCITAS reports the personal allocation in a table with decimal commas.
+LC_ALL=C awk -F '│' -v user="$USER" -v required="$need" '
+    function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+    /Storage \[GiB\]/ && /Limit \[GiB\]/ { gib=1 }
+    /Last update[[:space:]]*:/ { snapshot=1 }
+    {
+        for (i=1; i+4<=NF; i++) {
+            if (trim($i)!="home" || trim($(i+1))!="USR" || trim($(i+2))!=user) continue
+            rows++
+            used=trim($(i+3)); limit=trim($(i+4))
+            sub(/,/, ".", used); sub(/,/, ".", limit)
+            if (used ~ /^[0-9]+([.][0-9]+)?$/ && limit ~ /^[0-9]+([.][0-9]+)?$/ &&
+                limit-used>=required) pass=1
+        }
+    }
+    END { exit !(gib && snapshot && rows==1 && pass) }
+' <<< "$quota" || { echo "Need a SCITAS personal home quota report with at least $need GiB available." >&2; exit 2; }
 mkdir -p "$DM_FINAL_RUN/logs"
 exec 9>"$DM_FINAL_RUN/logs/submit.lock"
 flock -n 9

@@ -98,7 +98,7 @@ def spatial(images,i,channel,models,*,extra=False):
     logs=np.log10(density)
     residual=logs-logs[1]
     planes=[logs,100*(density-density[0])/density[0],residual]
-    labels=['Log density\n(dex)','Relative change\n(pp)','Signed residual\n(dex)']
+    labels=['Log density\n(dex)','Relative change\n(%)','Signed residual\n(dex)']
     if extra:
         planes.append(frequency(residual,BENCHMARK['gaussian'])[1])
         labels.append('HF residual\n(dex)')
@@ -134,7 +134,7 @@ def spatial(images,i,channel,models,*,extra=False):
     return fig,scales
 
 
-def physics(scores,models=LEARNED,*,extended=False):
+def physics(scores,models):
     radial=_by_series(csv_records(scores/'radial_profiles.csv'))
     central=_by_series(csv_records(scores/'central_responses.csv'))
     fig,axes=plt.subplots(2,2,figsize=(7.,4.55),layout='constrained')
@@ -147,10 +147,10 @@ def physics(scores,models=LEARNED,*,extended=False):
             y,lo,hi=[[float(r[k]) for r in rows] for k in ('mean_response_pp','ci_low_pp','ci_high_pp')]
             color=PALETTE[name]
             ax.plot(x,y,color=color,label=NAMES[name],ls='--' if name=='truth' else '-',lw=1.15)
-            if name in ('truth','padt-radial'):
+            if name in ('truth','padt-radial',MODEL):
                 ax.fill_between(x,lo,hi,color=color,alpha=.12,linewidth=0)
         ax.axhline(0,color='#939ba4',lw=.7,label='Identity')
-        ax.set(xlabel='Projected radius (px)',ylabel='Mean density change (pp)')
+        ax.set(xlabel='Projected radius (px)',ylabel='Mean density change (%)')
     ax=axes[1,1]
     ax.set_title('(d) Central reduction',loc='left',pad=3)
     for name in names:
@@ -159,9 +159,9 @@ def physics(scores,models=LEARNED,*,extended=False):
         ax.errorbar(SIGMAS,y,yerr=np.stack((y-lo,hi-y)),color=PALETTE[name],marker='o',ms=3,lw=1.,
                     capsize=2,ls='--' if name=='truth' else '-')
     ax.axhline(0,color='#939ba4',lw=.7)
-    ax.set(xlabel='Cross-section (cm²/g)',ylabel='Mean central reduction (pp)',xticks=SIGMAS)
+    ax.set(xlabel='Cross-section (cm²/g)',ylabel='Mean central reduction (%)',xticks=SIGMAS)
     fig.legend(*axes[0,0].get_legend_handles_labels(),loc='outside lower center',
-               ncols=3 if extended else 5,frameon=False,fontsize=7.7)
+               ncols=3 if len(names)>4 else 5,frameon=False,fontsize=7.7)
     return fig
 
 
@@ -290,9 +290,13 @@ def _main(scores,root,figures,prefix,population,models):
                  'Shared scales show displayed 1st–99th log-density percentiles and symmetric 99th absolute scales. '
                  'Color clipping affects display only.', 'representatives.csv and representative_maps.npz')
     write_json(main/'spatial_selection.json',dict(example=examples[i],population=population,scales=scales))
-    figures.save(physics(scores),f'{prefix}/main/figure3_physical_fidelity',
-                 population+' Equal-halo relative radial profiles and central reduction. Shading and bars are 95% '
-                 'snapshot-halo bootstrap intervals for population means. Identity is the zero line.',
+    physical_models=tuple(n for n in models if n!='identity')
+    radial_bands='ground truth, PADT-Net and the log-ratio baseline' if MODEL in models else 'ground truth and PADT-Net'
+    physical_caption=(population+' Relative density responses and central reductions are shown in percent. '
+                      'The three projections are averaged within each snapshot halo before averaging halos equally. '
+                      f'Radial shading for {radial_bands} and the central error bars show pointwise 95% '
+                      'percentile intervals from 1,000 snapshot-halo bootstrap resamples. Identity is the zero line.')
+    figures.save(physics(scores,physical_models),f'{prefix}/main/figure3_physical_fidelity',physical_caption,
                  'radial_profiles.csv and central_responses.csv')
     counts=[]
     projections=csv_records(scores/'per_projection.csv')
@@ -318,9 +322,6 @@ def _main(scores,root,figures,prefix,population,models):
             figures.save(fig,f'{prefix}/appendix/{label}_sidm{channel+1}',
                          f'{population} {label} CDM-only representative, {sigma:g} cm²/g and projection 0.',
                          'representatives.csv and representative_maps.npz')
-    figures.save(physics(scores,tuple(n for n in models if n!='identity'),extended=True),
-                 f'{prefix}/appendix/physical_all_methods',population+' Equal-halo physical responses.',
-                 'radial_profiles.csv and central_responses.csv')
     pairs=csv_records(scores/'paired_comparisons.csv')
     lines=['# Results writing reference','',population,'','## Metric leaders','']
     for label,metric in zip(LABELS,METRICS):
@@ -328,9 +329,12 @@ def _main(scores,root,figures,prefix,population,models):
         lines.append(f'- {label} · {names}, {_number(best[metric],metric)}. [Full precision](main/table1_benchmark.csv)')
     lines+=['','## Paired comparisons','']
     grouped={(r['model'],r['reference'],r['metric']):r for r in pairs if r['sigma']=='overall'}
-    for left,right,metric in (('matched-unet','identity',METRICS[0]),('padt-radial','matched-unet',METRICS[3]),
-                               ('padt-radial','matched-unet',METRICS[0]),('padt-radial','matched-unet',METRICS[2]),
-                               ('padt-radial','rf',METRICS[3])):
+    comparisons=[('matched-unet','identity',METRICS[0]),('padt-radial','matched-unet',METRICS[3]),
+                 ('padt-radial','matched-unet',METRICS[0]),('padt-radial','matched-unet',METRICS[2]),
+                 ('padt-radial','rf',METRICS[3])]
+    if MODEL in models:
+        comparisons += [(MODEL,'identity',METRICS[3]),(MODEL,'rf',METRICS[4])]
+    for left,right,metric in comparisons:
         sign=1 if (left,right,metric) in grouped else -1
         r=grouped.get((left,right,metric),grouped.get((right,left,metric)))
         if r:
@@ -341,7 +345,8 @@ def _main(scores,root,figures,prefix,population,models):
             lines.append(f'- {NAMES[left]} minus {NAMES[right]}, {LABELS[METRICS.index(metric)]} · '
                          f'{delta:+.5g}{percent}, 95% interval [{lo:+.5g}, {hi:+.5g}]. [Paired data](appendix/paired_comparisons.csv)')
     lines+=['','## Physical interpretation','', 'Population-average central response and individual-halo central contrast '
-             'quantify different properties. Use the physical curves alongside the per-halo score records. '
+             'quantify different properties. Positive and negative halo-level errors can cancel in the population mean. '
+             'Read the radial and reconstruction errors together when comparing PADT-Net with U-Net. '
              '[Profiles](appendix/radial_profiles.csv) · [Central response](appendix/central_responses.csv) · '
              '[Per-halo central errors](appendix/central_halo_errors.csv)','','## Limitations','',LIMITS,'']
     if prefix=='development':
@@ -351,7 +356,9 @@ def _main(scores,root,figures,prefix,population,models):
                   '[Analytical investigation](../analytical_investigation/RESULTS_ANALYSIS.md)','',
                   '## Component and loss investigations','',
                   'The paired radial expert, adaptive detail, and radial supervision contrasts are in the component table. '
-                  'The complete loss table includes unfavorable configurations and the reconstruction–fidelity trade-off.',
+                  'Use the PADT-Adaptive to PADT-Radial comparison to isolate the change in training objective with '
+                  'the architecture held fixed. The matched log-only comparison is U-Net versus PADT-Adaptive. '
+                  'The PADT-Radial versus U-Net contrast changes architecture and objective together.',
                   '[Component comparison](main/table2_component_ablation.csv) · [Complete loss results](appendix/ablation_comparison_tables.csv)','',
                   'The original balanced selection found zero qualifying PADT variants. This is a property of the original development selection.',
                   '[Original selection description](../../docs/PAPER_TECHNICAL_REFERENCE.md#spatial-reconstruction-and-radial-fidelity)','',
@@ -361,7 +368,7 @@ def _main(scores,root,figures,prefix,population,models):
     (root/prefix/'RESULTS_WRITING_REFERENCE.md').write_text('\n'.join(lines))
 
 
-def _candidate(investigation,root,figures,supplement=None):
+def _candidate(investigation,root,figures,supplement=None,*,approved=False):
     source=investigation/'comparison'
     out=root/'analytical_investigation'
     scored=verify_output(source)['identity']
@@ -371,7 +378,8 @@ def _candidate(investigation,root,figures,supplement=None):
     if len(rows)!=6 or set(r['model'] for r in rows)!=set((*registry('simple_function'),MODEL)):
         raise ValueError('Incomplete six-model candidate comparison')
     with publication(out,dict(operation='analytical-paper-evidence',
-                            score_sha256=digest(source/'completion.json'),supplement_sha256=digest(supplement) if supplement else None)) as dest:
+                            score_sha256=digest(source/'completion.json'),approved=approved,
+                            supplement_sha256=digest(supplement) if supplement else None)) as dest:
         if dest is None:
             return
         table(rows,dest,'comparison','Analytical investigation on 834 development snapshot halos and 2,502 OOF projections.')
@@ -392,7 +400,7 @@ def _candidate(investigation,root,figures,supplement=None):
                 ax.plot([float(r['radius_px']) for r in points],[float(r['mean_response_pp']) for r in points],
                         label=NAMES[name],color={'truth':'#172532','simple_function':'#b76323',MODEL:'#8658a1'}[name])
             ax.set(title=f'{sigma:g} cm²/g',xlabel='Radius (px)')
-        axs[0].set_ylabel('Mean CDM-relative change (pp)')
+        axs[0].set_ylabel('Mean CDM-relative change (%)')
         fig.legend(*axs[0].get_legend_handles_labels(),loc='outside lower center',ncols=3,frameon=False,fontsize=8)
         local.save(fig,'radial_profiles','Development equal-halo radial response by cross-section.',
                    'radial_profiles.csv')
@@ -415,8 +423,10 @@ def _candidate(investigation,root,figures,supplement=None):
             +_plain_table(['Metric','Difference','Relative','95% interval'],formatted)
             +'\nThe candidate is a stronger analytical comparator for the physical metrics and total log error in these '
             'development results. Its fixed radial response improves central contrast while retaining CDM small-scale texture, '
-            'and its HF error is higher than the additive baseline. Compare with RF, U-Net and PADT-Net before '
-            'author approval. The additive model remains the default. [All paired comparisons](paired_comparisons.csv)\n')
+            'and its HF error is higher than the additive baseline. '
+            +('The authors approved the log-ratio model for the final benchmark. ' if approved else
+              'This publication retains the original additive baseline. ')
+            +'[All paired comparisons](paired_comparisons.csv)\n')
 
 
 def _inventory(out,figures,identity,population):
@@ -484,7 +494,7 @@ def publish_development(scores,ablation,eda,investigation,bundle,out,verificatio
                              'Frozen loss investigation reconstruction and radial errors.', 'ablation/comparison_tables.csv')
                 if supplement:
                     write_csv(app/'supplementary.csv',[r for r in csv_records(supplement) if r['model'] in models])
-                _candidate(investigation,dest,figures,supplement)
+                _candidate(investigation,dest,figures,supplement,approved=MODEL in models)
                 (dest/'.analytical_investigation.lock').unlink(missing_ok=True)
                 (dest/'heldout').mkdir()
                 (dest/'heldout/README.md').write_text('# Internal held-out execution\n\n'
@@ -516,7 +526,10 @@ def publish_development(scores,ablation,eda,investigation,bundle,out,verificatio
                     '| J · Analytical candidate | [Candidate results](analytical_investigation/RESULTS_ANALYSIS.md), [coefficient sets](analytical_investigation/coefficients.csv), [six-model comparison](analytical_investigation/comparison.csv) |\n'
                     '| K · Reproducibility and limits | [Development writing reference](development/RESULTS_WRITING_REFERENCE.md), [execution and access](../docs/FINAL_EXECUTION.md) |\n')
                 if benchmark['operation']=='author-selection':
-                    shutil.copyfile(scores/'selection.json',dest/'development/SELECTED_METHOD.json')
+                    selected=read_json(scores/'selection.json')
+                    selected.pop('member_paths')
+                    selected['selection_receipt_sha256']=digest(scores/'completion.json')
+                    write_json(dest/'development/SELECTED_METHOD.json',selected)
                 _inventory(dest,figures,identity,population)
     return {'publication':str(out),'models':models}
 

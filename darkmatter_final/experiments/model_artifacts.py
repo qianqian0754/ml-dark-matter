@@ -7,7 +7,8 @@ import numpy as np
 
 from .. import PROJECT
 from ..artifacts.provenance import publication, verify_output
-from ..io import digest, fingerprint, read_json, write_json
+from ..evaluation.metrics import validate_density
+from ..io import digest, fingerprint, read_json, write_csv, write_json
 from ..models import NEURAL
 from ..training.workflow import configuration, fit_model, open_fit, version_identity
 from ..training.classical import forecast_classical
@@ -155,8 +156,51 @@ def rf_fit(source, bundle, fold, output, authorization):
     return fit_model(source,'rf',fold,output,device='cpu')
 
 
-def rf_parity(source,bundle,fold,fit_dir,output):
+def rf_reference(archive,root):
+    """Load only the verified historical development forecast for this fold."""
+    descriptor=archive['archive']
+    path=(root/descriptor['relative_path']).resolve()
+    if (descriptor['root']!='benchmark_v1' or not path.is_relative_to(root.resolve())
+            or path.stat().st_size!=descriptor['bytes'] or digest(path)!=descriptor['sha256']):
+        raise ValueError(f'RF reference archive differs from the pin: {path}')
+    rows=archive['rows']['outer']
+    with np.load(path,allow_pickle=False) as saved:
+        if not np.array_equal(saved['row'],rows):
+            raise ValueError(f'RF reference row identities differ: {path}')
+        prediction=saved['random_forest']
+    validate_density(prediction,(len(rows),3,100,100))
+    if density_digest(prediction)!=archive['decoded_sha256']:
+        raise ValueError(f'RF reference densities differ from the decoded pin: {path}')
+    return np.asarray(prediction,dtype='<f8')
+
+
+def rf_discrepancies(prediction,reference,rows):
+    per_row=[]
+    squared_log_error=0.
+    prediction=np.asarray(prediction,dtype='<f8')
+    for row,actual,expected in zip(rows,prediction,reference,strict=True):
+        absolute=np.abs(actual-expected)
+        log_error=np.abs(np.log10(actual)-np.log10(expected))
+        squared_log_error+=float(np.square(log_error).sum())
+        per_row.append(dict(row=row,changed_pixels=int(np.count_nonzero(absolute)),
+                            max_abs_density_error=float(absolute.max()),
+                            max_relative_density_error=float((absolute/expected).max()),
+                            max_abs_log10_error_dex=float(log_error.max()),
+                            mean_abs_log10_error_dex=float(log_error.mean())))
+    summary={key:max(item[key] for item in per_row) for key in
+             ('max_abs_density_error','max_relative_density_error','max_abs_log10_error_dex')}
+    return dict(**summary,n_pixels=prediction.size,
+                changed_pixels=sum(item['changed_pixels'] for item in per_row),
+                changed_rows=sum(item['changed_pixels']>0 for item in per_row),
+                mean_abs_log10_error_dex=float(np.mean([item['mean_abs_log10_error_dex'] for item in per_row])),
+                rmse_log10_error_dex=float(np.sqrt(squared_log_error/prediction.size))),per_row
+
+
+def rf_parity(source,bundle,fold,fit_dir,output,reference_root=None):
     archive=check_bundle(bundle,source)['members']['rf'][str(fold)]
+    if not source.smoke and reference_root is None:
+        raise ValueError('Formal RF parity requires --reference-root for numerical discrepancy evidence')
+    reference=rf_reference(archive,reference_root) if reference_root is not None else None
     fit,selected,_=open_fit(source,'rf',fold,fit_dir)
     idx=source.roles('rf',fold)['outer']
     cdm=source.maps[idx,0]
@@ -166,13 +210,20 @@ def rf_parity(source,bundle,fold,fit_dir,output):
     identity=dict(operation='rf-development-parity',fold=fold,model='rf',rule=PARITY,
                   fit_sha256=digest(fit_dir/'completion.json'),bundle_sha256=digest(bundle/'completion.json'),
                   checkpoint_sha256=selected['checkpoint_sha256'],smoke=source.smoke)
+    if reference is not None:
+        identity['reference_archive_sha256']=archive['archive']['sha256']
     with publication(output,identity) as out:
         if out is not None:
+            differences=None
+            if reference is not None:
+                differences,per_row=rf_discrepancies(prediction,reference,archive['rows']['outer'])
+                write_csv(out/'per_projection.csv',per_row)
             write_json(out/'parity.json',dict(**identity,passed=passed,decoded_sha256=decoded,
                        reference_sha256=archive['decoded_sha256'],n_projections=len(cdm),
-                       runtime=version_identity()))
+                       discrepancies=differences,runtime=version_identity()))
     if not passed:
-        raise ValueError('Exact RF development parity failed; formal inference is blocked pending author review')
+        report=read_json(output/'parity.json')
+        raise ValueError(f'Exact RF development parity failed. Evidence at {output}: {report["discrepancies"]}')
     return read_json(output/'parity.json')
 
 
