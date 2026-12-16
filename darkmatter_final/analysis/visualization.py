@@ -7,13 +7,13 @@ import numpy as np
 from matplotlib.colors import Normalize
 from matplotlib.ticker import MaxNLocator
 
-from dmbench.final_benchmark.metrics import ADJACENT, LABELS, METRICS, frequency
-from dmbench.io import SIGMAS, digest, read_json, write_json
+from ..evaluation.metrics import ADJACENT, LABELS, METRICS, frequency
+from ..io import SIGMAS, digest, read_json, write_json
 
-from .ablation import DESIGN
-from .artifacts import csv_records, implementation, publication, verify_output
-from .evaluation import FIELDS
-from .models import MODELS
+from ..config import DESIGN
+from ..artifacts.provenance import csv_records, implementation, publication, verify_output
+from ..experiments.benchmark import FIELDS
+from ..models import MODELS
 
 DISPLAY = dict(cdm='CDM', truth='True SIDM', p4='Empirical prior (P4)', **MODELS)
 DISPLAY['radial-expert'] = 'Radial expert'

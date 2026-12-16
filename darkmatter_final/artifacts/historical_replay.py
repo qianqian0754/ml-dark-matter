@@ -1,69 +1,46 @@
-"""Bind the active project to immutable, externally located experiment artifacts."""
-from contextlib import contextmanager
-import csv
+"""Optional bridge to the unchanged original frozen archive verifier."""
 from dataclasses import dataclass
 from pathlib import Path
 
+import sys
+from importlib.util import module_from_spec, spec_from_file_location
+
 import numpy as np
+
+from .provenance import RESEARCH
+from ..config import BENCHMARK as CONFIG, CONFIG_PATH
+from ..data.dataset import verify_payload
+from ..evaluation.metrics import validate_density
+from ..io import digest, read_json
+from ..training.inference import analytical_predict
+
+
+def _load_reviewed_checkout():
+    path=RESEARCH/'dmbench'
+    if 'dmbench' in sys.modules:
+        if Path(sys.modules['dmbench'].__file__).resolve().parent != path.resolve():
+            raise ImportError('The historical operation needs the reviewed sibling checkout')
+        return
+    spec=spec_from_file_location('dmbench',path/'__init__.py',submodule_search_locations=[str(path)])
+    if not (path/'__init__.py').is_file():
+        raise ImportError('Archived replay requires the reviewed research checkout and artifact mirror')
+    module=module_from_spec(spec)
+    sys.modules[spec.name]=module
+    spec.loader.exec_module(module)
+
+
+_load_reviewed_checkout()
 
 from dmbench.benchmark import completion, folder_for
 from dmbench.final_benchmark.archives import Audit, mirrored_path
 from dmbench.final_benchmark.evaluate import CONFIG as METRIC_CONFIG
-from dmbench.io import digest, read_json, write_json
-from dmbench.pipeline import fingerprint
-from dmbench.stage4 import locked, publish_directory
 from dmbench.stage4_preflight import source_plan
 from dmbench.stage5.protocol import HISTORY
-from dmbench.stage5_cv.metrics import validate_density
 from dmbench.stage6.final_cv.protocol import fold_root, fold_state, statistics
 
-from . import SOURCE
-from .models import CONFIG, CONFIG_PATH, analytical_predict
-
-RUNS = SOURCE/'results/dm_final_benchmark_v1'
 
 
-def csv_records(path):
-    with path.open(encoding='utf-8-sig', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-
-def verify_output(path):
-    done = read_json(path/'completion.json')
-    files = {str(p.relative_to(path)) for p in path.rglob('*') if p.is_file()}
-    if (done['protocol_id'] != fingerprint(done['identity']) or
-            files != set(done['artifacts']) | {'completion.json'} or
-            any(digest(path/name) != sha for name, sha in done['artifacts'].items())):
-        raise ValueError(f'Output inventory or SHA-256 changed at {path}')
-    return done
-
-
-@contextmanager
-def publication(path, identity):
-    """Verified reuse of a completed result, or atomic publication to a new path."""
-    path = path.resolve()
-    if path.is_relative_to(SOURCE.resolve()) or SOURCE.resolve().is_relative_to(path):
-        raise ValueError('Use an output root separate from the research project')
-    path.parent.mkdir(parents=True, exist_ok=True)
-    identity = dict(identity, heldout_scored=False, scope='development_oof')
-    with locked(path.parent/f'.{path.name}.lock'):
-        if path.exists():
-            if verify_output(path)['identity'] != identity:
-                raise ValueError(f'The completed result at {path} has different inputs. Use a new output path')
-            yield None
-        else:
-            with publish_directory(path) as temporary:
-                yield temporary
-                artifacts = {str(p.relative_to(temporary)): digest(p)
-                             for p in sorted(temporary.rglob('*')) if p.is_file()}
-                if not artifacts:
-                    raise ValueError('Empty output cannot be published')
-                write_json(temporary/'completion.json', dict(identity=identity, artifacts=artifacts,
-                                                            protocol_id=fingerprint(identity)))
-
-
-def implementation(*paths):
-    return {p.name: digest(p) for p in map(Path, paths)}
+RUNS = RESEARCH/'results/dm_final_benchmark_v1'
 
 
 @dataclass(frozen=True)
@@ -123,7 +100,6 @@ class Development:
                 self.audit.summary['final_cv_report_receipt_sha256'] != spec['final_cv_report_receipt_sha256'] or
                 self.audit.summary['cohort_sha256'] != spec['cohort_sha256']):
             raise ValueError('Prediction source is outside the completed reference benchmark')
-        from .data import verify_payload
         verify_payload(self.audit.source.maps, np.flatnonzero(self.audit.meta['fold'] >= 0))
         self.audit_reference = read_json(inputs.reference/'archive_audit.json')
         self.old = source_plan(inputs.historical, read_json(HISTORY)['benchmark_protocol'],
@@ -182,3 +158,52 @@ class Development:
         # device, while the original training state's CUDA policy stays intact.
         checked = statistics(self.audit.source, root, dict(state, device=normalization_device), groups['fit'])
         return root, state, groups, checked
+
+
+def replay(development,args):
+    from .provenance import publication
+    from ..io import SIGMAS,write_json,write_npz_atomic
+    from ..models import NEURAL
+    from ..training.inference import neural_predict
+    from dmbench.stage6.final_cv.workflow import checkpoint
+
+    audit=development.audit
+    model,fold=args.model,args.fold
+    indices=audit.groups[fold]['outer']
+    count=len(indices) if args.limit is None else args.limit
+    if not 1<=count<=len(indices):
+        raise ValueError('Replay limit outside outer fold')
+    cdm=audit.source.maps[indices,0]
+    if model=='simple_function':
+        saved,entry=development.simple(fold,cdm)
+        identifier=entry['archive_sha256']
+        prediction=analytical_predict(entry['parameters'],cdm[:count],audit.source.geometry,1e-6)
+    else:
+        stream=audit.predictions(fold)
+        try:
+            saved=next(p for name,p in stream if name==model)
+        finally:
+            stream.close()
+        entry=audit.summary['folds'][-1]['models'][model]
+        if entry!=development.audit_reference['folds'][fold]['models'][model]:
+            raise ValueError('Archive replay is outside the reviewed forecast')
+        identifier=entry['checkpoint_id']
+        if model in NEURAL:
+            root,state,_,(stats,_,_)=development.training_state(fold)
+            weights,selected=checkpoint(root,state,model,'final')
+            if identifier!=selected['sha256']:
+                raise ValueError('Checkpoint and archived forecast identities differ')
+            prediction=neural_predict(model,state['config'],stats,weights,cdm[:count],'cpu')
+        else:
+            prediction=saved[:count]
+    delta=np.log10(prediction.astype(float))-np.log10(saved[:count].astype(float))
+    selected=indices[:count]
+    result=dict(model=model,fold=fold,checkpoint=identifier,shape=list(prediction.shape),
+                rows=audit.meta['row'][selected].tolist(),max_abs_log_discrepancy=float(np.abs(delta).max()))
+    if args.out:
+        with publication(args.out,dict(development.identity,operation='archived-replay',**result)) as tmp:
+            if tmp is not None:
+                write_npz_atomic(tmp/'predictions.npz',row=audit.meta['row'][selected],
+                                 channels=np.asarray(SIGMAS),prediction=prediction)
+                write_json(tmp/'replay.json',result)
+    return result

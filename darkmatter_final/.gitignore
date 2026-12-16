@@ -1,1 +1,3 @@
 /results/
+/.paper_results.lock
+!/data/frozen_split.npz

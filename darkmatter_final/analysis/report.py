@@ -1,13 +1,13 @@
 """Publish the unified scientific report, LaTeX tables and writing references."""
 from html import escape
 
-from dmbench.final_benchmark.metrics import LABELS, METRICS, SPATIAL
-from dmbench.io import SIGMAS, digest, read_json, write_csv
+from ..evaluation.metrics import LABELS, METRICS, SPATIAL
+from ..io import SIGMAS, digest, read_json, write_csv
 
-from . import PROJECT
-from .ablation import DESIGN
-from .artifacts import csv_records, implementation, publication, verify_output
-from .models import MODELS
+from .. import PROJECT
+from ..config import DESIGN
+from ..artifacts.provenance import csv_records, implementation, publication, verify_output
+from ..models import MODELS
 
 METRIC_NAMES = dict(zip(METRICS, LABELS))
 METHODS = PROJECT/'docs/METHODS.md'

@@ -1,0 +1,51 @@
+{
+  "operation": "paper-export",
+  "implementation": {
+    "paper.py": "86ce59305bbcaaed5f36489a492bdb5208127a93ed985ae8f7d13d533e2a450e"
+  },
+  "source_revision": "763cfdd0e5fc3d2271350d5cec81c900b35e2c0c",
+  "source_receipts": {
+    "benchmark": "0fbc5a0d9e22f5cc290171c0d54b16082eb0a44e20731055c88579e3237fc288",
+    "padt_ablation": "5db2f6a03fa454f272a97d319e8f93615fbc54933b81c5238163e224184eab77",
+    "figures": "3bf304746a86fa0983d98502f7e8bbd2058bfb1ce3032d841c863cb7e1891f6e",
+    "report": "b920a629a4dd9f965f056382f50af995830369c5d737d0387a4ff675911096ca"
+  },
+  "scope": "development_oof",
+  "heldout_scored": false,
+  "n_halos": 834,
+  "n_projections": 2502,
+  "files": {
+    "FIGURE_INVENTORY.md": "cfe97d730c2fc9eeedf090c0c7aa94e908cb13535c024b7e294b7bd1435cd240",
+    "RESULTS_ANALYSIS.md": "3c52544108351ee457ed417d066ea8dd768516d3d546918762f6575c328128df",
+    "ablation_paired.csv": "9c8fbcdd6fde790d9a3448bc076c15713315bff24c9094bac53b1d4a64db5510",
+    "architecture_ablation.csv": "bc742ef0b2d3fe8b4f90c1ada40d6d04bad21f2cdb33c34ec3e37cd615202a70",
+    "architecture_ablation.tex": "938182ddd1ec7e29240c84c0f30c07a199fe6cfb0e2d3861dbd99172852921f9",
+    "benchmark.csv": "013c29930b6897555c0e48cff495d9f229b87f349cf88985a0e56507c9176734",
+    "benchmark.tex": "41878c8484b0a90e7415db0fd619f6ef92088f794c67e38ad2e65ab84d9fa260",
+    "benchmark_paired.csv": "b3a1cdcd42367637ff306bb13c961627d5866dd95fd6572ebae2a01d4ca39c6a",
+    "figures/main_central_responses.pdf": "b8d5d68c5df69225c098db6831acb815abd7741d4f3b359158b3e8669f8f98db",
+    "figures/main_central_responses.png": "bdbb47d2a848cb6a7ca2af1bb1dd4ec2a13f189ea0eed345241b26681f8f35db",
+    "figures/main_radial_profiles.pdf": "b1009693f22022ef0b6dfa7f1c403895a8185c908e93bae531f2ab4b7061f522",
+    "figures/main_radial_profiles.png": "16d7bb80270ddbaed54a61fed095f35dbdb0f42d63d03c51fff2df4ed0539035",
+    "figures/main_spatial_reconstruction.pdf": "90e53edddee715c5efa21394a42007a6ee71c63c8fbc82416c63aa749356a58f",
+    "figures/main_spatial_reconstruction.png": "281e8a2756be41e29f37ef1621e367a0268a2c93f93d4684579024e5ff76f9b3",
+    "figures/supplementary_ablation_additional_losses.pdf": "43fdb96fc68244dbb829b6a85875b6a26ae573b8b9b0e6dc48e0b84607d5eaf0",
+    "figures/supplementary_ablation_additional_losses.png": "1b609bc9d4b8ad1f3a91ab40fb81ee437b5f65619a2f847948df8d6c787be36b",
+    "figures/supplementary_ablation_balance.pdf": "a416ac82628327b165de6897f0e5cbefff25328df9ca8d864d5251a04257c9dc",
+    "figures/supplementary_ablation_balance.png": "9c0afff79e22191804c13f58c9f65d3bf6fd46100bae40fe2c88155a5d85958f",
+    "figures/supplementary_ablation_detail.pdf": "fce5fdfa8dc554dd17215eb259200274bb0a66018c8e2d2073069f5710f1f61b",
+    "figures/supplementary_ablation_detail.png": "719d1cfd83d82ae9d044877efee8d5239fa2c259ce423c71caf96a1f8c00d5bb",
+    "figures/supplementary_ablation_multi_objective.pdf": "6dbd4aa1e3f3b516e13ed9bf12ce589b7a7f2c1d65ddff4962ceea3503664b72",
+    "figures/supplementary_ablation_multi_objective.png": "3d73d5ba23c79ed41c8a346c15f2367585fbde7631dffb7d69b299c1077ac701",
+    "figures/supplementary_ablation_radial_expert.pdf": "ac62875138255fe6e6f1174b7830fec3012c37fd4d5095267a5a38cdc224e3bb",
+    "figures/supplementary_ablation_radial_expert.png": "a69e09eb5abfbee3cafe44335b73642bba2362be8fe2583081a29f5505eccd94",
+    "figures/supplementary_ablation_radial_supervision.pdf": "b5f55c3264ea931baf88cd97a155ef5f72b11a8b5be6fca1aeaf755b2c79f205",
+    "figures/supplementary_ablation_radial_supervision.png": "52a8238caf1f66ce798c7c65440d0f2b1c1860f83b80cd75607f16cf47efd2ce",
+    "figures/supplementary_ablation_tradeoff.pdf": "de841fb0c14360d86d55e3d7cdaed63f3b411b951dd6dad636377202b11fd8c4",
+    "figures/supplementary_ablation_tradeoff.png": "b05242093fda808855897bd853fd254d0f0fee86a5f350c0d2d3aa8ed3bb350a",
+    "figures/supplementary_ablation_tv.pdf": "f2f6a1e5f8885aa01b91cc427e6589fc3c5b189f11efb5049b231f61157fca1d",
+    "figures/supplementary_ablation_tv.png": "61a54ef5cc1d92560346ec49d378d3f018e2bfc11ee3210f77593a06ce574a22",
+    "loss_ablation.csv": "0bcd307dccdf5ba97a916903eb1907c72d829d6f565761d55fce8620fbcdde77",
+    "loss_coefficients.csv": "3c1f79556ffe5a96986ce034511ac55b2f158c12b2a677bda5964fd850344add"
+  }
+}

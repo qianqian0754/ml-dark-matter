@@ -1,11 +1,12 @@
 """Curate the completed PADT component and loss investigations."""
-from dmbench.final_benchmark.metrics import ADJACENT, Bootstrap, METRICS
-from dmbench.io import digest, read_json, write_csv, write_json
+from ..evaluation.metrics import ADJACENT, METRICS
+from ..evaluation.statistics import Bootstrap
+from ..io import digest, read_json, write_csv, write_json
 
-from . import PROJECT
-from .artifacts import csv_records, implementation, publication
-from .evaluation import halo_values, paired_rows
-from .models import MODELS
+from .. import PROJECT
+from ..artifacts.provenance import csv_records, implementation, publication
+from ..evaluation.statistics import halo_values, paired_rows
+from ..models import MODELS
 
 CONFIG = PROJECT/'configs/padt_ablation.json'
 DESIGN = read_json(CONFIG)
@@ -15,7 +16,7 @@ EXTRA = ('tv_response_error_pp', 'central_density_reduction_error_pp', 'total_ma
 
 def ablate(development, out):
     identity = dict(development.identity, operation='padt-ablation', design_sha256=digest(CONFIG),
-                    implementation=implementation(__file__, PROJECT/'evaluation.py'))
+                    implementation=implementation(__file__, PROJECT/'experiments/benchmark.py'))
     with publication(out, identity) as tmp:
         if tmp is not None:
             collect(development, tmp, identity)

@@ -1,5 +1,5 @@
 {
-  "source_revision": "6801d100bcd081fbc484ece79a2c8556dd6fee22",
+  "source_revision": "763cfdd0e5fc3d2271350d5cec81c900b35e2c0c",
   "cohort_sha256": "642d83caa965cfd32cc74a917c954d6341d4e1ed83deec2a1e1c56127ff8083c",
   "development_density_sha256": "73ce50b484e234530d8192757888c3570650df8f54441552d4b55456ad9f6c66",
   "reference_completion_sha256": "185b3efc0f74a27e504f806820c960bcfaf43ab46f964b03caf6aa55903a905f",
@@ -17,5 +17,28 @@
     "rf": "Random Forest",
     "matched-unet": "U-Net",
     "padt-radial": "PADT-Net"
+  },
+  "rf": {
+    "rf_trees": 200,
+    "rf_max_depth": 20,
+    "rf_min_samples_leaf": 20,
+    "rf_pixels_per_map": 256,
+    "rf_jobs": 4,
+    "augmentation": "rot4",
+    "positive_ratio_floor": 1e-06
+  },
+  "gaussian": {
+    "sigma_pixels": 2,
+    "radius_pixels": 8,
+    "boundary": "reflect",
+    "dtype": "float32"
+  },
+  "bootstrap": {
+    "seed": 2026,
+    "resamples": 1000,
+    "percentiles": [
+      2.5,
+      97.5
+    ]
   }
 }

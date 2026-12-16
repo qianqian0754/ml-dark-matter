@@ -1,0 +1,484 @@
+{
+  "config": {
+    "seed": 433,
+    "sigma": 2.0,
+    "detail_width": 16,
+    "detail_amplitude": 0.5,
+    "epochs": 30,
+    "batch_size": 16,
+    "threads": 4,
+    "learning_rate": 0.001,
+    "min_learning_rate": 1e-05,
+    "transfer_learning_rate": 0.0001,
+    "transfer_min_learning_rate": 1e-06,
+    "weight_decay": 0.0001,
+    "gradient_clip": 2.0,
+    "augmentation": "rot4",
+    "positive_ratio_floor": 1e-06,
+    "radial_transfer_min_reduction": 0.02,
+    "objectives": {
+      "padt-fixed": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "padt-adaptive": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "padt-radial": [
+        1.0,
+        0.1,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "padt-tv-low": [
+        1.0,
+        0.1,
+        0.1,
+        0.0,
+        0.0
+      ],
+      "padt-tv-strong": [
+        1.0,
+        0.1,
+        0.5,
+        0.0,
+        0.0
+      ],
+      "padt-physics": [
+        1.0,
+        0.1,
+        0.5,
+        0.1,
+        0.1
+      ],
+      "padt-physics-first": [
+        0.3,
+        0.5,
+        1.0,
+        0.5,
+        0.2
+      ],
+      "padt-tv-001": [
+        1.0,
+        0.1,
+        0.01,
+        0.0,
+        0.0
+      ],
+      "padt-tv-0025": [
+        1.0,
+        0.1,
+        0.025,
+        0.0,
+        0.0
+      ],
+      "padt-tv-005": [
+        1.0,
+        0.1,
+        0.05,
+        0.0,
+        0.0
+      ],
+      "padt-balance-05": [
+        0.8571428571428572,
+        0.17142857142857146,
+        0.17142857142857146,
+        0.0,
+        0.0
+      ],
+      "padt-balance-02": [
+        0.6,
+        0.3,
+        0.3,
+        0.0,
+        0.0
+      ],
+      "padt-balance-01": [
+        0.3999999999999999,
+        0.3999999999999999,
+        0.3999999999999999,
+        0.0,
+        0.0
+      ],
+      "padt-balance-00": [
+        0.0,
+        0.6,
+        0.6,
+        0.0,
+        0.0
+      ],
+      "padt-tv-low-hf": [
+        1.0,
+        0.1,
+        0.1,
+        0.1,
+        0.0
+      ],
+      "padt-tv-low-mass": [
+        1.0,
+        0.1,
+        0.1,
+        0.0,
+        0.1
+      ],
+      "padt-multi-reconstruction": [
+        1.0,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "padt-multi-balanced": [
+        0.4666666666666666,
+        0.2333333333333333,
+        0.2333333333333333,
+        0.2333333333333333,
+        0.2333333333333333
+      ],
+      "padt-multi-physical": [
+        0.0,
+        0.35,
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "promotion": {
+      "min_physical_reduction": 0.05,
+      "max_log_mae_increase": 0.01,
+      "max_sliced_w1_increase": 0.02,
+      "max_delta_correlation_drop": 0.01
+    },
+    "bootstrap_seed": 2026,
+    "bootstrap_samples": 1000
+  },
+  "nominal": {
+    "radial-expert": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "matched-unet": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "padt-fixed": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "padt-adaptive": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "padt-radial": [
+      1,
+      0.1,
+      0,
+      0,
+      0
+    ],
+    "padt-tv-low": [
+      1,
+      0.1,
+      0.1,
+      0,
+      0
+    ],
+    "padt-tv-strong": [
+      1,
+      0.1,
+      0.5,
+      0,
+      0
+    ],
+    "padt-physics": [
+      1,
+      0.1,
+      0.5,
+      0.1,
+      0.1
+    ],
+    "padt-physics-first": [
+      0.3,
+      0.5,
+      1.0,
+      0.5,
+      0.2
+    ],
+    "padt-tv-001": [
+      1,
+      0.1,
+      0.01,
+      0,
+      0
+    ],
+    "padt-tv-0025": [
+      1,
+      0.1,
+      0.025,
+      0,
+      0
+    ],
+    "padt-tv-005": [
+      1,
+      0.1,
+      0.05,
+      0,
+      0
+    ],
+    "padt-balance-05": [
+      0.5,
+      0.1,
+      0.1,
+      0,
+      0
+    ],
+    "padt-balance-02": [
+      0.2,
+      0.1,
+      0.1,
+      0,
+      0
+    ],
+    "padt-balance-01": [
+      0.1,
+      0.1,
+      0.1,
+      0,
+      0
+    ],
+    "padt-balance-00": [
+      0,
+      0.1,
+      0.1,
+      0,
+      0
+    ],
+    "padt-tv-low-hf": [
+      1,
+      0.1,
+      0.1,
+      0.1,
+      0
+    ],
+    "padt-tv-low-mass": [
+      1,
+      0.1,
+      0.1,
+      0,
+      0.1
+    ],
+    "padt-multi-reconstruction": [
+      1,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "padt-multi-balanced": [
+      0.2,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "padt-multi-physical": [
+      0,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ]
+  },
+  "effective": {
+    "radial-expert": [
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "matched-unet": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "padt-fixed": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "padt-adaptive": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "padt-radial": [
+      1.0,
+      0.1,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "padt-tv-low": [
+      1.0,
+      0.1,
+      0.1,
+      0.0,
+      0.0
+    ],
+    "padt-tv-strong": [
+      1.0,
+      0.1,
+      0.5,
+      0.0,
+      0.0
+    ],
+    "padt-physics": [
+      1.0,
+      0.1,
+      0.5,
+      0.1,
+      0.1
+    ],
+    "padt-physics-first": [
+      0.3,
+      0.5,
+      1.0,
+      0.5,
+      0.2
+    ],
+    "padt-tv-001": [
+      1.0,
+      0.1,
+      0.01,
+      0.0,
+      0.0
+    ],
+    "padt-tv-0025": [
+      1.0,
+      0.1,
+      0.025,
+      0.0,
+      0.0
+    ],
+    "padt-tv-005": [
+      1.0,
+      0.1,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "padt-balance-05": [
+      0.8571428571428572,
+      0.17142857142857146,
+      0.17142857142857146,
+      0.0,
+      0.0
+    ],
+    "padt-balance-02": [
+      0.6,
+      0.3,
+      0.3,
+      0.0,
+      0.0
+    ],
+    "padt-balance-01": [
+      0.3999999999999999,
+      0.3999999999999999,
+      0.3999999999999999,
+      0.0,
+      0.0
+    ],
+    "padt-balance-00": [
+      0.0,
+      0.6,
+      0.6,
+      0.0,
+      0.0
+    ],
+    "padt-tv-low-hf": [
+      1.0,
+      0.1,
+      0.1,
+      0.1,
+      0.0
+    ],
+    "padt-tv-low-mass": [
+      1.0,
+      0.1,
+      0.1,
+      0.0,
+      0.1
+    ],
+    "padt-multi-reconstruction": [
+      1.0,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "padt-multi-balanced": [
+      0.4666666666666666,
+      0.2333333333333333,
+      0.2333333333333333,
+      0.2333333333333333,
+      0.2333333333333333
+    ],
+    "padt-multi-physical": [
+      0.0,
+      0.35,
+      0.35,
+      0.35,
+      0.35
+    ]
+  },
+  "global_factors": {
+    "radial-expert": 1.0,
+    "matched-unet": 1.0,
+    "padt-fixed": 1.0,
+    "padt-adaptive": 1.0,
+    "padt-radial": 1.0,
+    "padt-tv-low": 1.0,
+    "padt-tv-strong": 1.0,
+    "padt-physics": 1.0,
+    "padt-physics-first": 1.0,
+    "padt-tv-001": 1.0,
+    "padt-tv-0025": 1.0,
+    "padt-tv-005": 1.0,
+    "padt-balance-05": 1.7142857142857144,
+    "padt-balance-02": 2.9999999999999996,
+    "padt-balance-01": 3.999999999999999,
+    "padt-balance-00": 5.999999999999999,
+    "padt-tv-low-hf": 1.0,
+    "padt-tv-low-mass": 1.0,
+    "padt-multi-reconstruction": 1.0,
+    "padt-multi-balanced": 2.333333333333333,
+    "padt-multi-physical": 3.4999999999999996
+  }
+}
