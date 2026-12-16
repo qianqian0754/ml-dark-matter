@@ -156,8 +156,12 @@ def physics(scores,models):
     for name in names:
         rows=[central[name,s][0] for s in SIGMAS]
         y,lo,hi=np.array([[float(r[k]) for r in rows] for k in ('mean_central_reduction_pp','ci_low_pp','ci_high_pp')])
-        ax.errorbar(SIGMAS,y,yerr=np.stack((y-lo,hi-y)),color=PALETTE[name],marker='o',ms=3,lw=1.,
-                    capsize=2,ls='--' if name=='truth' else '-')
+        if not np.isfinite((y,lo,hi)).all() or np.any(lo>hi):
+            raise ValueError(f'Central response for {name} requires finite values and ordered interval bounds')
+        color=PALETTE[name]
+        ax.plot(SIGMAS,y,color=color,marker='o',ms=3,lw=1.,ls='--' if name=='truth' else '-',zorder=2.1)
+        ax.vlines(SIGMAS,lo,hi,colors=color,linewidths=1.)
+        ax.plot(SIGMAS,lo,SIGMAS,hi,color=color,marker='_',ms=4,mew=1.,ls='none')
     ax.axhline(0,color='#939ba4',lw=.7)
     ax.set(xlabel='Cross-section (cm²/g)',ylabel='Mean central reduction (%)',xticks=SIGMAS)
     fig.legend(*axes[0,0].get_legend_handles_labels(),loc='outside lower center',

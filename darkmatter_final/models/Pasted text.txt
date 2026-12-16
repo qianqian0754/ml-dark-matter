@@ -1,0 +1,2069 @@
+# Final Implementation Specification
+## CDM-to-SIDM Density Transformation — Scientific Evaluation, Analytical Baseline Investigation, Held-out Execution and CS-433 Publication Package
+
+## 0. Objective and mandatory execution rules
+
+Complete the final submission-ready machine learning project within the existing `darkmatter_final/` directory.
+
+This is an implementation, experimentation, verification and publication-preparation task, not a planning task.
+
+The final project must support:
+
+1. Reproduction of the existing authoritative development cross-validation results.
+2. Implementation and actual five-fold evaluation of a stronger analytical radial baseline.
+3. Explicit author-controlled selection of the final analytical baseline.
+4. Preparation of the five original Random Forest estimators required for held-out inference.
+5. Complete frozen internal held-out inference and evaluation.
+6. Consistent scientific evaluation across development and held-out populations.
+7. Automatic generation of publication-quality tables, figures, statistical comparisons and supplementary evidence.
+8. Reproducible execution by CS-433 Project 2 reviewers.
+
+Read this entire specification and the supplied `fit_simple_function_mass.py` before modifying the project.
+
+Inspect the actual repository, existing implementations and available artifacts. Do not rely solely on historical descriptions.
+
+### Mandatory restrictions
+
+- Work incrementally within `darkmatter_final/`.
+- Do not create another competing final project directory.
+- Do not undertake another large-scale refactor.
+- Do not delete historical experiments or authoritative artifacts.
+- Do not overwrite unrelated user changes.
+- Do not modify existing scientific model architectures, frozen data splits, training hyperparameters or evaluation definitions.
+- Do not retrain RF, U-Net, PADT-Net or existing ablation models during this implementation task.
+- The only newly authorized real-data fitting experiment is the lightweight five-fold analytical baseline investigation specified below.
+- Do not submit formal Kuma jobs during this task.
+- Do not execute real held-out inference or scoring.
+- Do not access real held-out SIDM targets.
+- Do not automatically replace the existing analytical baseline.
+- Do not write the complete scientific report.
+- Do not fabricate missing experimental results, artifacts, environment information or execution evidence.
+
+If a required operation would change the scientific protocol, stop that specific operation, report the issue and continue independent work where possible.
+
+Do not stop after producing another implementation plan.
+
+Implement the functionality, run the permitted experiments, execute the required tests, generate available publication outputs and provide exact commands for the remaining formal execution.
+
+---
+
+# Part I — Preserve the authoritative scientific project
+
+## 1. Initial repository and artifact inspection
+
+Before editing, inspect the current Git state and actual contents of:
+
+- `darkmatter_final/README.md`
+- `darkmatter_final/run.py`
+- `darkmatter_final/configs/`
+- `darkmatter_final/data/`
+- `darkmatter_final/models/`
+- `darkmatter_final/training/`
+- `darkmatter_final/evaluation/`
+- `darkmatter_final/experiments/`
+- `darkmatter_final/analysis/`
+- `darkmatter_final/artifacts/`
+- `darkmatter_final/tests/`
+- `darkmatter_final/docs/`
+- `darkmatter_final/paper_results/`
+
+Inspect:
+
+- The frozen split manifest.
+- Existing scientific configurations.
+- Technical and reproducibility documentation.
+- Available local development data.
+- Historical prediction archives.
+- Existing fitted model artifacts.
+- Training histories.
+- Existing benchmark and ablation records.
+- The supplied `fit_simple_function_mass.py`.
+
+Record:
+
+- Starting Git commit.
+- Existing uncommitted changes.
+- Authoritative source artifacts.
+- Artifact availability.
+- Checksums of existing authoritative benchmark and ablation outputs.
+- Relevant environment information.
+
+Reuse existing working implementations rather than duplicating them.
+
+Historical sibling projects may be inspected when necessary to establish scientific equivalence or recover authoritative experimental definitions.
+
+The normal standalone scientific implementation must not depend on historical sibling source code.
+
+## 2. Freeze the scientific scope
+
+### 2.1 Existing authoritative benchmark
+
+Preserve the existing five-model benchmark:
+
+| Display name | Model identity |
+|---|---|
+| Identity | Existing identity baseline |
+| Simple Function | Existing additive analytical radial baseline |
+| Random Forest | Existing benchmark RF |
+| U-Net | `matched-unet` |
+| PADT-Net | `padt-radial` |
+
+Do not substitute historical U-Net, E1, E2, E3, E4, H1 or H2 variants.
+
+Preserve the existing PADT adaptive architecture and its normalized log-reconstruction and radial-supervision objective.
+
+Preserve its nominal objective weights:
+
+`[1, 0.1, 0, 0, 0]`
+
+Preserve the original fold-specific loss normalization and effective loss coefficients.
+
+### 2.2 Analytical candidate exception
+
+The new analytical candidate is a separate development investigation.
+
+Use the model identifier:
+
+`simple-function-logratio`
+
+The temporary candidate comparison contains six methods:
+
+1. Identity.
+2. Existing additive Simple Function.
+3. New mass-independent multiplicative Simple Function.
+4. Random Forest.
+5. Matched U-Net.
+6. PADT-Net.
+
+The official benchmark and eventual held-out evaluation must still contain exactly five methods.
+
+The authors may explicitly select one of the two analytical implementations before formal held-out execution.
+
+Until that decision is made, the existing additive Simple Function remains the authoritative default.
+
+### 2.3 Input and output contract
+
+Each model receives one projected CDM density map as its sole external input.
+
+Preserve:
+
+- Input resolution: 100 × 100.
+- Three SIDM output maps.
+- Existing output channel ordering.
+- Positive linear-density predictions.
+
+The cross-sections are:
+
+- 0.1 cm²/g.
+- 0.3 cm²/g.
+- 1.0 cm²/g.
+
+Do not introduce external halo mass, redshift, other projections or SIDM-derived features as model inputs.
+
+Existing CDM-derived features and coordinate-grid features remain permitted.
+
+Metadata may be used for splitting, provenance, representative selection and subgroup evaluation, but not as additional model inputs.
+
+## 3. Frozen dataset and experimental protocol
+
+### 3.1 Dataset preservation
+
+Preserve the existing frozen cohort:
+
+| Population | Snapshot halo groups | Projections |
+|---|---:|---:|
+| Filtered dataset | 1,042 | 3,126 |
+| Development | 834 | 2,502 |
+| Internal held-out | 208 | 624 |
+
+Preserve:
+
+- All four redshifts: 0, 0.125, 0.25 and 0.375.
+- All three valid projections of each included snapshot halo.
+- Existing source-row identities.
+- Existing group identities.
+- Existing channel ordering.
+- Existing frozen fold assignments.
+- Existing data integrity checks.
+
+Use all 2,502 development projections across the five development folds.
+
+Do not remove, deduplicate, exclude or downsample samples because of potential cross-redshift halo dependence.
+
+Do not introduce additional leakage investigations, cross-redshift lineage filtering or a new split.
+
+Preserve the existing snapshot-level grouping based on `(redshift, match_id)`.
+
+All three projections belonging to the same snapshot halo must remain in the same fold.
+
+Do not claim that this grouping establishes independent physical halo lineages across redshifts.
+
+Do not regenerate or rebalance the split.
+
+### 3.2 Fold-specific fitting protocol
+
+Preserve the existing protocol:
+
+- Identity: no fitting.
+- Existing Simple Function: four non-outer development folds.
+- New Simple Function candidate: four non-outer development folds.
+- RF: four non-outer development folds.
+- U-Net: three fitting folds, one monitor fold and one outer evaluation fold.
+- PADT-Net: three fitting folds, one monitor fold and one outer evaluation fold.
+
+Preserve the existing neural monitor-fold assignments.
+
+Preserve:
+
+- Fit-only preprocessing statistics.
+- Radial priors.
+- Feature normalization.
+- Augmentation.
+- Optimizer settings.
+- Learning-rate schedules.
+- Random seeds.
+- Checkpoint rules.
+
+The final spatial neural checkpoints are the verified epoch-30 checkpoints.
+
+Do not select new checkpoints using outer-fold or held-out performance.
+
+Do not perform full-development refitting.
+
+---
+
+# Part II — New analytical radial baseline investigation
+
+## 4. Inspect and compare the analytical formulations
+
+Inspect the supplied `fit_simple_function_mass.py` and the existing analytical baseline implementation in `darkmatter_final/`.
+
+Document the actual mathematical differences between:
+
+- The existing additive density correction.
+- The proposed multiplicative log-density-ratio correction.
+
+Explain their differences in:
+
+- Target representation.
+- Dependence on the CDM density.
+- Radial functional form.
+- Cross-section dependence.
+- Parameter count.
+- Positivity.
+- Fitting objective.
+- Spatial prediction capability.
+
+Derive these descriptions from the actual implementations.
+
+Do not claim that the new formulation performs better before evaluating it.
+
+Preserve the existing additive implementation, fitted coefficients, predictions and benchmark results.
+
+Do not overwrite the authoritative five-model benchmark.
+
+## 5. Implement the mass-independent analytical candidate
+
+Reuse the mathematical formulation and fitting algorithm from the supplied file.
+
+The mass-independent formulation is:
+
+`f(r, s) = s^p [C + (B r − A) exp(−r/R)]`
+
+Here:
+
+- `r` is the annular mean pixel radius.
+- `s` is the supplied normalized SIDM cross-section variable.
+- `A`, `B`, `C`, `R` and `p` are the five fitted parameters.
+
+Fix the mass exponent:
+
+`q = 0`
+
+Preserve the exact cross-section normalization convention in the supplied implementation.
+
+Do not require external halo mass, redshift or other metadata.
+
+Do not integrate the mass-dependent extension into the primary benchmark.
+
+### 5.1 Fitting target
+
+Fit the logarithmic ratio of linear annular mean densities:
+
+`log10(mean_annulus(SIDM) / mean_annulus(CDM))`
+
+Do not replace this with:
+
+- The annular mean of pixelwise logarithmic ratios.
+- The logarithm of a different radial statistic.
+- Pixelwise MSE.
+- An independently invented objective.
+
+Preserve the supplied equal-weight fitting objective across projections, cross-sections and annuli.
+
+### 5.2 Optimization
+
+Preserve the original variable-projection least-squares procedure:
+
+- Solve `A`, `B` and `C` using linear least squares conditional on `R` and `p`.
+- Optimize `R` and `p` using the original L-BFGS-B procedure.
+- Preserve `R` bounds `[2, 100]` pixels.
+- Preserve `p` bounds `[0.1, 3]`.
+- Preserve the nine multi-start initializations.
+- Preserve the original optimizer tolerances, numerical differentiation settings and convergence-selection rule.
+
+Verify these settings against the supplied Python file.
+
+Do not introduce additional hyperparameter searches, parameter constraints, regularization, alternative optimizers or hand-tuned coefficients.
+
+Document the parameter definitions and fitting procedure.
+
+If the original optimization fails to produce a valid converged solution, report the failure instead of silently changing the optimization procedure.
+
+## 6. Integrate the candidate with the existing data protocol
+
+Do not execute the supplied script's original `main` function.
+
+Do not reuse its original projection-level split.
+
+Do not reuse any coefficients fitted using incompatible data partitions.
+
+Do not use its automatic held-out scoring procedure.
+
+Use the existing frozen grouped development folds and development-only data reader.
+
+For each outer fold:
+
+1. Identify the four non-outer development folds.
+2. Read only their authorized development data for fitting.
+3. Compute the 25 annular means using the authoritative image-centered geometry.
+4. Compute the actual mean pixel radius of each annulus.
+5. Preserve all three SIDM cross-section channels.
+6. Fit one shared five-parameter analytical model.
+7. Generate predictions for the complete outer evaluation fold.
+8. Save fitted coefficients, fit-row identities, evaluation-row identities, convergence information and provenance.
+
+Do not read real held-out targets.
+
+Do not perform full-development refitting.
+
+### 6.1 Full density-map prediction
+
+The supplied analytical implementation predicts annular profiles.
+
+Extend it to produce three positive 100 × 100 density maps from one CDM map.
+
+For each pixel inside annulus `k`:
+
+`prediction_s(i,j) = CDM(i,j) × 10^f(mean_radius_k, s)`
+
+Use the mean pixel radius of each annulus, matching the supplied profile-fitting implementation.
+
+For pixels outside radius 50:
+
+`prediction_s(i,j) = CDM(i,j)`
+
+Document this outside-disk identity convention as an explicit adaptation from profile prediction to full-map prediction.
+
+Preserve the authoritative annular masks and coordinate center.
+
+Verify that the annular means of the generated maps reproduce the analytical profile predictions within a justified numerical tolerance.
+
+Reject non-finite or non-positive predictions.
+
+Do not silently clip, replace or repair invalid predictions.
+
+### 6.2 Numerical verification
+
+Add focused tests for:
+
+- Correct evaluation of the analytical equation.
+- Recovery of known synthetic parameters or equivalent synthetic profiles.
+- Variable-projection fitting.
+- Cross-section normalization.
+- Annular geometry and mean radii.
+- Channel ordering.
+- Profile-to-map equivalence.
+- Outside-disk identity behavior.
+- Positive finite outputs.
+- Fold-specific coefficient serialization and loading.
+- Rejection of incompatible coefficient artifacts.
+- Five-member linear-density ensemble inference.
+
+Compare the adapted fitting implementation against the supplied mass-independent mathematical procedure on development-only or synthetic inputs.
+
+Record numerical differences and tolerances.
+
+## 7. Execute the actual five-fold candidate comparison
+
+Run the complete lightweight analytical fitting experiment.
+
+This is an authorized real-data experiment.
+
+Do not merely implement the candidate without evaluating it.
+
+Do not retrain any other model.
+
+Generate complete out-of-fold predictions for all 2,502 development projections.
+
+Verify:
+
+- Exactly five fitted candidate members.
+- Complete development coverage.
+- No duplicate or missing rows.
+- Correct fold assignments.
+- Correct channel order.
+- Correct prediction shapes.
+- Positive finite predictions.
+- Fit and outer evaluation partition separation.
+
+Evaluate the candidate using the existing authoritative evaluation engine and the five primary metrics defined in Part III.
+
+Compare against:
+
+- Identity.
+- Existing additive Simple Function.
+- RF.
+- U-Net.
+- PADT-Net.
+
+Use verified existing prediction artifacts for these five methods.
+
+Do not rerun their training.
+
+Compute paired halo-level bootstrap comparisons.
+
+At minimum, include:
+
+- New Simple Function versus old Simple Function.
+- New Simple Function versus Identity.
+- New Simple Function versus RF.
+- New Simple Function versus U-Net.
+- New Simple Function versus PADT-Net.
+
+### 7.1 Candidate investigation outputs
+
+Generate a separate analytical investigation package containing:
+
+- Full-precision six-model development comparison CSV.
+- Readable comparison table.
+- Per-cross-section results for applicable metrics.
+- Per-redshift results.
+- Per-fold results.
+- Per-halo metric records.
+- Five fold-specific coefficient sets.
+- Optimizer convergence information.
+- Predicted versus true population-average radial responses.
+- Paired bootstrap comparisons.
+- Concise mathematical comparison of the two analytical formulations.
+- Actual fitting and evaluation runtime.
+- Numerical verification results.
+- Source and artifact provenance.
+
+Preserve the complete candidate predictions in a documented local artifact location.
+
+Do not commit unnecessarily large prediction arrays to Git.
+
+Report whether the new candidate is a scientifically stronger analytical baseline based on actual development results.
+
+Discuss reconstruction accuracy, radial fidelity, central contrast accuracy and any trade-offs.
+
+Do not automatically replace the existing final Simple Function.
+
+---
+
+# Part III — Shared scientific evaluation
+
+## 8. Single authoritative evaluation engine
+
+Reuse the existing `evaluation/` implementation as the single authoritative metric and aggregation engine.
+
+Support:
+
+- Archived development OOF predictions.
+- Newly generated development OOF predictions.
+- The new analytical candidate.
+- Future frozen internal held-out predictions.
+
+Do not implement separate metric definitions for different models or evaluation populations.
+
+### 8.1 Primary metrics
+
+Preserve exactly five primary metrics:
+
+1. Log MAE, in dex.
+2. LF-MAE, in dex.
+3. HF-MAE, in dex.
+4. Radial Change MAE, in percentage points.
+5. Central Density Contrast MAE, in percentage points.
+
+For the log-density residual:
+
+`e = log10(prediction) − log10(target)`
+
+Preserve:
+
+- Log MAE: mean absolute residual.
+- LF-MAE: mean absolute Gaussian-filtered residual.
+- HF-MAE: mean absolute difference between the residual and its Gaussian-filtered component.
+
+Preserve the authoritative Gaussian implementation, including:
+
+- Sigma = 2 pixels.
+- Existing kernel support.
+- Existing numerical precision.
+- Existing boundary handling.
+
+Preserve:
+
+- 25 annuli.
+- Annular width of 2 pixels.
+- Maximum radius of 50 pixels.
+- Existing image-centered geometry.
+- Central region `r < 2 pixels`.
+- Existing radial change definition.
+- Existing adjacent cross-section central contrast definition.
+
+Do not reinterpret LF-MAE and HF-MAE as disjoint Fourier-band errors.
+
+Do not interpret HF-MAE as direct three-dimensional subhalo recovery.
+
+Do not report Central Density Contrast MAE as an independent single-cross-section metric.
+
+### 8.2 Aggregation
+
+Preserve the authoritative aggregation order:
+
+1. Pixel or radial measurements within each projection.
+2. Projection aggregation within each snapshot halo group.
+3. Equal weighting of snapshot halo groups.
+4. Existing cross-section aggregation.
+
+Do not replace equal-halo aggregation with pooled pixel weighting.
+
+Produce:
+
+- Overall results.
+- Per-cross-section results for applicable metrics.
+- Per-redshift results.
+- Per-fold results for development CV only.
+- Per-halo metric records supporting paired comparisons.
+
+Record the exact numbers of groups and projections in every evaluation population and subgroup.
+
+### 8.3 Supplementary metrics
+
+Where existing verified definitions and required artifacts are available, include:
+
+- Absolute central density reduction MAE.
+- Signed radial response bias.
+- Normalized TV response error.
+- Integrated density or mass error.
+- Relative density change correlation.
+- Existing power-spectrum response diagnostics.
+- Existing annular boundary diagnostics.
+
+Keep supplementary metrics separate from the five primary benchmark metrics.
+
+Do not introduce additional model selection criteria.
+
+Do not conduct new training experiments to obtain supplementary metrics.
+
+## 9. Authoritative development benchmark reproduction
+
+Use the existing authoritative full-precision benchmark CSV and prediction artifacts.
+
+Expected original overall results, rounded for reference only:
+
+| Method | Log MAE | LF-MAE | HF-MAE | Radial MAE | CC-MAE |
+|---|---:|---:|---:|---:|---:|
+| Identity | 0.0953 | 0.0682 | 0.0474 | 6.911 | 11.702 |
+| Simple Function | 0.1184 | 0.0963 | 0.0455 | 11.116 | 9.036 |
+| Random Forest | 0.0770 | 0.0595 | 0.0344 | 6.332 | 8.653 |
+| U-Net | 0.0740 | 0.0586 | 0.0322 | 7.566 | 8.877 |
+| PADT-Net | 0.0768 | 0.0594 | 0.0342 | 6.186 | 8.773 |
+
+Do not use these rounded values as computational inputs.
+
+Read the authoritative full-precision source values.
+
+Verify exact five-model and five-fold coverage.
+
+Recompute metrics from authoritative prediction artifacts where available.
+
+Use existing verified equivalence tolerances.
+
+Document numerical differences.
+
+If reproduction differs beyond the accepted tolerance, fail verification and report the cause.
+
+Do not silently overwrite authoritative values.
+
+Preserve existing architecture and loss ablation results.
+
+## 10. Statistical comparisons
+
+Use the existing paired halo-level bootstrap procedure.
+
+Preserve:
+
+- 1,000 bootstrap replicates.
+- Seed 2026.
+- Snapshot halo groups as resampling units.
+- Paired group indices across methods.
+
+For each applicable metric, report:
+
+- Reference score.
+- Candidate score.
+- Absolute difference.
+- Relative percentage difference.
+- 95% paired confidence interval.
+
+Include at least:
+
+- PADT-Net versus U-Net.
+- PADT-Net versus RF.
+- RF versus Identity.
+- U-Net versus Identity.
+- PADT-Net versus Identity.
+- All required analytical candidate comparisons.
+
+Use full-precision per-halo metric records.
+
+Clearly state the direction of each comparison.
+
+Distinguish percentage-point differences from relative percentage improvements.
+
+Handle zero reference values explicitly rather than generating invalid relative percentages.
+
+State that the intervals condition on the fitted models and existing snapshot-level grouping.
+
+Do not interpret these intervals as training-seed variability.
+
+Do not claim that cross-redshift halo dependence has been resolved.
+
+Do not present development-selected comparisons as independent confirmatory hypothesis tests.
+
+---
+
+# Part IV — Explicit final analytical-baseline selection
+
+## 11. Author-controlled selection operation
+
+Implement a documented operation allowing the authors to explicitly select either:
+
+- The existing additive analytical baseline.
+- `simple-function-logratio`.
+
+Do not perform this final replacement automatically.
+
+The existing additive baseline remains the default until explicit author approval.
+
+The operation must:
+
+1. Require an explicit analytical model identity.
+2. Verify complete five-fold development predictions.
+3. Verify all five compatible fitted coefficient sets.
+4. Verify model configuration, data split and provenance.
+5. Preserve the original authoritative benchmark and its checksums.
+6. Produce a separate approved five-model benchmark.
+7. Update the selected model registry.
+8. Update the held-out execution manifest.
+9. Regenerate affected tables and statistical comparisons.
+10. Regenerate affected supplementary profiles and figures.
+11. Regenerate affected scientific results references and method documentation.
+12. Record the selected formula, parameter count, fitting procedure and boundary convention.
+13. Recompute rankings and quantitative conclusions from actual full-precision results.
+14. Invalidate incompatible or outdated held-out manifests.
+15. Preserve unrelated model artifacts and ablation results.
+
+Do not allow analytical-baseline replacement after formal held-out prediction freezing.
+
+Do not mix coefficient sets from different analytical implementations.
+
+Do not select the analytical baseline using held-out results.
+
+Test both selection paths using synthetic fixtures and available development artifacts.
+
+Design this operation so that selecting the final analytical baseline does not require another major implementation phase.
+
+Do not execute a final replacement during this task.
+
+---
+
+# Part V — Frozen internal held-out execution
+
+## 12. Frozen model manifest
+
+Create a machine-readable held-out execution manifest.
+
+It must identify:
+
+- Dataset and split hashes.
+- Exact held-out row identities.
+- Selected five-model registry.
+- Analytical baseline identity.
+- Model configuration hashes.
+- Member fold identities.
+- Fitting partition identities.
+- Preprocessing statistics.
+- Required fitted artifacts.
+- Checkpoint identities and hashes.
+- Prediction and aggregation protocol.
+- Evaluation configuration.
+- Code version.
+- Artifact availability and readiness status.
+
+### Required members
+
+**Identity**
+
+One direct CDM prediction.
+
+**Selected Simple Function**
+
+Five verified fold-specific fitted coefficient sets corresponding to the explicitly selected analytical implementation.
+
+Verify their provenance and development prediction equivalence.
+
+**Random Forest**
+
+Five estimators corresponding to the original four-non-outer-fold training protocol.
+
+The historical RF OOF predictions exist, but the complete fitted estimators are missing.
+
+Implement their exact refitting and parity workflow.
+
+**U-Net**
+
+Five existing verified `matched-unet` epoch-30 checkpoints and their fold-specific preprocessing statistics.
+
+**PADT-Net**
+
+Five existing verified `padt-radial` epoch-30 checkpoints, radial priors, feature statistics and required configuration artifacts.
+
+Do not refit neural models on all development data.
+
+Do not replace unavailable checkpoints with alternative models.
+
+Distinguish verified available artifacts from required but unavailable artifacts.
+
+A manifest with missing or incompatible required artifacts must not report formal inference readiness.
+
+## 13. Random Forest refitting preparation
+
+Implement the exact workflow required to recreate and save the five original RF estimators.
+
+Reuse the existing RF implementation.
+
+Preserve:
+
+- Original eight feature definitions.
+- Original log-density normalization.
+- Original feature preprocessing.
+- Original pixel sampling.
+- Original rotation augmentation.
+- Original random seed and sampling-seed derivation.
+- Original estimator hyperparameters.
+- Original target representation.
+- Original decoding.
+- Original fold-specific training partitions.
+
+For each fold, save:
+
+- Fitted estimator.
+- Fitted preprocessing statistics.
+- Configuration and dataset hashes.
+- Fit-row identities.
+- Environment information.
+- Development parity results.
+- Completion receipt.
+
+### 13.1 Development parity verification
+
+Implement development-only parity verification against the original RF OOF predictions.
+
+Before formal RF fitting, define a machine-readable parity acceptance rule using existing numerical-equivalence evidence.
+
+Prefer exact or numerically equivalent predictions in the verified original environment.
+
+If exact equivalence is not supported across environments, document the evidence and proposed tolerance explicitly.
+
+Do not select tolerances after observing held-out results.
+
+If no defensible tolerance can be established, mark RF parity as requiring author approval and block formal held-out inference.
+
+Do not silently accept materially different RF estimators.
+
+Do not silently substitute the smaller-cohort historical H1 forests or other RF variants.
+
+### 13.2 Execution preparation
+
+Provide a Kuma submission script supporting five independent fold jobs.
+
+Reuse the existing verified cluster environment and account configuration.
+
+Support resumable execution and integrity-checked completed artifacts.
+
+Do not launch formal RF fitting jobs during this implementation task.
+
+## 14. Held-out data isolation
+
+Implement a separate controlled held-out execution workflow.
+
+Do not weaken or remove the development reader's existing restrictions.
+
+Separate CDM-only inference from target scoring.
+
+### 14.1 CDM-only input preparation
+
+Implement a dedicated reader or extraction interface exposing only:
+
+- Authorized held-out CDM input maps.
+- Required row identifiers.
+- Metadata needed for alignment and evaluation bookkeeping.
+
+The inference process must not load, deserialize or receive real held-out SIDM target arrays.
+
+Do not rely only on a convention that models ignore target channels.
+
+Verify separation using synthetic fixtures and target-access instrumentation.
+
+If the existing raw storage format cannot safely support this separation, report the exact blocker and implement a separate authorized extraction mechanism before declaring readiness.
+
+Do not execute real held-out extraction or inference during this task.
+
+### 14.2 Inference
+
+For each of the four non-identity methods:
+
+1. Load all five verified members.
+2. Apply each member's own fitted preprocessing.
+3. Generate three positive linear-density predictions per projection.
+4. Verify member output shape, channel order and row alignment.
+5. Compute the arithmetic mean of the five decoded linear-density predictions using the existing float64 aggregation convention.
+
+Do not average log-density predictions.
+
+Do not introduce:
+
+- Test-time augmentation.
+- New calibration.
+- Post-hoc correction.
+- Additional hyperparameter selection.
+- Model selection.
+- Full-development refitting.
+
+Identity uses the CDM input directly.
+
+Require complete coverage of all 624 held-out projections.
+
+### 14.3 Prediction freeze
+
+Before target scoring, verify:
+
+- All five selected final methods are present.
+- All required ensemble members are present.
+- Exact row alignment.
+- Exact channel ordering.
+- Expected prediction shapes.
+- Positive finite predictions.
+- Model artifact hashes.
+- Configuration hashes.
+- Prediction hashes.
+
+Create a frozen prediction completion receipt.
+
+Do not permit silent replacement of completed prediction artifacts.
+
+Verify the receipt and prediction hashes before any target scoring.
+
+### 14.4 Explicit target scoring
+
+Implement a separate scoring command requiring:
+
+- A valid frozen prediction receipt.
+- Complete model and cohort coverage.
+- Explicit author authorization.
+- Matching dataset and evaluation configuration.
+
+Only this scoring stage may access real held-out SIDM targets.
+
+The scoring stage must not:
+
+- Fit models.
+- Select checkpoints.
+- Modify hyperparameters.
+- Change the analytical baseline.
+- Replace predictions.
+
+Record scoring provenance and completion status.
+
+Do not execute real scoring during this implementation task.
+
+---
+
+# Part VI — Command-line interfaces and Kuma execution
+
+## 15. Command-line execution contract
+
+Extend the existing `darkmatter_final/run.py` interface rather than creating unrelated entry points.
+
+Provide implemented and documented commands for:
+
+- Development data preparation and verification.
+- Development EDA.
+- Existing benchmark reproduction.
+- New analytical candidate fitting and five-fold comparison.
+- Analytical-baseline selection.
+- Development publication generation.
+- Held-out artifact verification.
+- RF fitting for a specified fold.
+- RF development parity verification.
+- Frozen held-out manifest preparation.
+- Held-out CDM-only inference.
+- Prediction verification and freezing.
+- Explicitly authorized held-out scoring.
+- Held-out publication generation.
+
+Use consistent command names and argument conventions.
+
+Provide `--help` for every added operation.
+
+Require explicit configurable paths for data, caches, model artifacts and output directories.
+
+Do not hard-code personal Mac or Kuma paths into the scientific implementation.
+
+Provide actual copy-paste commands using implemented CLI options.
+
+Do not provide pseudocode commands or commands referring to unimplemented arguments.
+
+Support resumable execution without silently overwriting completed artifacts.
+
+Return nonzero exit codes for failed integrity checks, missing required artifacts and incomplete formal results.
+
+## 16. Kuma execution scripts
+
+Provide minimal SLURM scripts and documented job dependencies for:
+
+1. Environment and artifact verification.
+2. Five RF fitting jobs.
+3. RF parity verification.
+4. Frozen model manifest verification.
+5. Held-out CDM-only inference.
+6. Prediction freezing.
+7. Explicitly authorized target scoring.
+8. Publication generation.
+
+Reuse the existing verified Kuma environment.
+
+Inspect existing working environment scripts and cluster execution records.
+
+Do not invent partition availability, account permissions, GPU compatibility or filesystem access.
+
+Use configurable paths.
+
+Record:
+
+- CPU requirements.
+- GPU requirements.
+- Memory requirements.
+- Estimated runtime.
+- Storage requirements.
+- Job dependencies.
+- Expected output locations.
+
+Distinguish previously measured resource usage from estimates.
+
+Account for existing filesystem quota constraints.
+
+Avoid unnecessary copying of large prediction archives.
+
+Do not automatically submit the target-scoring job as a dependency of inference.
+
+Scoring must remain a separate explicitly authorized action.
+
+Do not submit formal jobs during this implementation task.
+
+---
+
+# Part VII — Scientific publication evidence
+
+## 17. Course requirement coverage
+
+Prepare concrete, reproducible evidence for the CS-433 Project 2 requirements:
+
+- Exploratory data analysis.
+- Data cleaning and preprocessing.
+- Feature processing and engineering.
+- Implementation and application of machine learning methods.
+- Meaningful basic and learned baselines.
+- Model behavior and error analysis.
+- Overfitting and underfitting diagnostics.
+- Cross-validation and estimation of generalization performance.
+- Quantitative comparison of methodological improvements.
+- Reproducible training and prediction generation.
+- Readable, documented and executable Python code.
+- Accurate citation and documentation of external libraries, models and datasets.
+
+Do not treat the existence of a file or function as sufficient evidence that a requirement is satisfied.
+
+Provide an evidence path and execution command for each implemented requirement.
+
+For written-report requirements, prepare supporting evidence rather than writing the complete report.
+
+Record remaining author responsibilities, including:
+
+- Final scientific report.
+- Required ethics discussion.
+- AI usage disclosure.
+- References.
+- Final repository link and commit identification.
+- Final submission.
+
+## 18. Training behavior and overfitting analysis
+
+Use existing verified training histories only.
+
+Prepare evidence for:
+
+- Training loss versus epoch.
+- Monitor loss or monitor metric versus epoch.
+- U-Net and PADT training trajectories.
+- Radial Expert pretraining behavior.
+- Selected versus final checkpoint behavior where historically available.
+- Existing multi-objective loss diagnostics.
+
+Clearly identify the model, fold, objective and evaluation population for every curve.
+
+Do not label monitor metrics as held-out test errors.
+
+Do not compare differently normalized losses as though they share the same numerical scale.
+
+Do not claim that overfitting has been demonstrated unless the curves support that conclusion.
+
+Do not claim that a lack of visible overfitting proves generalization.
+
+Document missing histories.
+
+Do not retrain models to fill missing curves.
+
+Include the evidence in the supplementary publication package.
+
+## 19. Main-paper Figure 1 — PADT-Net architecture
+
+Generate a compact vector PDF based on the actual `models/padt.py` forward implementation.
+
+The figure must show the exact computational dependencies of:
+
+- Positive CDM input.
+- Image-derived radial features.
+- Fit-only empirical radial prior.
+- Radial Expert.
+- Standardized log-CDM and radial-coordinate U-Net inputs.
+- Gaussian-filtered spatial correction.
+- CDM low/high-frequency decomposition.
+- Actual adaptive detail CNN inputs.
+- Bounded detail multiplier.
+- Spatial reconstruction.
+- Hard annular normalization.
+- Three positive SIDM output maps.
+
+Verify the diagram against the actual forward implementation.
+
+Include:
+
+- The low-frequency CDM bypass.
+- The correct dependency of the adaptive detail CNN on CDM-derived inputs.
+- The actual annular normalization equation.
+- The outside-disk behavior.
+
+Do not depict normalization as enforcing ground-truth radial profiles.
+
+Do not claim global mass conservation.
+
+Do not draw unimplemented connections.
+
+Use concise labels and readable mathematical notation.
+
+Export:
+
+- `figure1_architecture.pdf`
+- `figure1_architecture.png`
+
+The architecture figure must be independent of evaluation population and analytical-baseline selection.
+
+## 20. Main-paper Table 1 — Five-model benchmark
+
+Implement one shared publication table generator.
+
+Generate the existing authoritative development version now.
+
+Support regeneration after explicit analytical-baseline approval.
+
+Generate the held-out version only after formal scoring.
+
+Use exactly the five selected final methods and five primary metrics.
+
+Include:
+
+- Consistent model display names.
+- Four decimal places for dex metrics.
+- Three decimal places for percentage-point metrics.
+- Clearly stated metric units.
+- Bold best values.
+- Lower-is-better notation.
+- Correct evaluation-population labeling.
+
+Use full-precision scores to determine best values and rankings.
+
+The development caption must identify five-fold out-of-fold evaluation.
+
+The held-out caption must identify the frozen internal held-out evaluation and five-member ensemble protocol for fitted methods.
+
+Do not combine development and held-out populations into one score.
+
+Do not fabricate numerical held-out results.
+
+Keep the separate six-model analytical investigation outside the official five-model main table.
+
+## 21. Main-paper Figure 2 — Spatial reconstruction
+
+Implement one shared figure generator for development and held-out predictions.
+
+Use actual density arrays and verified prediction artifacts.
+
+Do not reconstruct maps from summary statistics.
+
+### Representative selection
+
+Reuse the existing deterministic CDM-only mass-proxy selection rule.
+
+For the compact main figure:
+
+- Use the median-mass-proxy representative.
+- Preserve the existing deterministic projection selection rule.
+- Resolve ties deterministically using stable row or group identifiers.
+- Record the exact selected group and projection.
+
+Do not select samples using prediction errors or SIDM target properties.
+
+### Layout
+
+Use the 1.0 cm²/g cross-section.
+
+Five columns:
+
+1. CDM.
+2. Ground Truth.
+3. RF.
+4. U-Net.
+5. PADT-Net.
+
+Three rows:
+
+1. Log density.
+2. Relative density change from CDM.
+3. Signed log-density residual.
+
+Use:
+
+`Relative change = 100 × (Y − X) / X`
+
+`Signed residual = log10(prediction) − log10(target)`
+
+Leave mathematically inapplicable panels blank.
+
+Use:
+
+- Consistent within-row color scales.
+- Zero-centered diverging color maps for signed changes and residuals.
+- Shared colorbars.
+- Clearly stated units.
+- Readable model and row labels.
+
+Define and record any visualization clipping rule.
+
+Do not clip or modify underlying evaluation data.
+
+Do not adjust individual model color scales to improve apparent performance.
+
+Generate the development version now.
+
+Generate the held-out version only after scoring.
+
+Keep full five-model comparisons, other cross-sections, additional representative halos and HF residual maps in the supplementary package.
+
+## 22. Main-paper Figure 3 — Physical fidelity
+
+Implement a shared 2 × 2 multi-panel figure generator.
+
+Panels:
+
+- (a) Relative radial response at SIDM 0.1.
+- (b) Relative radial response at SIDM 0.3.
+- (c) Relative radial response at SIDM 1.0.
+- (d) Population-average central density reduction versus cross-section.
+
+Show:
+
+- Ground Truth.
+- RF.
+- U-Net.
+- PADT-Net.
+
+Represent Identity using a zero-response reference where applicable.
+
+Preserve the exact radial geometry and equal-halo aggregation.
+
+Use radius in pixels unless a physical pixel scale is verified.
+
+Use percentage units for physical responses.
+
+Use consistent colors and line styles across panels.
+
+Use existing verified uncertainty definitions.
+
+If new uncertainty bands are computed from existing per-halo records, use the frozen halo-level bootstrap procedure and document it.
+
+Clearly distinguish uncertainty in population means from individual-halo prediction error.
+
+Do not use standard deviations as confidence intervals.
+
+Generate the development version now.
+
+Generate the held-out version only after scoring.
+
+Retain full five-model curves, analytical candidate comparisons, absolute radial profiles, central zooms and individual-halo diagnostics in the supplementary package.
+
+## 23. Main-paper Table 2 — Selected component investigations
+
+Use existing development CV results only.
+
+Generate a compact component comparison table:
+
+| Investigation | Before | After | Target metric |
+|---|---|---|---|
+| Learned radial response | Empirical prior | Radial Expert | Radial Change MAE |
+| Adaptive detail modulation | PADT-Fixed | PADT-Adaptive | HF-MAE |
+| Radial supervision | PADT-Adaptive | PADT-Radial | Radial Change MAE |
+
+Include:
+
+- Before and after values.
+- Absolute differences.
+- Relative percentage improvements.
+- Paired confidence intervals.
+
+Recompute all quantities from authoritative full-precision records.
+
+Provide the complete five-metric architecture comparison in the supplementary package.
+
+Explicitly document associated reconstruction and physical trade-offs.
+
+Do not imply that every component improves every metric.
+
+Do not treat the standalone Radial Expert comparison as a complete end-to-end architecture comparison.
+
+Do not repeat component selection on held-out data.
+
+## 24. Supplementary scientific evidence
+
+Organize evidence by scientific question rather than historical experiment stage.
+
+### Appendix A — Dataset and EDA
+
+Include:
+
+- Dataset and cohort counts.
+- Redshift and fold distributions.
+- Log-density distributions.
+- Relative density change distributions.
+- Matched CDM/SIDM examples.
+- CDM-derived mass-proxy distributions.
+- Motivation for log transformation and radial modeling.
+
+Use development data for exploratory analysis.
+
+Do not inspect real held-out targets.
+
+### Appendix B — Complete model and training definitions
+
+Include:
+
+- Identity definition.
+- Existing additive Simple Function equation and fitting constraints.
+- New multiplicative Simple Function equation and fitting procedure.
+- RF feature definitions and estimator hyperparameters.
+- U-Net architecture and input representation.
+- PADT architecture.
+- Radial features.
+- Empirical prior.
+- Adaptive detail modulation.
+- Parameter counts.
+- Optimization settings.
+- Augmentation.
+- Checkpoint rules.
+- Exact loss definitions.
+- Nominal and effective loss coefficients.
+
+Use actual configuration values.
+
+Distinguish experimentally investigated hyperparameters from inherited or fixed design choices.
+
+Do not invent reasons for hyperparameter choices unsupported by experiment history.
+
+Document which analytical baseline is currently selected.
+
+### Appendix C — Experimental protocol and metric definitions
+
+Include:
+
+- Frozen split procedure.
+- Five-fold fit/monitor/evaluation assignments.
+- Fit-only preprocessing.
+- Neural checkpoint policy.
+- RF and neural fitting-budget differences.
+- Primary and supplementary metric definitions.
+- Equal-halo aggregation.
+- Paired bootstrap.
+- Held-out ensemble protocol.
+- Historical target-exposure limitation.
+
+### Appendix D — Extended development benchmark
+
+Include:
+
+- Full overall benchmark.
+- Per-cross-section results.
+- Per-redshift results.
+- Per-fold results.
+- Paired model comparisons.
+- Supplementary physical metrics.
+
+### Appendix E — Extended held-out benchmark
+
+Generate only after formal scoring.
+
+Include:
+
+- Full overall benchmark.
+- Per-cross-section results.
+- Per-redshift results.
+- Paired model comparisons.
+- Supplementary physical metrics.
+
+Do not generate held-out per-fold results because the held-out predictions are ensemble predictions.
+
+### Appendix F — Extended spatial and physical predictions
+
+Include:
+
+- Low, median and high CDM mass-proxy representatives.
+- Full five-model density comparisons.
+- All three cross-sections.
+- Relative density change maps.
+- Signed residual maps.
+- HF residual maps.
+- Absolute radial profiles.
+- Relative radial profiles.
+- Central response diagnostics.
+
+Preserve deterministic representative selection.
+
+### Appendix G — Architecture investigations
+
+Include the complete existing comparison of:
+
+- Matched U-Net.
+- Empirical radial prior.
+- Standalone Radial Expert.
+- PADT-Fixed.
+- PADT-Adaptive.
+- PADT-Radial.
+
+Include all five primary metrics.
+
+Retain verified paired component comparisons.
+
+### Appendix H — Loss function investigations
+
+Preserve the approved development investigations:
+
+- TV weight sweep.
+- Reconstruction–physics weighting.
+- Additional HF supervision.
+- Additional mass supervision.
+- Multi-objective training.
+
+Generate a reconstruction-versus-radial-error scatter plot using actual full-precision results.
+
+Show the selected final PADT model and relevant reference models.
+
+Retain complete objective configurations and metric results.
+
+Do not hide unfavorable configurations.
+
+Do not describe PADT-Radial as the unique optimal Pareto solution.
+
+### Appendix I — Training behavior
+
+Include the verified training and monitor curves prepared in Section 18.
+
+### Appendix J — Analytical baseline investigation
+
+Include:
+
+- Mathematical comparison of the two analytical formulations.
+- Actual six-model development comparison.
+- Five fold-specific candidate coefficient sets.
+- Fitting convergence and runtime.
+- Paired statistical comparisons.
+- Population-average radial responses.
+- Reconstruction and physical-fidelity trade-offs.
+- Explicit analytical-baseline selection status.
+
+Document that the mass-dependent extension requires additional external information and falls outside the single-CDM-map task.
+
+### Appendix K — Reproducibility and limitations
+
+Include:
+
+- Environment specifications.
+- Artifact availability.
+- Execution commands.
+- Dataset acquisition instructions.
+- Training and evaluation limitations.
+- Scientific interpretation limitations.
+
+Do not include obsolete screening experiments, E1–E4 or H1/H2 in the primary publication evidence package.
+
+Retain their historical artifacts unchanged.
+
+Do not launch additional training experiments to fill supplementary sections.
+
+Report unavailable evidence explicitly.
+
+---
+
+# Part VIII — Scientific interpretation and publication quality
+
+## 25. Results writing reference
+
+Generate an evidence-linked `RESULTS_WRITING_REFERENCE.md` for development results.
+
+Organize it around:
+
+1. Overall reconstruction accuracy.
+2. Scale-specific reconstruction errors.
+3. Analytical baseline comparison.
+4. Radial physical fidelity.
+5. Population-average central responses.
+6. Individual-halo central contrast accuracy.
+7. Architecture component investigations.
+8. Loss function trade-offs.
+9. Training behavior.
+10. Limitations.
+
+Every quantitative claim must identify its source artifact.
+
+Recompute percentages from full-precision values.
+
+Verify the original benchmark findings, including approximately:
+
+- U-Net improves Log MAE over Identity by 22.36%.
+- PADT-Net reduces Radial Change MAE relative to U-Net by 18.24%.
+- PADT-Net increases Log MAE relative to U-Net by 3.83%.
+- PADT-Net increases HF-MAE relative to U-Net by 6.36%.
+- PADT-Net reduces Radial Change MAE relative to RF by 2.31%.
+
+Use these figures as verification references, not hard-coded computational inputs.
+
+Include paired confidence intervals for relevant comparisons.
+
+For the original five-model benchmark, verify that:
+
+- U-Net has the strongest overall reconstruction.
+- PADT-Net has the lowest radial error.
+- RF has the lowest CC-MAE.
+- PADT-Net does not dominate every baseline on every metric.
+- No PADT variant met the earlier comprehensive balanced-model guardrails.
+- Population-average agreement does not establish accurate individual-halo predictions.
+- The selected PADT configuration represents a reconstruction–physical-fidelity trade-off.
+
+These rankings apply to the original benchmark.
+
+If the analytical baseline is subsequently replaced, recompute all affected rankings and conclusions.
+
+Do not hard-code original rankings into the updated benchmark.
+
+Prepare an equivalent held-out results reference generator.
+
+It must derive conclusions from actual held-out scores after formal scoring.
+
+Do not hard-code development rankings or improvements into future held-out conclusions.
+
+Report unfavorable or contradictory held-out findings without changing frozen model selection.
+
+## 26. Evaluation limitations and scientific honesty
+
+Explicitly document:
+
+- Development-based architecture and objective selection.
+- Development-based analytical-baseline selection if applicable.
+- Potential optimism of development performance estimates.
+- Single training seed.
+- Different classical and neural fitting budgets.
+- Unknown cross-redshift halo lineage.
+- Conditional interpretation of bootstrap intervals.
+- Limitations of single projected CDM input.
+- Limitations of Gaussian scale-specific metrics.
+- Potential annular boundary discontinuities.
+- Historical held-out target exposure from earlier exploratory work.
+- The analytical candidate's shared radial functional form and outside-disk identity convention.
+
+Use the term:
+
+`internal held-out evaluation`
+
+Do not describe the held-out cohort as a completely untouched external test.
+
+Distinguish development single-member OOF predictions from held-out five-member ensemble predictions.
+
+Do not interpret differences between these benchmarks solely as a generalization gap.
+
+Do not claim:
+
+- A proven theoretical information limit.
+- Direct recovery of three-dimensional substructure.
+- Global mass conservation.
+- Universal PADT superiority.
+- Statistical independence across redshift snapshots.
+
+## 27. Publication quality and four-page report constraints
+
+Use consistent:
+
+- Typography.
+- Model names.
+- Colors.
+- Line styles.
+- Mathematical notation.
+- Units.
+- Figure and table captions.
+
+Export vector PDF figures where appropriate.
+
+Provide PNG previews.
+
+Density-map panels may contain embedded raster images at adequate resolution.
+
+Use shared legends and colorbars.
+
+Avoid duplicated legends, excessive whitespace, tiny text and redundant panels.
+
+Use the official course report template's actual column dimensions if available.
+
+If the template is unavailable, state the assumed dimensions.
+
+Inspect all main figures at their intended printed size.
+
+Prepare captions explaining:
+
+- What is displayed.
+- Which evaluation population is used.
+- Which quantities or metrics are plotted.
+- How representative samples are selected.
+- What uncertainty intervals represent.
+
+The recommended main-paper evidence consists of:
+
+1. PADT architecture figure.
+2. Five-model benchmark table.
+3. Compact spatial reconstruction figure.
+4. Combined radial and central response figure.
+5. Compact component-ablation table.
+
+The main evidence must be understandable without reading the appendix.
+
+Do not assume reviewers will grade or read the appendix.
+
+Do not duplicate the main benchmark as unnecessary bar charts.
+
+Do not prioritize decorative refinements over scientific correctness or formal execution readiness.
+
+---
+
+# Part IX — Output organization and reproducibility
+
+## 28. Required publication output structure
+
+Create a separate publication directory:
+
+`darkmatter_final/paper_ready/`
+
+Do not overwrite `paper_results/`.
+
+Use the following structure:
+
+```text
+paper_ready/
+    shared/
+        figure1_architecture.pdf
+        figure1_architecture.png
+
+    development/
+        main/
+            table1_benchmark.tex
+            table1_benchmark.csv
+            figure2_spatial_reconstruction.pdf
+            figure2_spatial_reconstruction.png
+            figure3_physical_fidelity.pdf
+            figure3_physical_fidelity.png
+            table2_component_ablation.tex
+            table2_component_ablation.csv
+        appendix/
+        RESULTS_WRITING_REFERENCE.md
+
+    analytical_investigation/
+        comparison.csv
+        comparison.tex
+        per_cross_section.csv
+        per_redshift.csv
+        per_fold.csv
+        coefficients.csv
+        paired_comparisons.csv
+        radial_profiles.csv
+        radial_profiles.pdf
+        radial_profiles.png
+        RESULTS_ANALYSIS.md
+        provenance.json
+        completion.json
+
+    heldout/
+        README.md
+
+    FIGURE_INVENTORY.md
+    REPORT_EVIDENCE_MAP.md
+    provenance.json
+```
+
+Additional files may be included where scientifically necessary.
+
+Keep large fitted estimators, raw data and prediction arrays in documented artifact or results directories rather than committing them unnecessarily to Git.
+
+Populate the development and analytical investigation outputs during this task.
+
+The held-out publication directory must contain only execution documentation until formal scoring.
+
+Do not include fabricated numerical held-out placeholders.
+
+### Approved benchmark replacement
+
+If the authors subsequently approve a different analytical baseline, preserve the original development publication and generate a separately identified approved publication configuration.
+
+Record its model registry and provenance.
+
+Do not silently overwrite the original authoritative publication.
+
+### Held-out publication
+
+After formal scoring, the held-out publication command must generate:
+
+- Overall benchmark CSV and LaTeX table.
+- Per-cross-section results.
+- Per-redshift results.
+- Paired statistical comparisons.
+- Main spatial reconstruction figure.
+- Main physical fidelity figure.
+- Extended supplementary figures.
+- Results writing reference.
+- Provenance.
+- Completion receipt.
+
+### Artifact inventory
+
+For every figure and table, record:
+
+- Source artifacts.
+- Evaluation population.
+- Model identities.
+- Metric definitions.
+- Selection rule where applicable.
+- Aggregation method.
+- Uncertainty definition.
+- Intended report section.
+- Output checksum.
+
+Reuse existing artifact and publication utilities where possible.
+
+## 29. Reproducibility and reviewer usability
+
+Ensure the normal `darkmatter_final/` implementation does not require historical sibling source code.
+
+Historical result reproduction may use documented external artifacts.
+
+Clearly distinguish:
+
+- Standalone scientific implementation.
+- Historical artifact reproduction.
+- Fresh model fitting.
+- Analytical candidate investigation.
+- Explicit analytical-baseline selection.
+- Frozen held-out execution.
+- Publication generation.
+
+Provide tested environment specifications using actual installed versions.
+
+Preserve existing supported dependency ranges.
+
+Document the verified Kuma CUDA environment separately.
+
+Do not install or upgrade dependencies unnecessarily.
+
+Verify that README instructions correspond to actual executable commands.
+
+Document:
+
+- Dataset acquisition.
+- Required data format.
+- Data preparation.
+- Feature generation.
+- Cross-validation.
+- Training.
+- Inference.
+- Evaluation.
+- Analytical-baseline selection.
+- Publication generation.
+
+Inventory pretrained artifacts and their accessibility.
+
+Distinguish:
+
+- Artifacts included in Git.
+- Authorized external storage.
+- Personal cluster storage.
+- Artifacts requiring recovery or formal refitting.
+
+Do not claim reviewer access without evidence.
+
+Do not invent download URLs.
+
+Do not upload restricted datasets, credentials or private artifacts without authorization.
+
+Cite external libraries, datasets and borrowed model implementations accurately.
+
+Record actual remaining external-access blockers.
+
+---
+
+# Part X — Verification and acceptance criteria
+
+## 30. Required verification tests
+
+Run the existing standalone and equivalence test suites.
+
+Add focused tests for all newly implemented functionality.
+
+### 30.1 Scientific equivalence
+
+Verify:
+
+- Existing benchmark values remain unchanged.
+- Existing architecture and loss ablation values remain unchanged.
+- Shared metrics reproduce authoritative development scores.
+- Model and preprocessing identities are preserved.
+- New candidate fitting follows the supplied mathematical procedure.
+- The analytical candidate uses the exact frozen development folds.
+- Profile-to-map equivalence holds.
+- All five candidate coefficient sets are usable.
+- Candidate results remain separate from the authoritative benchmark.
+
+### 30.2 Data integrity
+
+Verify:
+
+- Development readers reject held-out rows.
+- Inference readers expose only authorized CDM inputs.
+- Incorrect row ordering is rejected.
+- Incorrect channel ordering is rejected.
+- Duplicate or missing predictions are rejected.
+- Non-finite or non-positive predictions are rejected.
+- No additional development samples are excluded.
+
+### 30.3 Artifact integrity
+
+Verify:
+
+- Missing required model members block inference.
+- Incorrect checkpoint identities are rejected.
+- Modified artifact hashes are rejected.
+- Incompatible RF parity receipts are rejected.
+- Mixed analytical coefficient sets are rejected.
+- Completed prediction artifacts cannot be silently replaced.
+- Incompatible held-out manifests are invalidated after authorized analytical-baseline changes.
+
+### 30.4 Analytical-baseline selection
+
+Verify:
+
+- Both analytical implementations can be selected explicitly.
+- Original authoritative results remain unchanged.
+- Exactly five methods enter the selected final benchmark.
+- Selected coefficients match the selected implementation.
+- Affected results and documentation are regenerated.
+- Selection after held-out prediction freezing is rejected.
+
+Use synthetic fixtures and available development artifacts.
+
+Do not execute a final replacement without explicit author approval.
+
+### 30.5 Synthetic held-out execution
+
+Run a complete synthetic held-out workflow end to end.
+
+Verify:
+
+- Complete five-model inference.
+- Correct five-member linear-density averaging.
+- Identity prediction correctness.
+- Both analytical inference implementations.
+- Prediction freezing.
+- Explicitly authorized synthetic target scoring.
+- Shared evaluation and aggregation.
+- Complete synthetic publication generation.
+
+Use synthetic targets only.
+
+Do not access real held-out targets.
+
+### 30.6 Publication safeguards
+
+Verify:
+
+- Incomplete results are rejected.
+- Smoke-test outputs cannot enter formal publication.
+- Development and held-out results cannot be mislabeled.
+- Formal held-out publication requires a valid scoring receipt.
+- CC-MAE is not reported as a single-cross-section metric.
+- Representative selection does not depend on target values or prediction errors.
+- Benchmark rankings are computed from actual full-precision results.
+- Analytical candidate outputs do not silently replace official results.
+
+### 30.7 Reviewer execution
+
+Verify:
+
+- Normal implementation works without historical sibling source code.
+- Documented commands and CLI arguments exist.
+- Required environment dependencies are documented.
+- Artifact access requirements are explicit.
+
+Inspect actual generated development PDF figures at their intended paper size.
+
+Report actual passed, failed and skipped test counts.
+
+Do not describe skipped tests as passed.
+
+Do not claim formal RF refitting or real held-out execution has been verified when it has not occurred.
+
+## 31. Acceptance criteria
+
+The implementation task is complete only when:
+
+1. Existing scientific configurations and authoritative results are preserved.
+2. Existing development benchmark reproduction passes verification.
+3. The new analytical candidate is implemented correctly.
+4. The actual five-fold candidate experiment is completed.
+5. Complete six-model development comparison results are available.
+6. All five candidate coefficient sets and provenance are saved.
+7. The analytical-baseline selection operation is implemented and tested.
+8. Main development figures and tables are generated from verified artifacts.
+9. Existing architecture and loss ablation evidence is organized and reproducible.
+10. Training behavior evidence is prepared where available.
+11. The frozen held-out execution workflow is implemented.
+12. RF refitting and parity verification commands are implemented.
+13. The synthetic held-out workflow passes end-to-end tests.
+14. Target isolation and scoring authorization are verified.
+15. The shared publication engine supports both evaluation populations.
+16. Reviewer execution instructions are documented and tested.
+17. All missing artifacts and remaining formal execution blockers are explicitly reported.
+
+Do not declare the project fully experiment-ready if required implementation or verification remains incomplete.
+
+Distinguish:
+
+- Implementation complete.
+- Synthetic execution verified.
+- Development results verified.
+- Analytical candidate evaluation complete.
+- Final analytical-baseline decision pending or approved.
+- Formal RF estimators available or missing.
+- RF parity verified or pending.
+- Real held-out execution pending.
+- Reviewer artifact access verified or unverified.
+
+---
+
+# Part XI — Execution order and final handover
+
+## 32. Mandatory implementation order
+
+Execute the work in the following order.
+
+### Phase 0 — Inspect and preserve
+
+Complete the repository, configuration, data and artifact inspection.
+
+Record authoritative results and checksums.
+
+Identify actual blockers.
+
+### Phase 1 — Analytical baseline investigation
+
+Implement the mass-independent analytical candidate.
+
+Run numerical verification.
+
+Execute the actual five-fold development experiment.
+
+Generate the complete six-model comparison and scientific evidence.
+
+Do not wait for author selection before continuing independent implementation work.
+
+### Phase 2 — Formal execution readiness
+
+Implement:
+
+- Shared evaluation interfaces.
+- Analytical-baseline selection.
+- RF refitting and parity verification.
+- Model manifests.
+- CDM-only held-out inference.
+- Prediction freezing.
+- Explicit scoring authorization.
+- Kuma execution scripts.
+
+Prioritize these components because formal held-out execution depends on them.
+
+### Phase 3 — Scientific publication
+
+Generate:
+
+- Existing authoritative development benchmark.
+- Main architecture figure.
+- Main benchmark table.
+- Main spatial reconstruction figure.
+- Main physical fidelity figure.
+- Component investigation table.
+- Separate analytical investigation package.
+- Supplementary scientific evidence.
+- Results writing reference.
+
+### Phase 4 — Verification and reproducibility
+
+Run the required tests.
+
+Complete synthetic held-out execution.
+
+Inspect generated figures.
+
+Verify README commands.
+
+Prepare reviewer documentation and the final execution handover.
+
+Do not perform another large-scale refactor.
+
+Do not launch additional scientific investigations.
+
+### Failure handling
+
+If a required artifact is unavailable:
+
+- Report its exact identity.
+- Report its expected location.
+- Report the required retrieval or recovery procedure.
+- Continue independent implementation and synthetic verification where possible.
+
+Do not fabricate missing results.
+
+Do not silently substitute scientific configurations.
+
+Do not claim unavailable formal experiments are completed.
+
+Prioritize:
+
+1. Actual analytical candidate comparison.
+2. Held-out execution readiness.
+3. RF refitting and parity workflow.
+4. Shared evaluation and synthetic verification.
+5. Main-paper evidence.
+6. Reviewer reproducibility.
+7. Extended supplementary evidence.
+
+Do not let cosmetic improvements or redundant supplementary figures delay the critical execution path.
+
+## 33. Final implementation handover
+
+Provide one consolidated implementation report containing:
+
+1. Starting commit and final Git state.
+2. Files created or modified.
+3. Scientific configurations preserved.
+4. Authoritative benchmark preservation verification.
+5. Actual new analytical baseline results.
+6. Complete six-model development comparison.
+7. Five candidate coefficient sets and their provenance.
+8. Paired analytical-baseline comparisons.
+9. Recommendation on the analytical baseline, including trade-offs.
+10. Actual fitting and evaluation runtime.
+11. Actual passed, failed and skipped test counts.
+12. Development benchmark verification results.
+13. Generated main-paper figure and table paths.
+14. Generated supplementary evidence paths.
+15. Frozen model artifact inventory.
+16. RF parity acceptance rule and supporting evidence.
+17. Held-out execution readiness status.
+18. Missing artifacts and remaining blockers.
+19. Verified environment information.
+20. Exact commands for analytical-baseline selection.
+21. Exact copy-paste Kuma commands.
+22. Expected outputs and resource requirements.
+23. Exact commands for publication generation and transfer.
+
+Provide the remaining formal execution commands in this operational order:
+
+**Step A:** Verify environment, dataset and existing model artifacts.
+
+**Step B:** Explicitly select the final analytical baseline using development evidence and regenerate the approved five-model development publication.
+
+**Step C:** Submit the five RF fitting jobs.
+
+**Step D:** Verify RF development parity and freeze the complete selected model manifest.
+
+**Step E:** Execute held-out CDM-only inference.
+
+**Step F:** Verify and freeze predictions.
+
+**Step G:** Execute explicitly authorized held-out target scoring.
+
+**Step H:** Generate final benchmark tables, figures, statistical comparisons and report evidence.
+
+**Step I:** Transfer only the required publication outputs to the local machine.
+
+Every command must correspond to an implemented and tested interface.
+
+Distinguish commands tested on synthetic fixtures from commands actually executed on real development data or the cluster.
+
+Do not leave scientific implementation work for the user to complete manually.
+
+Do not provide another planning document instead of implementation.
+
+Do not automatically execute the analytical-baseline replacement.
+
+Do not launch formal RF jobs or real held-out evaluation during this task.
+
+Complete all permitted implementation, real analytical candidate evaluation, publication generation and verification work.
+
+Then stop for the authors' analytical-baseline decision and authorization of the remaining formal experiments.
