@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. Lower is better. Log, LF and HF errors are in dex. Radial and CC errors are in percentage points.}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Log MAE & LF-MAE & HF-MAE & Radial MAE & CC-MAE \\
+\midrule
+Identity & 0.0966 & 0.0695 & 0.0477 & 7.041 & 11.510 \\
+Simple Function (log-ratio) & 0.0966 & 0.0694 & 0.0477 & 6.669 & \textbf{8.570} \\
+Random Forest & 0.0779 & 0.0606 & 0.0339 & 6.390 & 8.624 \\
+U-Net & \textbf{0.0749} & \textbf{0.0595} & \textbf{0.0322} & 7.629 & 8.760 \\
+PADT-Net & 0.0775 & 0.0601 & 0.0342 & \textbf{6.083} & 8.611 \\
+\bottomrule
+\end{tabular}
+\end{table*}

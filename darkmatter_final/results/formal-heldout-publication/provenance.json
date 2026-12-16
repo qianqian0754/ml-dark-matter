@@ -1,0 +1,266 @@
+{
+  "operation": "heldout-paper",
+  "smoke": false,
+  "models": [
+    "identity",
+    "simple-function-logratio",
+    "rf",
+    "matched-unet",
+    "padt-radial"
+  ],
+  "scoring_sha256": "c003dc7f973316cd9054cdb2e4fec7b674ee303173c22c80d13ab4e238e957ce",
+  "implementation": {
+    "final_publication.py": "fc87c1c2d6b4e6baaf690daaab759177bca5672b30e52f2372c4d57fc4f9d920"
+  },
+  "inventory": {
+    "heldout/main/figure2_spatial_reconstruction.pdf": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. SIDM 1.0 cm²/g, median of the recorded CDM-only median proxies, projection 0. Shared scales show displayed 1st–99th log-density percentiles and symmetric 99th absolute scales. Color clipping affects display only.",
+      "sha256": "feff9b3cc5038a934a7c29d0531467899968231fe34608cfaa0fa1669d8d6ff4",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/main/figure2_spatial_reconstruction.png": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. SIDM 1.0 cm²/g, median of the recorded CDM-only median proxies, projection 0. Shared scales show displayed 1st–99th log-density percentiles and symmetric 99th absolute scales. Color clipping affects display only.",
+      "sha256": "8f35d952b6abfa6a39419dc75a07dbb7ab93dd7f5af4961f315608890b59d261",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/main/figure3_physical_fidelity.pdf": {
+      "source": "radial_profiles.csv and central_responses.csv",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. Relative density responses and central reductions are shown in percent. The three projections are averaged within each snapshot halo before averaging halos equally. Radial shading for ground truth, PADT-Net and the log-ratio baseline and the central error bars show pointwise 95% percentile intervals from 1,000 snapshot-halo bootstrap resamples. Identity is the zero line.",
+      "sha256": "cdf6e19080bb13732fe259e8547431864e474962226ae5cdc70791337e6ac5e9",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/main/figure3_physical_fidelity.png": {
+      "source": "radial_profiles.csv and central_responses.csv",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. Relative density responses and central reductions are shown in percent. The three projections are averaged within each snapshot halo before averaging halos equally. Radial shading for ground truth, PADT-Net and the log-ratio baseline and the central error bars show pointwise 95% percentile intervals from 1,000 snapshot-halo bootstrap resamples. Identity is the zero line.",
+      "sha256": "c88e7cb63f4f154000923b4a43b0906a12f0b5c8e21beb35b19e1ea72275d20d",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/low_sidm1.pdf": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. low CDM-only representative, 0.1 cm²/g and projection 0.",
+      "sha256": "c5095f2834549a6a497ea028ef1ac25779b1f9a7eab1fb56ebe2113beb5d2db6",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/low_sidm1.png": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. low CDM-only representative, 0.1 cm²/g and projection 0.",
+      "sha256": "d07d2d0a96d3693360542aa210930c5ec0e9f5634e7267ba82adde6aead807c6",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/low_sidm2.pdf": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. low CDM-only representative, 0.3 cm²/g and projection 0.",
+      "sha256": "46fd7a641d67c3fb8c3815caab7b85755190e3587f00d72ffa64ec3ee21c63e4",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/low_sidm2.png": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. low CDM-only representative, 0.3 cm²/g and projection 0.",
+      "sha256": "5062afcb8a8b573c57a2aa4be0417cf215590fc0205355a9fe2a917fb4200692",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/low_sidm3.pdf": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. low CDM-only representative, 1 cm²/g and projection 0.",
+      "sha256": "97774fe570676f6d2ecb5a7acbaacae7d420b3e6beaf3f0e266301174ff0892c",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/low_sidm3.png": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. low CDM-only representative, 1 cm²/g and projection 0.",
+      "sha256": "f28997cbea3eef7185bc6b9ccf409e35005ff73d4d707e11c67f4fb38e407dd3",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/median_sidm1.pdf": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. median CDM-only representative, 0.1 cm²/g and projection 0.",
+      "sha256": "5afd0778ae5e3fc220d76440fd85f8d739fef9cea5180c1c7bc662d66ac1ae2c",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/median_sidm1.png": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. median CDM-only representative, 0.1 cm²/g and projection 0.",
+      "sha256": "f4d348d7086d3c0cbef6aa8828d7116e07a1cbc13c423701bf2333ea24385a1d",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/median_sidm2.pdf": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. median CDM-only representative, 0.3 cm²/g and projection 0.",
+      "sha256": "56bd525c818988c59adaa844df47261a8033cf371d6eaab905e68a7983fc62ef",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/median_sidm2.png": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. median CDM-only representative, 0.3 cm²/g and projection 0.",
+      "sha256": "714320a66dc8eef43bf82fcc5d6074391bb4d5ecd88b976eced4059b857bf8f3",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/median_sidm3.pdf": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. median CDM-only representative, 1 cm²/g and projection 0.",
+      "sha256": "dea5be1a53996a118d351fd1f781b3423eb59ab933f6ef27afd054c862f30214",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/median_sidm3.png": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. median CDM-only representative, 1 cm²/g and projection 0.",
+      "sha256": "64b502441ccd77fa703e5a8ebc0f0737778bcf1296f5690c4ed3ed7309727861",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/high_sidm1.pdf": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. high CDM-only representative, 0.1 cm²/g and projection 0.",
+      "sha256": "f5ce12a64db832b9eff40ac684abbaacd45120b0428b0dce1acfa11e747f73f6",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/high_sidm1.png": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. high CDM-only representative, 0.1 cm²/g and projection 0.",
+      "sha256": "bd4e90cb71697773bd65fa16edc70a10a34a709b0f4eb5689cc617d7d2230584",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/high_sidm2.pdf": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. high CDM-only representative, 0.3 cm²/g and projection 0.",
+      "sha256": "5bf2d31e866b7b8d80c79b0015d7748730fd56b25747ce99d1bb74b293628d69",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/high_sidm2.png": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. high CDM-only representative, 0.3 cm²/g and projection 0.",
+      "sha256": "c92fc6bca36674b066136fdb33ee41c9b8aa478ad3c64e5a73fd9d6722ada45e",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/high_sidm3.pdf": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. high CDM-only representative, 1 cm²/g and projection 0.",
+      "sha256": "784dfda5972afefcf5fdec43beaaf16c895ca0bacfe8142be173ab64c02b7036",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/high_sidm3.png": {
+      "source": "representatives.csv and representative_maps.npz",
+      "caption": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles. high CDM-only representative, 1 cm²/g and projection 0.",
+      "sha256": "cd363420ea0d551d2222cf912f039e72af7e0ae7da327f48f3456c71c6fb487f",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles."
+    },
+    "heldout/appendix/absolute_profiles.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "713d35563b54f1fc7f6c3a4a8bc3275428357b99a1dcd20e2a4a87fed210302f"
+    },
+    "heldout/appendix/central_contrasts.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "88a69d8dc72a7c0009fef24d75c65b4bc9fee02a253ec149e16c766aa4c89944"
+    },
+    "heldout/appendix/central_halo_errors.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "0d2af40dcd05ea23b4d49430c4943b4e7ef4b84193ab780bd5b753b58b56ba6e"
+    },
+    "heldout/appendix/central_responses.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "064c11ed2595e4621aed0e0469efa734fa635dbb210675a2997be50fbc82b2b9"
+    },
+    "heldout/appendix/central_single_channel_errors.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "2cab000378cb382238262b5e27271ba758e2c3c08bcfc8f5b7a1993632924104"
+    },
+    "heldout/appendix/individual_profiles.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "b5fb4bf7ae2864248ae8e4b9416bda48316bd298de2ee45d31ac49871c5f8c00"
+    },
+    "heldout/appendix/overall_benchmark.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "b6b1356f87d6e31589a08f09d4f24ff78a4509d862c695323019ac0c80a2d0b9"
+    },
+    "heldout/appendix/paired_comparisons.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "ffff7e379b4790165607ed3d66cac43a56ebf9ebb430b1637c19dc013fb81399"
+    },
+    "heldout/appendix/per_cross_section.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "643de1d3ce236cc9e462a80aa4ba55f56e1890139e38da30f4704d0afe5a1834"
+    },
+    "heldout/appendix/per_halo.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "d050fdd4c4227b2cba6ee70666f90ab9caa91e65b230a9ada4a68856ea0d6881"
+    },
+    "heldout/appendix/per_projection.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "8dc41f9a07ebf1694e9c32c74c996f4556801969715408774bf17baa84625e54"
+    },
+    "heldout/appendix/per_redshift.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "dc78d34e826b1edc60c6e14e1798e3b40e3361c6238b74851b610107ce2a4846"
+    },
+    "heldout/appendix/population_counts.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "0a94107b96fd8a41f7c5e66e97a669d2375b08e2194c401c8410d3297076b1f8"
+    },
+    "heldout/appendix/radial_errors.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "420bf864e8740f26036bfe956821d74dce0311805002c55e871efaf49eb89154"
+    },
+    "heldout/appendix/radial_profiles.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "b78f053df5d7dc6396f975c53d085967ac4b4e38eb5dc1d9e96a57b0d05fa2a3"
+    },
+    "heldout/appendix/representatives.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "c6f246a7ac6142e36293fdccb62c766ea76763677a9ea2dba89767f6d310b7be"
+    },
+    "heldout/appendix/signed_radial_bias.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "d46c965636b2a97172ecf8c30cb9bba7e116d6c2ab79898a5c69f5f54636f7f3"
+    },
+    "heldout/appendix/supplementary.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "0a1dfd2237d3673a48e3a26cf185f85391d87787d64b1e39448da3e0811270d4"
+    },
+    "heldout/main/table1_benchmark.csv": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "bcdc34befa7261c9f10a1ea0a2eb9eb03c34a99eccbcab13697acc7192c7c7d4"
+    },
+    "heldout/main/table1_benchmark.tex": {
+      "source": "Verified source tables, ablations, EDA or training histories",
+      "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+      "sha256": "d640f9d012f85cdf5840fe6ed5de5c3362b5f7aa53c4edee2aea836832173edf"
+    }
+  },
+  "metrics": [
+    "log_mae_dex",
+    "lf_mae_dex",
+    "hf_mae_dex",
+    "radial_change_mae_pp",
+    "central_density_contrast_mae_pp"
+  ],
+  "aggregation": "equal snapshot-halo weight",
+  "uncertainty": {
+    "seed": 2026,
+    "resamples": 1000,
+    "percentiles": [
+      2.5,
+      97.5
+    ]
+  },
+  "size_assumption": "7.0-inch full width for main figures"
+}

@@ -1,0 +1,35 @@
+{
+  "example": {
+    "case": "heldout_median",
+    "mass_category": "median",
+    "halo": "z=0.25|z0.250_169",
+    "row": "1891",
+    "projection": "0",
+    "rank_zero_based": "104",
+    "cdm_mass_proxy": "9.067157844233391e+17"
+  },
+  "population": "Frozen internal held-out evaluation on 208 snapshot halos and 624 projections. Fitted methods use five-member linear-density ensembles.",
+  "scales": [
+    {
+      "quantity": "Log density (dex)",
+      "limits": [
+        12.92865065028638,
+        14.838446459884514
+      ]
+    },
+    {
+      "quantity": "Relative change (%)",
+      "limits": [
+        -68.73785773061827,
+        68.73785773061827
+      ]
+    },
+    {
+      "quantity": "Signed residual (dex)",
+      "limits": [
+        -0.3542581509565889,
+        0.3542581509565889
+      ]
+    }
+  ]
+}

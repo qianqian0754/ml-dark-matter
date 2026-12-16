@@ -1,0 +1,4 @@
+﻿case,mass_category,halo,row,projection,rank_zero_based,cdm_mass_proxy
+heldout_low,low,z=0.125|z0.125_279,1176,0,20,6.794732978508394e+17
+heldout_median,median,z=0.25|z0.250_169,1891,0,104,9.067157844233391e+17
+heldout_high,high,z=0.0|z0.000_62,38,0,187,1.3987850106619075e+18
