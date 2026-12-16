@@ -6,7 +6,7 @@ set -euo pipefail
 : "${DM_STAGE_ENV:?Existing stage4_env.sh}"
 : "${DM_RAW:?Authorized raw BAHAMAS pickle}"
 [[ -z "${SLURM_JOB_ID:-}" ]] || { echo 'Submit from the login node.' >&2; exit 2; }
-phase=${1:?Choose preflight, rf, parity, manifest, inference, freeze, score or publication}
+phase=${1:?Choose preflight, rf, parity, parity-numerical, manifest, inference, freeze, score or publication}
 after=${2:-}
 [[ -z "$after" || "$after" =~ ^[0-9]+$ ]] || { echo 'Optional dependency must be a numeric job ID.' >&2; exit 2; }
 DM_FINAL_PROJECT=$(realpath -e "$DM_FINAL_PROJECT")
@@ -18,7 +18,7 @@ export DM_FINAL_PROJECT DM_FINAL_RUN DM_STAGE_ENV DM_RAW
 case "$phase" in
     preflight) time=00:45:00 ;;
     rf) time=04:00:00 ;;
-    parity|manifest) time=01:00:00 ;;
+    parity|parity-numerical|manifest) time=01:00:00 ;;
     inference|score|publication) time=02:00:00 ;;
     freeze) time=00:45:00 ;;
     *) echo "Unknown final execution phase: $phase" >&2; exit 2 ;;
@@ -63,7 +63,7 @@ args=(--parsable --export=ALL --account="${DM_ACCOUNT:-cs-433}" --qos="${DM_QOS:
       --partition="${DM_PARTITION:-l40s}" --gres=gpu:1 --cpus-per-task=4 --mem=20G
       --time="$time" --job-name="$job_name" --kill-on-invalid-dep=yes)
 log="$phase-%j.log"
-if [[ "$phase" == rf || "$phase" == parity ]]; then
+if [[ "$phase" == rf || "$phase" == parity || "$phase" == parity-numerical ]]; then
     args+=(--array='0-4%2')
     log="$phase-%A_%a.log"
 fi

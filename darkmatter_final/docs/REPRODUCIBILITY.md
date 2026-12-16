@@ -34,3 +34,12 @@ The new formal training entry points were tested at the fit-to-inference level u
 - `benchmark`, `padt-ablation`, `figures`, `report` and `package-paper` publish the paper-facing archive result. The report and figures are based on the exact verified publication receipts. Archive checkpoint replay is the separate `replay` command.
 
 The historical holdout caveats, neural fit roles and statistical limits belong with any citation of the benchmark. [Technical reference](PAPER_TECHNICAL_REFERENCE.md)
+
+
+## RF numerical-equivalence verification
+
+The original workflow preserves exact decoded-array parity and its receipts under `rf/parity/`. The alternate `numerical-equivalence-v1` workflow requires explicit author approval bound to the five stored RF estimators, development dataset, and reference archive. It uses the historical numerical environment and the existing official evaluation code on development data only.
+
+The numerical path verifies ordered projection and channel identities, positive finite densities, fit and reference hashes, the three approved prediction error bounds, and the five native metric differences for each fold and for the complete development cohort. The manifest recomputes the equal-halo aggregation from the aligned development score evidence and records that evidence in `model-manifest-numerical/rf-cohort-parity.json`. A numerical pass establishes the stated numerical equivalence. Exact-array parity remains a separate test. [Continuation commands and thresholds](FINAL_EXECUTION.md#resume-after-rf-recovery-job-5351625)
+
+Kuma array `5352603` verified all 2,502 development projections from 834 halo groups. The largest fold maximum relative density error was `1.3166874304692484e-15`. The largest fold maximum and mean absolute log-density errors were `1.7763568394002505e-15` and `2.0250231594333923e-18` dex, respectively. The largest fold-level metric difference was `3.552713678800501e-15` percentage points for central density contrast MAE. All five pooled metric differences were zero at the recorded precision.

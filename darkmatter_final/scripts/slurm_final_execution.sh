@@ -22,6 +22,11 @@ export MPLCONFIGDIR="$run/logs/matplotlib" PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THR
 p() { stage4_python -B "$project/run.py" "$@"; }
 cache="$run/prepared"
 manifest="$run/model-manifest"
+manifest_policy=()
+if [[ -n "${DM_RF_NUMERICAL_AUTHORIZATION:-}" ]]; then
+    manifest="$run/model-manifest-numerical"
+    manifest_policy=(--rf-numerical-authorization "$DM_RF_NUMERICAL_AUTHORIZATION")
+fi
 cdm="$run/cdm-only"
 predictions="$run/predictions"
 frozen="$run/frozen"
@@ -46,9 +51,16 @@ case "$phase" in
         p rf-parity --cache "$cache" --bundle "$DM_BUNDLE" --fold "$k" --fit-dir "$run/rf/fits/fold$k" \
             --out "$run/rf/parity/fold$k" --reference-root "$DM_RF_REFERENCE_ROOT"
         ;;
+    parity-numerical)
+        k=${SLURM_ARRAY_TASK_ID:?Expected RF parity fold array index}
+        : "${DM_RF_NUMERICAL_AUTHORIZATION:?Numerical parity requires an explicit author receipt}"
+        p rf-parity --cache "$cache" --bundle "$DM_BUNDLE" --fold "$k" --fit-dir "$run/rf/fits/fold$k" \
+            --out "$run/rf/parity-numerical/fold$k" --reference-root "$DM_RF_REFERENCE_ROOT" \
+            --policy numerical-equivalence --numerical-authorization "$DM_RF_NUMERICAL_AUTHORIZATION"
+        ;;
     manifest)
         p prepare-heldout-manifest --cache "$cache" --bundle "$DM_BUNDLE" --rf "$run/rf" \
-            --workspace "$run/author" --out "$manifest"
+            --workspace "$run/author" --out "$manifest" "${manifest_policy[@]}"
         p verify-heldout-manifest --manifest "$manifest" --split "$DM_SPLIT"
         ;;
     inference)

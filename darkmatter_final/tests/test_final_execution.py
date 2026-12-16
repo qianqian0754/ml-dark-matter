@@ -1,4 +1,5 @@
 """Synthetic authorization and artifact tests for the final held-out workflow."""
+from argparse import ArgumentParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -14,14 +15,15 @@ from darkmatter_final.config import BENCHMARK
 from darkmatter_final.data.dataset import Dataset, prepare_data
 from darkmatter_final.data.geometry import Geometry
 from darkmatter_final.data.heldout import _native_density, heldout_metadata
-from darkmatter_final.experiments import heldout
+from darkmatter_final.experiments import final_cli, heldout, rf_numerical
 from darkmatter_final.experiments.analytical import fit_candidate, compare_scores, verify_member
 from darkmatter_final.experiments.benchmark import _score, _predictions, cross_validate
 from darkmatter_final.experiments.model_artifacts import PARITY, density_digest, expected_roles, rf_parity
 from darkmatter_final.experiments.selection import ADDITIVE, active, select
-from darkmatter_final.io import digest, fingerprint, read_json, write_json, write_npz_atomic
+from darkmatter_final.io import SIGMAS, digest, fingerprint, read_json, write_json, write_npz_atomic
 from darkmatter_final.models import MODELS, NEURAL
 from darkmatter_final.models.simple_logratio import MODEL, fit_parameters, log_ratio, predict
+from darkmatter_final.training.classical import forecast_classical
 from darkmatter_final.training.workflow import configuration, open_fit
 from darkmatter_final.tests.test_standalone import fixture
 
@@ -90,6 +92,8 @@ class SyntheticHeldout(TestCase):
             # The fixture benchmark carries the same scoring inventory as the archived reference.
             shutil.copytree(benchmark,use)
             bundle=root/'bundle'
+            reference_root=root/'rf-references'
+            reference_root.mkdir()
             binding=dict(operation='heldout-member-bundle',smoke=True,parity=PARITY,
                          cohort_sha256=digest(split),cache_sha256=digest(source.path/'completion.json'))
             with publication(bundle,binding) as tmp:
@@ -100,7 +104,10 @@ class SyntheticHeldout(TestCase):
                         record=dict(rows=expected_roles(source,name,fold),config_sha256=fingerprint(config))
                         if name=='rf':
                             prediction=dict(_predictions(source,cv/'predictions',fold,('rf',)))['rf']
-                            record.update(decoded_sha256=density_digest(prediction))
+                            ref=reference_root/f'fold{fold}.npz'
+                            np.savez(ref,row=record['rows']['outer'],channels=SIGMAS,random_forest=prediction)
+                            record.update(decoded_sha256=density_digest(prediction),archive=dict(
+                                root='benchmark_v1',relative_path=ref.name,bytes=ref.stat().st_size,sha256=digest(ref)))
                         else:
                             fit=fits/name/f'fold{fold}'
                             _,chosen,path=open_fit(source,name,fold,fit)
@@ -118,6 +125,22 @@ class SyntheticHeldout(TestCase):
             shutil.copytree(fits/'rf',rf_root/'fits')
             for fold in range(5):
                 rf_parity(source,bundle,fold,rf_root/'fits'/f'fold{fold}',rf_root/'parity'/f'fold{fold}')
+            numerical_approval=root/'numerical-approval'
+            with self.assertRaisesRegex(ValueError,'Explicit author'):
+                rf_numerical.authorize(source,bundle,rf_root,numerical_approval,'','Roundoff',rf_numerical.CONFIRMATION)
+            with self.assertRaises(FileNotFoundError):
+                rf_numerical.parity(source,bundle,rf_root,0,numerical_approval,reference_root,root/'missing-approval')
+            rf_numerical.authorize(source,bundle,rf_root,numerical_approval,'Synthetic author',
+                                   'Test rounding equivalence on the development fixture',rf_numerical.CONFIRMATION)
+            with patch.object(rf_numerical,'forecast_classical',side_effect=lambda *args:forecast_classical(*args)*1.001):
+                with self.assertRaisesRegex(ValueError,'numerical parity failed fold 0'):
+                    rf_numerical.parity(source,bundle,rf_root,0,numerical_approval,reference_root,root/'material-error')
+            with patch.object(rf_numerical,'forecast_classical',side_effect=lambda *args:np.nextafter(forecast_classical(*args),np.inf)):
+                for fold in range(5):
+                    accepted=rf_numerical.parity(source,bundle,rf_root,fold,numerical_approval,reference_root,
+                                                 rf_root/'parity-numerical'/f'fold{fold}')
+                    self.assertTrue(accepted['passed'])
+                    self.assertFalse(accepted['bitwise_equal'])
 
             investigation=root/'analytical'
             for fold in range(5):
@@ -146,7 +169,20 @@ class SyntheticHeldout(TestCase):
                         with self.assertRaisesRegex(ValueError,'outdated'):
                             heldout.verify_manifest(root/(model+'-pending'),split,require_ready=False)
                     manifest=work/'manifest'
-                    self.assertEqual(heldout.prepare_manifest(source,bundle,rf_root,work,manifest)['readiness'],'ready')
+                    approval_path=numerical_approval if model==MODEL else None
+                    self.assertEqual(heldout.prepare_manifest(source,bundle,rf_root,work,manifest,
+                                                             rf_numerical_authorization=approval_path)['readiness'],'ready')
+                    if approval_path:
+                        cohort=read_json(manifest/'rf-cohort-parity.json')
+                        self.assertEqual(cohort['n_projections'],int(np.count_nonzero(source.meta['fold']>=0)))
+                        self.assertEqual(set(cohort['metrics']),set(rf_numerical.METRICS))
+                        evidence=rf_root/'parity-numerical/fold4/scores.npz'
+                        original=evidence.read_bytes()
+                        evidence.write_bytes(original+b'corrupted')
+                        with self.assertRaisesRegex(ValueError,'inventory or SHA-256'):
+                            heldout.verify_manifest(manifest,split)
+                        evidence.write_bytes(original)
+                        self.assertEqual(heldout.verify_manifest(manifest,split)['readiness'],'ready')
                     cdm=work/'cdm'
                     heldout.extract(manifest,split,raw,cdm,None)
                     cdmbad=work/'wrong-rows'
@@ -161,7 +197,12 @@ class SyntheticHeldout(TestCase):
                     hidden=root/'temporarily-hidden-raw.pkl'
                     raw.rename(hidden)
                     try:
-                        heldout.infer(manifest,split,cdm,predictions,'cpu')
+                        parser=ArgumentParser()
+                        final_cli.add_commands(parser.add_subparsers(dest='command',required=True))
+                        final_cli.run(parser.parse_args([
+                            'infer-heldout','--manifest',str(manifest),'--split',str(split),
+                            '--cdm',str(cdm),'--out',str(predictions),'--device','cpu',
+                        ]))
                     finally:
                         hidden.rename(raw)
                     bad_path=work/'wrong-channel-forecasts'

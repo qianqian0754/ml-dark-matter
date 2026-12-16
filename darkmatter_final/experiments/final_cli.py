@@ -3,7 +3,7 @@ from pathlib import Path
 
 from .. import PROJECT
 from ..data.dataset import Dataset
-from . import heldout, model_artifacts
+from . import heldout, model_artifacts, rf_numerical
 from .selection import ANALYTICAL, select
 
 OPTIONS={
@@ -12,6 +12,7 @@ OPTIONS={
     'inventory-heldout':('cache bundle investigation out','',''),
     'rf-recover':('cache bundle out','fold','authorization'),
     'rf-parity':('cache bundle fit_dir out','fold',''),
+    'authorize-rf-numerical-parity':('cache bundle rf out','author justification confirmation',''),
     'prepare-heldout-manifest':('cache bundle rf workspace out','',''),
     'verify-heldout-manifest':('manifest split','','allow_pending'),
     'extract-heldout-cdm':('manifest split raw out','','authorization'),
@@ -39,6 +40,11 @@ def add_commands(commands):
             command.add_argument('--verification',type=Path)
         if name in ('verify-heldout-members','rf-parity'):
             command.add_argument('--reference-root',type=Path,help='Historical benchmark_v1 RF forecast root')
+        if name=='rf-parity':
+            command.add_argument('--policy',choices=('exact','numerical-equivalence'),default='exact')
+            command.add_argument('--numerical-authorization',type=Path)
+        if name=='prepare-heldout-manifest':
+            command.add_argument('--rf-numerical-authorization',type=Path)
         for key in optional.split():
             kwargs={}
             if key in ('synthetic','allow_pending'):
@@ -77,6 +83,22 @@ def run(args):
     if name=='prepare-heldout-manifest':
         result=heldout.prepare_manifest(**kw)
         return {key:result[key] for key in ('models','readiness','missing','smoke')}
+    if name=='authorize-rf-numerical-parity':
+        kw['output']=kw.pop('out')
+        return rf_numerical.authorize(**kw)
+    if name=='rf-parity':
+        policy=kw.pop('policy')
+        approval=kw.pop('numerical_authorization')
+        if policy=='numerical-equivalence':
+            if approval is None or kw['reference_root'] is None:
+                raise ValueError('Numerical equivalence requires --numerical-authorization and --reference-root')
+            fit_dir=kw.pop('fit_dir').resolve()
+            if fit_dir.name!=f'fold{kw["fold"]}' or fit_dir.parent.name!='fits':
+                raise ValueError('Numerical parity requires the existing RF fits/foldN directory')
+            kw['output']=kw.pop('out')
+            return rf_numerical.parity(**kw,rf=fit_dir.parent.parent,authorization=approval)
+        if approval is not None:
+            raise ValueError('Use --policy numerical-equivalence to apply a numerical authorization')
     if name in ('publish-heldout','publish-development'):
         from ..analysis import final_publication
         return (final_publication.publish_heldout if name=='publish-heldout' else
@@ -87,4 +109,6 @@ def run(args):
              'authorize-heldout-scoring':heldout.authorize,'score-heldout':heldout.score}
     if name in ('rf-recover','rf-parity'):
         kw['output']=kw.pop('out')
+    if name=='infer-heldout':
+        kw['cdm_path']=kw.pop('cdm')
     return runners[name](**kw)

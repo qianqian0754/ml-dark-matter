@@ -8,6 +8,7 @@ import torch
 from .. import PROJECT
 from ..artifacts.provenance import locked, publication, verify_output
 from ..config import BENCHMARK
+from ..data.dataset import Dataset
 from ..data.geometry import Geometry
 from ..data.heldout import _native_density, extract_cdm, heldout_metadata, open_cdm
 from ..evaluation.metrics import validate_density
@@ -21,6 +22,7 @@ from ..training.inference import analytical_predict, neural_predict
 from ..training.workflow import configuration, version_identity
 from .benchmark import _score
 from .model_artifacts import RAW, check_bundle, density_digest, expected_roles, verified_rf
+from .rf_numerical import verify_cohort
 from .selection import ADDITIVE, active, registry
 
 EVALUATION=dict(gaussian=BENCHMARK['gaussian'],bootstrap=BENCHMARK['bootstrap'])
@@ -33,7 +35,7 @@ def science():
                         if path.suffix in ('.py','.json')})
 
 
-def prepare_manifest(source,bundle,rf,workspace,out):
+def prepare_manifest(source,bundle,rf,workspace,out,rf_numerical_authorization=None):
     selection,selected=active(workspace)
     model=selected['model']
     archived=check_bundle(bundle,source)
@@ -57,11 +59,16 @@ def prepare_manifest(source,bundle,rf,workspace,out):
         paths[str(fold)]=dict(file=str(file),sha256=digest(file),
                               rows=expected_roles(source,ADDITIVE,fold))
     forest,missing={},[]
-    for fold in range(5):
-        try:
-            forest[str(fold)]=verified_rf(source,bundle,rf,fold)
-        except (FileNotFoundError,ValueError) as exc:
-            missing.append(dict(model='rf',fold=fold,reason=str(exc)))
+    numerical=None
+    if rf_numerical_authorization is None:
+        for fold in range(5):
+            try:
+                forest[str(fold)]=verified_rf(source,bundle,rf,fold)
+            except (FileNotFoundError,ValueError) as exc:
+                missing.append(dict(model='rf',fold=fold,reason=str(exc)))
+    else:
+        numerical=verify_cohort(source,bundle,rf,rf_numerical_authorization)
+        forest=numerical['members']
     held=source.meta['row'][source.meta['fold']==-1]
     manifest=dict(operation='heldout-model-manifest',readiness='ready' if not missing else 'pending',
                   smoke=source.smoke,analytical=model,models=selected['models'],rows=held.tolist(),
@@ -75,9 +82,15 @@ def prepare_manifest(source,bundle,rf,workspace,out):
                   member_protocol='Identity once; four ensembles of five decoded linear densities, float64 mean',
                   analytical_members=paths,rf_members=forest,missing=missing,
                   archived_members={n:archived['members'][n] for n in NEURAL})
+    if numerical is not None:
+        manifest['rf_numerical']=dict(cache=str(source.path.resolve()),root=str(rf.resolve()),
+                                     authorization=str(rf_numerical_authorization.resolve()),
+                                     evidence_sha256=fingerprint(numerical))
     with publication(out,manifest,scope='internal_heldout_manifest') as dest:
         if dest is not None:
             write_json(dest/'manifest.json',manifest)
+            if numerical is not None:
+                write_json(dest/'rf-cohort-parity.json',numerical)
     return manifest
 
 
@@ -109,6 +122,16 @@ def verify_manifest(folder,split,*,require_ready=True):
             raise ValueError('Selected analytical coefficients changed')
     if require_ready and (manifest['readiness']!='ready' or set(manifest['rf_members'])!=keys):
         raise ValueError('Manifest lacks the five RF estimators with accepted development parity')
+    if 'rf_numerical' in manifest:
+        evidence=manifest['rf_numerical']
+        cache=Dataset(evidence['cache'])
+        if digest(cache.path/'completion.json')!=manifest['cache_sha256']:
+            raise ValueError('RF numerical evidence uses a different development cache')
+        checked=verify_cohort(cache,bundle,Path(evidence['root']),Path(evidence['authorization']))
+        if (fingerprint(checked)!=evidence['evidence_sha256'] or checked['members']!=manifest['rf_members']
+                or checked!=read_json(folder/'rf-cohort-parity.json')):
+            raise ValueError('RF numerical cohort verification differs from the manifest')
+        return manifest
     for index,member in manifest['rf_members'].items():
         fit,parity=Path(member['fit']),Path(member['parity'])
         verify_output(fit)

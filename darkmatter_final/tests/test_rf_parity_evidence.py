@@ -8,10 +8,31 @@ import numpy as np
 
 from darkmatter_final.artifacts.provenance import csv_records, verify_output
 from darkmatter_final.experiments.model_artifacts import density_digest, rf_parity, rf_reference
+from darkmatter_final.experiments.rf_numerical import POLICY, _metric_pass
 from darkmatter_final.io import digest, read_json
 
 
 class RFParityEvidenceTests(TestCase):
+    def test_reference_hash_and_projection_order_are_separate_checks(self):
+        with TemporaryDirectory() as d:
+            root=Path(d)
+            path=root/'predictions.npz'
+            prediction=np.ones((2,3,100,100))
+            np.savez(path,row=[12,11],random_forest=prediction)
+            descriptor=dict(root='benchmark_v1',relative_path=path.name,bytes=path.stat().st_size,sha256='0'*64)
+            archive=dict(rows=dict(outer=[11,12]),decoded_sha256=density_digest(prediction),archive=descriptor)
+            with self.assertRaisesRegex(ValueError,'differs from the pin'):
+                rf_reference(archive,root)
+            descriptor['sha256']=digest(path)
+            with self.assertRaisesRegex(ValueError,'row identities differ'):
+                rf_reference(archive,root)
+
+    def test_metric_gate_checks_each_native_metric(self):
+        metrics={key:dict(absolute_difference=limit) for key,limit in POLICY['metric_abs_difference_limits'].items()}
+        self.assertTrue(_metric_pass(metrics))
+        metrics['central_density_contrast_mae_pp']['absolute_difference']=1.01e-8
+        self.assertFalse(_metric_pass(metrics))
+
     def test_mismatch_records_numerical_differences_and_still_fails(self):
         with TemporaryDirectory() as d:
             root=Path(d)

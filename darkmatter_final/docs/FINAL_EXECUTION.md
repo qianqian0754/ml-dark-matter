@@ -1,6 +1,6 @@
 # Final analytical approval and Kuma execution
 
-The authors approved `simple-function-logratio`. The explicit selection and the regenerated [five-model development publication](../paper_ready_approved/REPORT_EVIDENCE_MAP.md) are complete. The original additive publication remains in [paper_ready](../paper_ready/REPORT_EVIDENCE_MAP.md). No formal job has been submitted. The held-out target authorization is a distinct operator action after prediction freezing.
+The authors approved `simple-function-logratio`. The explicit selection and the regenerated [five-model development publication](../paper_ready_approved/REPORT_EVIDENCE_MAP.md) are complete. The original additive publication remains in [paper_ready](../paper_ready/REPORT_EVIDENCE_MAP.md). RF recovery job `5351625` completed all five folds. The original exact parity job `5351634` retains its failed receipts. The held-out target authorization is a distinct operator action after prediction freezing.
 
 ## Verified Kuma configuration
 
@@ -80,6 +80,81 @@ p publish-development --scores "$APPROVED_DIR" \
   --bundle "$DM_BUNDLE" --investigation "$DM_FINAL_RUN/inputs/analytical" \
   --verification "$DM_FINAL_RUN/inputs/verification" --out "$DM_FINAL_RUN/approved-development-publication"
 ```
+
+## Resume after RF recovery job 5351625
+
+The original parity array `5351634` failed exact decoded-array equality. Its largest fold discrepancies were `1.4562299385433246e-15` relative density, `1.7763568394002505e-15` dex maximum absolute log-density, `1.7081627012542796e-18` dex mean absolute log-density and `5.508453954769383e-17` dex log-density RMSE. The original receipts stay in `rf/parity/`. The current continuation reuses every fitted checkpoint and the approved analytical selection.
+
+The separately authorized `numerical-equivalence-v1` policy requires maximum relative density error at most `1e-12`, maximum absolute log-density error at most `1e-12` dex, and mean absolute log-density error at most `1e-14` dex. Each of the five official metrics must differ by at most `1e-8` in its native units in every fold and across the complete development cohort. Metric aggregation uses the original mean over three projections per snapshot halo and equal halo weights. The policy binds the existing RF fits, frozen row and channel identity, prepared development input, archived forecasts, and original scientific environment. The default CLI policy remains exact.
+
+Deploy only the updated files from the Mac. This leaves the remote run directory and all completed artifacts in place.
+
+```bash
+cd "/Users/liqian/Documents/EPFL/courses/CS-433_ML/Project 2/ml-project2/darkmatter_final"
+rsync -avR ./experiments/rf_numerical.py ./experiments/final_cli.py ./experiments/heldout.py \
+  ./scripts/submit_final_execution.sh ./scripts/slurm_final_execution.sh \
+  qili@kuma.hpc.epfl.ch:/home/qili/ml-project2/darkmatter_final/
+ssh qili@kuma.hpc.epfl.ch
+```
+
+On the login node, create the explicit author receipt and submit five numerical checks. Use the approved model artifacts already stored in the run directory. Slurm rejected a dependency on the already-completed recovery job `5351625`. The authorization verifies all five completed fits before the new parity array is submitted.
+
+```bash
+export DM_FINAL_PROJECT=/home/qili/ml-project2/darkmatter_final
+export DM_FINAL_RUN=/home/qili/cs433-internal-heldout
+export DM_STAGE_ENV=/home/qili/ml-project2/unified_darkmatter_all_redshifts_stage6_final_cv/scripts/stage4_env.sh
+export DM_PYTHON=/work/cs-433/qili/dm_screening/venv/bin/python
+export DM_RAW=/work/cs-433/qili/data/bahamas_matched.pkl
+export DM_BUNDLE="$DM_FINAL_RUN/inputs/members"
+export DM_RF_REFERENCE_ROOT=/work/cs-433/qili/dm_screening/benchmark_v1
+export DM_RF_NUMERICAL_AUTHORIZATION="$DM_FINAL_RUN/rf-numerical-authorization"
+export DM_ACCOUNT=cs-433 DM_QOS=academic DM_PARTITION=l40s
+cd "$DM_FINAL_PROJECT"
+source "$DM_STAGE_ENV"
+export PYTHONDONTWRITEBYTECODE=1 MPLCONFIGDIR="$DM_FINAL_RUN/logs/matplotlib"
+launch() { bash "$DM_FINAL_PROJECT/scripts/submit_final_execution.sh" "$@"; }
+stage4_python -B run.py authorize-rf-numerical-parity --cache "$DM_FINAL_RUN/prepared" \
+  --bundle "$DM_BUNDLE" --rf "$DM_FINAL_RUN/rf" --out "$DM_RF_NUMERICAL_AUTHORIZATION" \
+  --author 'Project authors' --confirmation authorize-rf-numerical-equivalence \
+  --justification 'RF recovery 5351625 completed. Exact parity 5351634 showed only floating-point-scale discrepancies. Authorize the stated numerical thresholds on development data with unchanged RF fits and benchmarks.'
+PARITY=$(launch parity-numerical)
+printf 'Numerical parity job: %s\n' "$PARITY"
+sacct -X -n -P -j "$PARITY" --format=JobID,State,ExitCode
+```
+
+Wait for all five tasks to finish with `COMPLETED|0:0`. The five new receipts are in `rf/parity-numerical/foldN`. Each records the measured discrepancies and five official metric pairs for its fold. The manifest job verifies all five receipts and independently assembles the complete development cohort scores in `model-manifest-numerical/rf-cohort-parity.json`. An invalid receipt or out-of-threshold cohort result prevents manifest readiness.
+
+```bash
+MANIFEST=$(launch manifest "$PARITY")
+INFERENCE=$(launch inference "$MANIFEST")
+FREEZE=$(launch freeze "$INFERENCE")
+printf 'MANIFEST=%s INFERENCE=%s FREEZE=%s\n' "$MANIFEST" "$INFERENCE" "$FREEZE"
+sacct -X -n -P -j "$PARITY,$MANIFEST,$INFERENCE,$FREEZE" --format=JobID,State,ExitCode
+```
+
+These are new jobs. The cancelled jobs `5351635`, `5351636` and `5351637` remain historical. Stop at prediction freeze. This continuation does not authorize held-out SIDM access or scoring.
+
+### Resume after the inference CLI correction
+
+The first numerical manifest job `5352664` succeeded. Job `5352665` produced the verified CDM-only archive and then failed because the CLI passed the CDM path under the wrong argument name. Freeze job `5352666` was cancelled. The corrected CLI is included in the deployment command above. The changed source hash requires a new manifest, and the existing numerical parity and CDM receipts remain valid.
+
+For this specific retry, use the login-node exports and `launch` function above. The parity array has already passed. Preserve the first manifest as a separate artifact before submitting the replacement chain. These commands were run once for the retry.
+
+```bash
+cd "$DM_FINAL_RUN"
+test ! -e model-manifest-numerical.before-cli-fix-5352664 &&
+test ! -e predictions && test ! -e frozen && test ! -e author/frozen.json &&
+mv -T --no-clobber model-manifest-numerical model-manifest-numerical.before-cli-fix-5352664 &&
+MANIFEST=$(launch manifest) &&
+INFERENCE=$(launch inference "$MANIFEST") &&
+FREEZE=$(launch freeze "$INFERENCE") &&
+printf 'MANIFEST=%s INFERENCE=%s FREEZE=%s\n' "$MANIFEST" "$INFERENCE" "$FREEZE"
+sacct -X -n -P -j 5352603,5352739,5352741,5352744 --format=JobID,State,ExitCode,Elapsed
+```
+
+The fresh manifest validates all five completed parity receipts and the pooled metric evidence. The inference job reuses `cdm-only/` after verifying its receipt. The freeze job verifies the prediction outputs and writes the immutable completion receipt under `frozen/`.
+
+Kuma completed numerical parity array `5352603`, replacement manifest `5352739`, CDM-only inference `5352741` and prediction freeze `5352744`. The five-model forecasts cover all 624 held-out CDM projections. The SHA-256 of `/home/qili/cs433-internal-heldout/frozen/completion.json` is `b4052982bde10ec62b72940de1f8064e4ea80cd5de2b702e4413323e8c3c95c3`. The workflow stopped at this receipt. Held-out target access and scoring require separate authorization.
 
 ## RF recovery, exact parity, manifest, inference and freeze
 
