@@ -1,0 +1,62 @@
+{
+  "model": "rf",
+  "members": {
+    "0": {
+      "fold": 0,
+      "path": "fold0/forest.joblib",
+      "statistics": "fold0/statistics.json",
+      "approximate_mib": 715,
+      "estimator_sha256": "bb382a4600d5f9e5374d64757bb1b94c997d9020f498ce255dcd2989c67773c7",
+      "statistics_sha256": "d4026522fdd0e79c89ff93c45c5289fc2d9d0e953597be0f100d35570358b22c",
+      "original_fit_receipt_sha256": "0de9292f9b9ad08ea96b6335259f79ce2c76fcd24c8200ef1936150e83d99676",
+      "development_prediction_archive_sha256": "112a32cd7b6053d46e9ef7262e732d0e70f6b15e832a29a838a13e8853180a91",
+      "development_prediction_decoded_sha256": "e2762da2c1ae8eb4dfebe9feee7a3deee3dc7e71e89df1cd88ddd0f53a9f4381"
+    },
+    "1": {
+      "fold": 1,
+      "path": "fold1/forest.joblib",
+      "statistics": "fold1/statistics.json",
+      "approximate_mib": 708,
+      "estimator_sha256": "eb978ec673ff4cabac6787f134cdea11bd666bef165766b6b35554d4d23f6a41",
+      "statistics_sha256": "9196128a37754d76f0e1eebd91d6a3f9ab48fd69e0d2c215d23e4bc0c8387234",
+      "original_fit_receipt_sha256": "a9aef0be401f7c7f4edcb907cb01e5fa945e07b6c7a0fbb12d2296e83218d965",
+      "development_prediction_archive_sha256": "6548dbf3dd4006522d8a55d126892bfe6d22bb33601e9e60b62eb6d6f48c5e9e",
+      "development_prediction_decoded_sha256": "f62057ebd5f166c1a44fa8bf2b231d6dba084c5700f4a3ade922fd99585406b3"
+    },
+    "2": {
+      "fold": 2,
+      "path": "fold2/forest.joblib",
+      "statistics": "fold2/statistics.json",
+      "approximate_mib": 704,
+      "estimator_sha256": "f9896be718e4ab6b9af4ad57aa25c9c3f94671d95f37b612f71f739b2b53336d",
+      "statistics_sha256": "b14b3de75ae076bf2380b2e9e048d35a0737f52046e25b03f2dfff635c64f87b",
+      "original_fit_receipt_sha256": "158548696669551880d9763f240e6699187b05dbbf699f19395d95837481c9e8",
+      "development_prediction_archive_sha256": "324f30eefb37962c29c2d58a0f78e135aae32c14fac6c1112fe572c200083285",
+      "development_prediction_decoded_sha256": "3bc83948764434a5cbb3485204d6ba33f57d8df53ceb5469c00221160d968507"
+    },
+    "3": {
+      "fold": 3,
+      "path": "fold3/forest.joblib",
+      "statistics": "fold3/statistics.json",
+      "approximate_mib": 702,
+      "estimator_sha256": "24a978cae7a46af500862016a82161148a9a7c8ceb19a5b3c76d731b260cab2a",
+      "statistics_sha256": "9a6d6b569c6d5f3f8336d31f394d6d49967bdf996bd3386033a7ef77d2e91727",
+      "original_fit_receipt_sha256": "82fb51bba6af34e322380add32d20870fd202efecf8c38df8eb236b29e5f7716",
+      "development_prediction_archive_sha256": "55f0d3b73f42aafa42d75b7ec81bac30885f580728b429f18f66624dd94ac8a1",
+      "development_prediction_decoded_sha256": "c45fe1f92d12fbaf7e06bcabbd94618d92a3545acc9ede4c31a0943eb6140f8f"
+    },
+    "4": {
+      "fold": 4,
+      "path": "fold4/forest.joblib",
+      "statistics": "fold4/statistics.json",
+      "approximate_mib": 708,
+      "estimator_sha256": "0a71b51aa2acf001f6aaa6126261c60f5df2dc291703212c02a5ee9adc092d96",
+      "statistics_sha256": "257be40bb60f93625d0dcde0539f700608e5aa6625af6686d262ffe381517102",
+      "original_fit_receipt_sha256": "32c1c3f279380a965d008eaa89d037fbc0fa1d69c4234d695d3465fe3c5ec982",
+      "development_prediction_archive_sha256": "ce6387518afbbaea7c901b3c16f8b0bac391d45c488459b98f1af9cfa5db98de",
+      "development_prediction_decoded_sha256": "d129e11918ef99d56e3534cfd3df56b0e2fc00b6102baf371fa7d9d28caacd62"
+    }
+  },
+  "evidence": "../results/provenance/rf/cohort-parity.json",
+  "delivery": "External artifacts, dependent on provider permission"
+}

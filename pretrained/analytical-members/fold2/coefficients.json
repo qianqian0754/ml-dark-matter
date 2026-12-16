@@ -1,0 +1,236 @@
+{
+  "fold": 2,
+  "parameters": {
+    "A": 0.2835487615842025,
+    "B": 0.09319078073968945,
+    "C": -0.005142505928910374,
+    "R": 2.898248239978195,
+    "p": 0.6465183413397493,
+    "q": 0.0
+  },
+  "config": {
+    "formula": "s^p * (C + (B*r - A)*exp(-r/R))",
+    "target": "log10(mean(SIDM)/mean(CDM))",
+    "q": 0,
+    "R_bounds": [
+      2.0,
+      100.0
+    ],
+    "p_bounds": [
+      0.1,
+      3.0
+    ],
+    "R_starts": [
+      2.1,
+      8.0,
+      25.0
+    ],
+    "p_starts": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "method": "L-BFGS-B",
+    "jac": "3-point",
+    "ftol": 1e-14,
+    "gtol": 1e-09,
+    "outside_disk": "CDM identity",
+    "channels": [
+      0.1,
+      0.3,
+      1.0
+    ],
+    "source_sha256": "5d8e4e239b8e1e800fb723f6586f5414e8ae9ed14c74a864d502a0951d260ece"
+  },
+  "convergence": {
+    "selected_start": 3,
+    "starts": [
+      {
+        "R0": 2.1,
+        "p0": 0.5,
+        "success": true,
+        "status": 0,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "iterations": 9,
+        "evaluations": 65,
+        "objective": 0.8583112591547902
+      },
+      {
+        "R0": 2.1,
+        "p0": 1.0,
+        "success": true,
+        "status": 0,
+        "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+        "iterations": 7,
+        "evaluations": 50,
+        "objective": 0.8583112591547911
+      },
+      {
+        "R0": 2.1,
+        "p0": 2.0,
+        "success": true,
+        "status": 0,
+        "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+        "iterations": 12,
+        "evaluations": 85,
+        "objective": 0.8583112591547908
+      },
+      {
+        "R0": 8.0,
+        "p0": 0.5,
+        "success": true,
+        "status": 0,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "iterations": 10,
+        "evaluations": 135,
+        "objective": 0.8583112591547893
+      },
+      {
+        "R0": 8.0,
+        "p0": 1.0,
+        "success": true,
+        "status": 0,
+        "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+        "iterations": 10,
+        "evaluations": 60,
+        "objective": 0.8583112591547905
+      },
+      {
+        "R0": 8.0,
+        "p0": 2.0,
+        "success": true,
+        "status": 0,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "iterations": 12,
+        "evaluations": 105,
+        "objective": 0.8583112591547896
+      },
+      {
+        "R0": 25.0,
+        "p0": 0.5,
+        "success": true,
+        "status": 0,
+        "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+        "iterations": 10,
+        "evaluations": 80,
+        "objective": 0.8583112591547897
+      },
+      {
+        "R0": 25.0,
+        "p0": 1.0,
+        "success": true,
+        "status": 0,
+        "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+        "iterations": 8,
+        "evaluations": 70,
+        "objective": 0.8583112591547898
+      },
+      {
+        "R0": 25.0,
+        "p0": 2.0,
+        "success": true,
+        "status": 0,
+        "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+        "iterations": 10,
+        "evaluations": 95,
+        "objective": 0.8583112591547906
+      }
+    ]
+  },
+  "fit_seconds": 0.2759252081159502,
+  "prediction_seconds": 0.050482249818742275,
+  "equivalence": {
+    "profile_map_max_relative": 2.886579864025407e-15,
+    "max_abs_coefficient_difference": 0.0,
+    "max_abs_profile_dex_difference": 0.0
+  },
+  "geometry": {
+    "center_yx": [
+      49.5,
+      49.5
+    ],
+    "edges_pixels": [
+      0.0,
+      2.0,
+      4.0,
+      6.0,
+      8.0,
+      10.0,
+      12.0,
+      14.0,
+      16.0,
+      18.0,
+      20.0,
+      22.0,
+      24.0,
+      26.0,
+      28.0,
+      30.0,
+      32.0,
+      34.0,
+      36.0,
+      38.0,
+      40.0,
+      42.0,
+      44.0,
+      46.0,
+      48.0,
+      50.0
+    ],
+    "mean_pixel_radius": [
+      1.2897948137849757,
+      3.127366657565986,
+      5.0825860342765345,
+      7.104277856002786,
+      9.120700621681536,
+      11.013443525943364,
+      12.996945178629197,
+      15.061711825804645,
+      17.06701689105621,
+      19.05905349414519,
+      21.0711692445559,
+      23.02298950075699,
+      25.005822232984613,
+      27.05181232193051,
+      29.038013327293687,
+      31.04185693871859,
+      33.05631922556161,
+      35.002205676140974,
+      37.00702474928044,
+      39.027632853610804,
+      41.007889737568426,
+      43.03133436265274,
+      45.059758611438454,
+      47.0304593704973,
+      49.006278476938235
+    ],
+    "pixels_per_ring": [
+      12,
+      40,
+      60,
+      96,
+      108,
+      132,
+      168,
+      196,
+      208,
+      244,
+      264,
+      276,
+      324,
+      344,
+      356,
+      400,
+      412,
+      420,
+      488,
+      476,
+      520,
+      548,
+      576,
+      564,
+      628
+    ],
+    "physical_units": "Native projected map values; physical pixel area is unspecified"
+  }
+}

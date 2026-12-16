@@ -1,0 +1,406 @@
+[
+  {
+    "original": "darkmatter_final/__init__.py",
+    "original_sha256": "fc733bd948e83f8c9c643588a5f5e33a1e8f887f293c94c47ffbe61eb34e8f6f",
+    "release": "cdm_sidm/__init__.py",
+    "release_sha256": "ed55e1e1e3ef1611a792f1ff7f2ba2e50206a0ce37fd666689b267763d8e1424",
+    "change": "Stable package namespace and repository root"
+  },
+  {
+    "original": "darkmatter_final/analysis/__init__.py",
+    "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "release": "cdm_sidm/analysis/__init__.py",
+    "release_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/analysis/exploratory.py",
+    "original_sha256": "ffc64b03ffa97a073d69f660e846d116f32d39fb889d246291be188cb92c07ac",
+    "release": "cdm_sidm/analysis/exploratory.py",
+    "release_sha256": "ffc64b03ffa97a073d69f660e846d116f32d39fb889d246291be188cb92c07ac",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/analysis/final_publication.py",
+    "original_sha256": "fc87c1c2d6b4e6baaf690daaab759177bca5672b30e52f2372c4d57fc4f9d920",
+    "release": "cdm_sidm/analysis/final_publication.py",
+    "release_sha256": "35d19982e7e050197d745dfea21d219502d9200e08fa0d683c1b80b8118eee24",
+    "change": "Generate tables and figures from verified fresh fits, ablations and evaluation"
+  },
+  {
+    "original": "darkmatter_final/analysis/paper.py",
+    "original_sha256": "86ce59305bbcaaed5f36489a492bdb5208127a93ed985ae8f7d13d533e2a450e",
+    "release": null,
+    "change": "Superseded publication curation"
+  },
+  {
+    "original": "darkmatter_final/analysis/report.py",
+    "original_sha256": "14bf466b1075df0f242a100e15ae552783279789f26966e884d5df1f335abec6",
+    "release": null,
+    "change": "Superseded report builder"
+  },
+  {
+    "original": "darkmatter_final/analysis/visualization.py",
+    "original_sha256": "899c63ac1e5bf34e23fffaf4acf6e931c47080767a65ed20c26da642a56b5b2c",
+    "release": "cdm_sidm/analysis/visualization.py",
+    "release_sha256": "7381c10665cb29ee831f1a7656ff78b5aebf1c841322a5e49f766bd4eb9c6f1c",
+    "change": "Keep shared figure settings and objective trade-off plotting"
+  },
+  {
+    "original": "darkmatter_final/artifacts/__init__.py",
+    "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "release": "cdm_sidm/artifacts/__init__.py",
+    "release_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/artifacts/historical_replay.py",
+    "original_sha256": "9a55e449e90711fea7b0201c444eed5b8966b64b1e14b12344611eb2b7591e8a",
+    "release": null,
+    "change": "Historical archive loading and replay"
+  },
+  {
+    "original": "darkmatter_final/artifacts/provenance.py",
+    "original_sha256": "e085f37c9a40be4cdca14755cc161196065b2b78d94d7db85f2f7312cb55cf59",
+    "release": "cdm_sidm/artifacts/provenance.py",
+    "release_sha256": "767ed2debaa960e508c6890551050990fc3f26564d322c1347b6119caa0996f4",
+    "change": "Protect the published evidence and shipped model bundles"
+  },
+  {
+    "original": "darkmatter_final/config.py",
+    "original_sha256": "fcb531819298009a51edaa11c3666587a84ad66d27c8e484d68cb752ed348453",
+    "release": "cdm_sidm/config.py",
+    "release_sha256": "902f120d351180edd21e01887788ec410a7768501d4681e107cbdff530753962",
+    "change": "Removed additive baseline protocol label"
+  },
+  {
+    "original": "darkmatter_final/data/__init__.py",
+    "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "release": "cdm_sidm/data/__init__.py",
+    "release_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/data/dataset.py",
+    "original_sha256": "1cb75f9225a32fd8397dad09e1f36bb185c866c542ddd20e8b51a333616abe76",
+    "release": "cdm_sidm/data/dataset.py",
+    "release_sha256": "61526854f2d9a8bb26f2f0c54c919f7852fc88cfee4aaf3ddc74e571ac2accb8",
+    "change": "Use the four classical fit folds for the approved analytical method"
+  },
+  {
+    "original": "darkmatter_final/data/geometry.py",
+    "original_sha256": "1de39a0191d347c7cd75c46e362c41a652cfb910e4b71cd2020426fada052dd6",
+    "release": "cdm_sidm/data/geometry.py",
+    "release_sha256": "1de39a0191d347c7cd75c46e362c41a652cfb910e4b71cd2020426fada052dd6",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/data/heldout.py",
+    "original_sha256": "f5524e67bd073680ca95f210ae7f7ff7cf06d05fa0e2dd61a749f2806b21330a",
+    "release": "cdm_sidm/data/heldout.py",
+    "release_sha256": "f5524e67bd073680ca95f210ae7f7ff7cf06d05fa0e2dd61a749f2806b21330a",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/data/preprocessing.py",
+    "original_sha256": "61215683ba89190582629507c22ba61196a75398ee6a533537477bac111f728a",
+    "release": "cdm_sidm/data/preprocessing.py",
+    "release_sha256": "61215683ba89190582629507c22ba61196a75398ee6a533537477bac111f728a",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/data/splits.py",
+    "original_sha256": "df97c99a86ec9cacd5aadc8a2c14c90ca048848a7b4bf59656254fd3d6b01ac5",
+    "release": "cdm_sidm/data/splits.py",
+    "release_sha256": "df97c99a86ec9cacd5aadc8a2c14c90ca048848a7b4bf59656254fd3d6b01ac5",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/evaluation/__init__.py",
+    "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "release": "cdm_sidm/evaluation/__init__.py",
+    "release_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/evaluation/aggregation.py",
+    "original_sha256": "0a2235120bb98486501bfd826e98952fda1c387f087fce6153a8adb3ec0bfba8",
+    "release": "cdm_sidm/evaluation/aggregation.py",
+    "release_sha256": "0a2235120bb98486501bfd826e98952fda1c387f087fce6153a8adb3ec0bfba8",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/evaluation/metrics.py",
+    "original_sha256": "2c79421bc08ffdb75bcac9e943313ddd387f05adfea28feed3d7c756747439e7",
+    "release": "cdm_sidm/evaluation/metrics.py",
+    "release_sha256": "2c79421bc08ffdb75bcac9e943313ddd387f05adfea28feed3d7c756747439e7",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/evaluation/statistics.py",
+    "original_sha256": "414b73f8b66c6cf7c0a6aa271bf61f0a80891e1107a28a636a13c9a1116340c1",
+    "release": "cdm_sidm/evaluation/statistics.py",
+    "release_sha256": "414b73f8b66c6cf7c0a6aa271bf61f0a80891e1107a28a636a13c9a1116340c1",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/evaluation/supplementary.py",
+    "original_sha256": "e7e4c86a2ed7dd13ab7a6563c2bdc9229cc0f73926ca6550bf4e8545e67b148f",
+    "release": "cdm_sidm/evaluation/supplementary.py",
+    "release_sha256": "8edd3bb20d08d761184f5b33f505b0e228bedbe12cdc6fc271ed18e545b07019",
+    "change": "Share diagnostics between scopes and migrate ablation boundary diagnostics"
+  },
+  {
+    "original": "darkmatter_final/experiments/__init__.py",
+    "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "release": "cdm_sidm/experiments/__init__.py",
+    "release_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/experiments/analytical.py",
+    "original_sha256": "5f66df623c18cafc3017a9483a9b8f6165dbdbcb1050190f0b19b0755972d95a",
+    "release": "cdm_sidm/models/simple_logratio.py",
+    "release_sha256": "de39bdab7c204536ae8a950173299dbdaa0403e8ab86ead7e938a3fdeced3a5f",
+    "change": "Integrate original fit-target construction into the analytical model"
+  },
+  {
+    "original": "darkmatter_final/experiments/archive_verification.py",
+    "original_sha256": "9447a08c24a8779b85ac52219ad2913fea25ab31dce2f89522f4c0e5f8ea545a",
+    "release": null,
+    "change": "Historical score replay"
+  },
+  {
+    "original": "darkmatter_final/experiments/benchmark.py",
+    "original_sha256": "145a2f3b2a233add5cfa5b834165634bc1d7bd71847ad1539ed333fdf16b3bdb",
+    "release": "cdm_sidm/experiments/benchmark.py",
+    "release_sha256": "ce915e89eb4a2b20aad92fa79fcb4e62422a2208a41cd0872111b58437e4ffba",
+    "change": "Evaluate the five approved models and collect supplementary diagnostics"
+  },
+  {
+    "original": "darkmatter_final/experiments/final_cli.py",
+    "original_sha256": "6dc6309856ad29fe98b500e39236db0c1e63630cd9a8c74b85d8b09c3533a4a3",
+    "release": "cdm_sidm/experiments/final_cli.py",
+    "release_sha256": "04d222636ed6d3235aa495b3a004018ef652892b5114350b45da99b3e6381ef4",
+    "change": "Retain fresh artifact binding and distinct held-out and publication commands"
+  },
+  {
+    "original": "darkmatter_final/experiments/heldout.py",
+    "original_sha256": "e15699664f31f8b49336ffece1a3c04b278a1bc2d322f88e75e7f8e020e889dc",
+    "release": "cdm_sidm/experiments/heldout.py",
+    "release_sha256": "e7c7eadecb63c638079c41bbe32399e77adfdf9cb45fa618ef0e777185876644",
+    "change": "Bind fresh or shipped members without a historical selection workspace"
+  },
+  {
+    "original": "darkmatter_final/experiments/model_artifacts.py",
+    "original_sha256": "2597bb331312acd68178656b648850063e167f1afbc786b31635cf13cdc591d5",
+    "release": "cdm_sidm/experiments/model_artifacts.py",
+    "release_sha256": "8e1bb1bb791e3a67c27dd83f92e76b35721fd850cc207d7e1c1579d7d076f906",
+    "change": "Validate shipped coefficient, neural and external RF member payloads"
+  },
+  {
+    "original": "darkmatter_final/experiments/padt_ablation.py",
+    "original_sha256": "c17a99bff50c0e2f3ab4d0e43c142302e52e42b5178d64f51f4badfd77744aa2",
+    "release": "cdm_sidm/experiments/padt_ablation.py",
+    "release_sha256": "f3102222027bcf0768a229c846409ba1026562ccec25fc39dd4b235d22d9bdcd",
+    "change": "Run fresh grouped ablation training and analysis"
+  },
+  {
+    "original": "darkmatter_final/experiments/rf_numerical.py",
+    "original_sha256": "cf7d346de92b249219313062ef063513b9afee36d2517b40f91e1447af74f5ce",
+    "release": "cdm_sidm/experiments/rf_numerical.py",
+    "release_sha256": "e70ce25c26c8e101fa23fcd294fa587d840ada012280a7ce13194f9be7a074ee",
+    "change": "Update namespace and inference call with original tolerances"
+  },
+  {
+    "original": "darkmatter_final/experiments/selection.py",
+    "original_sha256": "2744d7c3125dfd84a07813374be02696dad07c1c885b1f24a16d9d0730c9a1ce",
+    "release": null,
+    "change": "Historical author selection"
+  },
+  {
+    "original": "darkmatter_final/io.py",
+    "original_sha256": "a1b34d983ddca8a49ae5aaf8e03158a1291c4abbb6963ebfa5105f54c251c27c",
+    "release": "cdm_sidm/io.py",
+    "release_sha256": "a1b34d983ddca8a49ae5aaf8e03158a1291c4abbb6963ebfa5105f54c251c27c",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/models/__init__.py",
+    "original_sha256": "7e2c6763219be84a9275f6959436dfab2ab8db7276ff26fbfff61a54abefd431",
+    "release": "cdm_sidm/models/__init__.py",
+    "release_sha256": "7e2c6763219be84a9275f6959436dfab2ab8db7276ff26fbfff61a54abefd431",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/models/identity.py",
+    "original_sha256": "6f821e3b52ce83f3a1b9944811b8e1f96b13cf457cbe4809853a6690621503dc",
+    "release": "cdm_sidm/models/identity.py",
+    "release_sha256": "6f821e3b52ce83f3a1b9944811b8e1f96b13cf457cbe4809853a6690621503dc",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/models/padt.py",
+    "original_sha256": "c082a7f0cf7763ebc4f11c4f39891b14ede69cf57fca7a4d965e888dd5acf1db",
+    "release": "cdm_sidm/models/padt.py",
+    "release_sha256": "c082a7f0cf7763ebc4f11c4f39891b14ede69cf57fca7a4d965e888dd5acf1db",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/models/random_forest.py",
+    "original_sha256": "83cd5f5627bebf8f8aebb6c1f61d14a49f77e8ba5f390aac9d602ad359628e18",
+    "release": "cdm_sidm/models/random_forest.py",
+    "release_sha256": "83cd5f5627bebf8f8aebb6c1f61d14a49f77e8ba5f390aac9d602ad359628e18",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/models/simple_function.py",
+    "original_sha256": "bfa18cb0701f71958995b014888365840938b9c9367a13a357d681e5239abdd3",
+    "release": null,
+    "change": "Historical additive baseline"
+  },
+  {
+    "original": "darkmatter_final/models/simple_logratio.py",
+    "original_sha256": "0d132f370d1d8111fa90f37e5a104955c673305c3bdb24abefbf0e7748ee0c9f",
+    "release": "cdm_sidm/models/simple_logratio.py",
+    "release_sha256": "de39bdab7c204536ae8a950173299dbdaa0403e8ab86ead7e938a3fdeced3a5f",
+    "change": "Integrate unchanged fitting target construction"
+  },
+  {
+    "original": "darkmatter_final/models/unet.py",
+    "original_sha256": "0e40671ed3cb0be037c166077cd229995f5090c515706327860308a306fd4e95",
+    "release": "cdm_sidm/models/unet.py",
+    "release_sha256": "0e40671ed3cb0be037c166077cd229995f5090c515706327860308a306fd4e95",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/run.py",
+    "original_sha256": "b0de1466f0cdc664b7b260793379b3d5e2fd38f4f0854d35d251052d2bc81d8e",
+    "release": "run.py",
+    "release_sha256": "9b7b9a4c13964574abfd9bb8bfb5c3f3384fce853edcba30874dcd6875645fbd",
+    "change": "Unified CLI and approved registry integration"
+  },
+  {
+    "original": "darkmatter_final/tests/test_equivalence.py",
+    "original_sha256": "ff7926a33fcd7596f00768019c56a917d19fec0b60d80e5b6b5e206b6a2d498b",
+    "release": null,
+    "change": "Original archived equivalence suite"
+  },
+  {
+    "original": "darkmatter_final/tests/test_final_execution.py",
+    "original_sha256": "6145bc93d209b26dd29ab648a4b349c3dc0b032122caf657f55646e52dd38e90",
+    "release": "tests/test_final_execution.py",
+    "release_sha256": "069d924a9ba0e0b67244d9e03f69a05ba77ed27eaa0ff013d0873f0708037dba",
+    "change": "Update tests for the final manifest while keeping integrity and parity failure checks"
+  },
+  {
+    "original": "darkmatter_final/tests/test_final_publication.py",
+    "original_sha256": "5ee124ca7678e084018378a1b042488c94c9d47aa1069bd63ee6d3df47b3a957",
+    "release": "tests/test_final_publication.py",
+    "release_sha256": "adfec331963ecc8614d7667b76e91ff107480e25436ccc9aaae4da63b3f90c86",
+    "change": "Adapt namespace imports"
+  },
+  {
+    "original": "darkmatter_final/tests/test_rf_parity_evidence.py",
+    "original_sha256": "7c66d0d36a3c4afbbba91a02b577bca0a84e8916624ccee910a5022d37134c57",
+    "release": "tests/test_rf_parity_evidence.py",
+    "release_sha256": "ffa0265afa263e05f9b3c006634ffed5ff9522f88b4cea04495645c54ee7e723",
+    "change": "Adapt namespace imports and the RF inference helper call"
+  },
+  {
+    "original": "darkmatter_final/tests/test_standalone.py",
+    "original_sha256": "c6a4e8a7bcb69d38c888a4c135b38d705d2899d98662f05ee8d935ece70b27f3",
+    "release": "tests/test_standalone.py",
+    "release_sha256": "b1e07a90d8d5d11e53bafdbc47c70b9ccf3cc5cc4b9ce585e3e1a72df220ad28",
+    "change": "Verify grouped analytical and ablation workflows and arbitrary checkout isolation"
+  },
+  {
+    "original": "darkmatter_final/training/__init__.py",
+    "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "release": "cdm_sidm/training/__init__.py",
+    "release_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/training/checkpoints.py",
+    "original_sha256": "d76b17e2c0f01eab180b0899e7579070020021470e25a614b897685c99c588c4",
+    "release": "cdm_sidm/training/checkpoints.py",
+    "release_sha256": "d76b17e2c0f01eab180b0899e7579070020021470e25a614b897685c99c588c4",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/training/classical.py",
+    "original_sha256": "2fb58454edbebd1b0ffb6426e0788954cd697f7a65133686661385339b10e558",
+    "release": "cdm_sidm/training/classical.py",
+    "release_sha256": "852943c8535bf47aef06ee0b1dbe2166d5f71404088fa879a05f83a23e137441",
+    "change": "Fit and forecast with the approved annular baseline"
+  },
+  {
+    "original": "darkmatter_final/training/inference.py",
+    "original_sha256": "507b716ef247dd787aebd7fc4286d158f04ff3399f70e1dafdfa2169c80a5e85",
+    "release": "cdm_sidm/training/inference.py",
+    "release_sha256": "d3aa7d776f50e79caf976059dd4b543a51233c89f06461394d157bed2e143607",
+    "change": "Expose existing annular factors to ablation diagnostics and remove additive dispatch"
+  },
+  {
+    "original": "darkmatter_final/training/losses.py",
+    "original_sha256": "c6241d880c3c272f09fd3c5611dbc78323dc1c95e3a1463475e9336d37615ce6",
+    "release": "cdm_sidm/training/losses.py",
+    "release_sha256": "c6241d880c3c272f09fd3c5611dbc78323dc1c95e3a1463475e9336d37615ce6",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/training/monitor.py",
+    "original_sha256": "47a198dc3c217228b5e877b2c8258d948dd3f3225f17a51c1207abcc386b2b71",
+    "release": "cdm_sidm/training/monitor.py",
+    "release_sha256": "47a198dc3c217228b5e877b2c8258d948dd3f3225f17a51c1207abcc386b2b71",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/training/neural.py",
+    "original_sha256": "fa7706fd30991054a12aea8a280b144fdd5faf2b1d4b37564be4dd95e05d1663",
+    "release": "cdm_sidm/training/neural.py",
+    "release_sha256": "fa7706fd30991054a12aea8a280b144fdd5faf2b1d4b37564be4dd95e05d1663",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/training/workflow.py",
+    "original_sha256": "5ac0507499b77a71054b706a203557780e9ca1c9fe218385d1f53422785c6258",
+    "release": "cdm_sidm/training/workflow.py",
+    "release_sha256": "39216644b24ff846432183a57f6db69e7a52bd9ce4dfe29a3edc1d021fe2c003",
+    "change": "Share verified fit and prediction paths for the approved registry"
+  },
+  {
+    "original": null,
+    "release": "cdm_sidm/artifacts/release.py",
+    "release_sha256": "9a673d4bcd729ae4a3e4a5604b10031215917a64d2498084527db39d03231be6",
+    "change": "Added for standalone release verification"
+  },
+  {
+    "original": null,
+    "release": "scripts/make_smoke_fixture.py",
+    "release_sha256": "645b50a5fb1237c8d8098c07365873c1f817a7e58fdaad7fd0361109f20f575f",
+    "change": "Added for standalone release verification"
+  },
+  {
+    "original": "darkmatter_final/configs/benchmark.json",
+    "original_sha256": "bbb0247d43299140e229b69fed3966d3a69758a91c597fa0b72d499416480f68",
+    "release": "configs/benchmark.json",
+    "release_sha256": "f1d0d6c9232bf538e637977d998514d013c0adaad6c6871edd866f02f422309c",
+    "change": "Approved registry and removal of historical archive settings"
+  },
+  {
+    "original": "darkmatter_final/configs/neural.json",
+    "original_sha256": "1274370622f18931f9d720fb53dbde50b3957598c65f34f3a1c7520d8f5eb659",
+    "release": "configs/neural.json",
+    "release_sha256": "1274370622f18931f9d720fb53dbde50b3957598c65f34f3a1c7520d8f5eb659",
+    "change": "Byte-identical relocation"
+  },
+  {
+    "original": "darkmatter_final/configs/padt_ablation.json",
+    "original_sha256": "36d6b4ee7fadf942c9a16615f2b75f0211c2ccb16b1a765e5555450654befdd7",
+    "release": "configs/padt_ablation.json",
+    "release_sha256": "36d6b4ee7fadf942c9a16615f2b75f0211c2ccb16b1a765e5555450654befdd7",
+    "change": "Byte-identical relocation"
+  }
+]

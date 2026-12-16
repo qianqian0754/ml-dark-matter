@@ -1,0 +1,78 @@
+{
+  "identity": {
+    "cache_sha256": "0805afe7c298da420207d24ac997e71930b12ba5e0d15a865e4aaf5e1879a7e3",
+    "bundle_sha256": "ff636b9f2d7d2e4e8e0570ada5233c1f4941f7dd36f4fb2d98db31c140d7c377",
+    "smoke": false,
+    "metric_config_sha256": "0077d78e32ceaf34b92bdb0bd3099f3e6690a77a7f9efca9c181d7ee4a611da5",
+    "gaussian": {
+      "sigma_pixels": 2,
+      "radius_pixels": 8,
+      "boundary": "reflect",
+      "dtype": "float32"
+    },
+    "channels": [
+      0.1,
+      0.3,
+      1.0
+    ],
+    "policy": {
+      "name": "numerical-equivalence-v1",
+      "prediction_limits": {
+        "max_relative_density_error": 1e-12,
+        "max_abs_log10_error_dex": 1e-12,
+        "mean_abs_log10_error_dex": 1e-14
+      },
+      "metric_abs_difference_limits": {
+        "log_mae_dex": 1e-08,
+        "lf_mae_dex": 1e-08,
+        "hf_mae_dex": 1e-08,
+        "radial_change_mae_pp": 1e-08,
+        "central_density_contrast_mae_pp": 1e-08
+      },
+      "metric_scopes": [
+        "each outer fold",
+        "complete development cohort"
+      ],
+      "aggregation": "Mean of three projections per snapshot halo, then equal weight per halo"
+    },
+    "implementation": {
+      "rf_numerical.py": "cf7d346de92b249219313062ef063513b9afee36d2517b40f91e1447af74f5ce",
+      "metrics.py": "2c79421bc08ffdb75bcac9e943313ddd387f05adfea28feed3d7c756747439e7",
+      "aggregation.py": "0a2235120bb98486501bfd826e98952fda1c387f087fce6153a8adb3ec0bfba8"
+    },
+    "operation": "rf-numerical-development-parity",
+    "model": "rf",
+    "fold": 2,
+    "member": {
+      "fit": "/home/qili/cs433-internal-heldout/rf/fits/fold2",
+      "checkpoint": "f9896be718e4ab6b9af4ad57aa25c9c3f94671d95f37b612f71f739b2b53336d",
+      "statistics": "b14b3de75ae076bf2380b2e9e048d35a0737f52046e25b03f2dfff635c64f87b",
+      "receipt_sha256": "158548696669551880d9763f240e6699187b05dbbf699f19395d95837481c9e8",
+      "configuration_sha256": "7d6bd8bffdf860b7c6b770584784c74c39ad204d862f91c2581c3df080db3510",
+      "development_roles_sha256": "72f7418f7631eb2a8752584435485839de811a8b1cef703f65df6e09e5e0927d",
+      "reference_archive_sha256": "324f30eefb37962c29c2d58a0f78e135aae32c14fac6c1112fe572c200083285",
+      "reference_decoded_sha256": "3bc83948764434a5cbb3485204d6ba33f57d8df53ceb5469c00221160d968507"
+    },
+    "authorization_sha256": "0765002dc536ac998381d33b3c58f60bd2c1f42e315f7805a6dd55de9c7efd81",
+    "author": "Project authors",
+    "justification": "RF recovery 5351625 completed. Exact parity 5351634 showed only floating-point-scale discrepancies. Authorize the stated numerical thresholds on development data with unchanged RF fits and benchmarks.",
+    "rows_sha256": "06dfbc7f932eeee7d3283cdf8dc784868711623928c17cf556879214ebd9d4c4",
+    "runtime": {
+      "python": "3.11.7",
+      "numpy": "1.26.4",
+      "scipy": "1.13.0",
+      "sklearn": "1.4.2",
+      "torch": "2.3.1+cu121",
+      "joblib": "1.6.0",
+      "cuda": "12.1"
+    },
+    "heldout_scored": false,
+    "scope": "development_oof"
+  },
+  "artifacts": {
+    "parity.json": "a27e986113234029ec41b0cbf35964ae55a2324132dcbf7eacb0ebb90a81abce",
+    "per_projection.csv": "7595f5a2c3207b1d51679801f2ee5e121e635b93475cb74c7437a70d1f14b97b",
+    "scores.npz": "86ac02aa9bca1bca5a4d3f775bcb45b7ba00c8d5cc35805d649de00bb6e9d0ce"
+  },
+  "protocol_id": "8ddef4101b739d603cc6638bc4499e6744f43cabd3780735cc3bdf81bbdd223c"
+}

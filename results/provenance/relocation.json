@@ -1,0 +1,1252 @@
+{
+  "research_commit": "3efbb0252f4dc86db4a1e7ba8f3eeace7132ee2b",
+  "submission_start_commit": "3efbb0252f4dc86db4a1e7ba8f3eeace7132ee2b",
+  "tag": "scientific-freeze-v1",
+  "files": {
+    "results/development/FIGURE_INVENTORY.md": {
+      "source": "darkmatter_final/paper_ready_approved/FIGURE_INVENTORY.md",
+      "sha256": "270a6520478958be5317c2a922ba5a339457c27431915f0b62cef46faa97c860",
+      "bytes": 3866
+    },
+    "results/development/REPORT_EVIDENCE_MAP.md": {
+      "source": "darkmatter_final/paper_ready_approved/REPORT_EVIDENCE_MAP.md",
+      "sha256": "d0d23cb0d017a6dcdba926d17df74b8ac6f6ea96797a2f2399b79c6fb0f7b9eb",
+      "bytes": 2339
+    },
+    "results/development/analytical_investigation/RESULTS_ANALYSIS.md": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/RESULTS_ANALYSIS.md",
+      "sha256": "d2af874a920d1fd03db758493bff38059ca9fca273e37d3462ae65d9c13d7361",
+      "bytes": 1599
+    },
+    "results/development/analytical_investigation/central_responses.csv": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/central_responses.csv",
+      "sha256": "ba47bf21d312e9dcbf1726e2aa39d9a392a65f08e452a4703809c526de5e4a90",
+      "bytes": 1548
+    },
+    "results/development/analytical_investigation/coefficients.csv": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/coefficients.csv",
+      "sha256": "eec9f10b81fbf269ff1553eb364b43f090f1d51ce0ed45a02359eb6a486c26f3",
+      "bytes": 1020
+    },
+    "results/development/analytical_investigation/comparison.csv": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/comparison.csv",
+      "sha256": "f1e4dbc1736b07a7db2d92c5d1c935dbc101dfcb3d7bc0db5db9980c933b39b6",
+      "bytes": 852
+    },
+    "results/development/analytical_investigation/comparison.tex": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/comparison.tex",
+      "sha256": "70fcfa3328e99d1f1fb4f9ed2fbf77d9b82aac3b774f559ffd483531cff8c19e",
+      "bytes": 776
+    },
+    "results/development/analytical_investigation/completion.json": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/completion.json",
+      "sha256": "c8a34dd792074e2d2d90952b9bf225cdd42eab99d771b1a5e1546a10f606a2c6",
+      "bytes": 1926
+    },
+    "results/development/analytical_investigation/convergence.json": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/convergence.json",
+      "sha256": "00ebb0e773d38c260950b6a2bf06fb6233223d61191e2e0b3ca9527dfcc54c8d",
+      "bytes": 27209
+    },
+    "results/development/analytical_investigation/paired_comparisons.csv": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/paired_comparisons.csv",
+      "sha256": "fae904adc16f61332a109cd838b076d892c48863f037b04a39d5ed603d012840",
+      "bytes": 50567
+    },
+    "results/development/analytical_investigation/per_cross_section.csv": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/per_cross_section.csv",
+      "sha256": "b18820e5a14cd85d2bfee0d40fabf0313785374e398bb805cc81b916258b4963",
+      "bytes": 2976
+    },
+    "results/development/analytical_investigation/per_fold.csv": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/per_fold.csv",
+      "sha256": "1d8ebe3f8f54434ead741854a48d1c6206cb5556c704220aa85073958be64b42",
+      "bytes": 5399
+    },
+    "results/development/analytical_investigation/per_halo.csv": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/per_halo.csv",
+      "sha256": "03c8dbcd40999e059f26dfb89e46ab419944613129dcb7f65bb007deefeea368",
+      "bytes": 2047754
+    },
+    "results/development/analytical_investigation/per_redshift.csv": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/per_redshift.csv",
+      "sha256": "27ca0cef131961b18c2a0f8f256f604fcef2a7d40ac86ce8b99bd04ceea6e4b6",
+      "bytes": 4434
+    },
+    "results/development/analytical_investigation/provenance.json": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/provenance.json",
+      "sha256": "67e96fb0afb6b7c0893b9a157bcc010a345fed1c498377796f9576e597bdb6a0",
+      "bytes": 959
+    },
+    "results/development/analytical_investigation/radial_profiles.csv": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/radial_profiles.csv",
+      "sha256": "dac911145595c96ec8f43a14e2d61e4ae2c1520daf8477c33b1664809bcdc26a",
+      "bytes": 47717
+    },
+    "results/development/analytical_investigation/radial_profiles.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/radial_profiles.pdf",
+      "sha256": "896e25a599f2baa2a29f51973edfc7fd77245615377cdb502fd4a81a1e388568",
+      "bytes": 18917
+    },
+    "results/development/analytical_investigation/radial_profiles.png": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/radial_profiles.png",
+      "sha256": "af4b67e795eaf03dda1f5878335d072fb0b1b797fcb0ece0fa57ab63e062608d",
+      "bytes": 142532
+    },
+    "results/development/analytical_investigation/supplementary.csv": {
+      "source": "darkmatter_final/paper_ready_approved/analytical_investigation/supplementary.csv",
+      "sha256": "9740cb1151ec8ec4926528545be93f084385debca8687da7525ab31fdf3127ab",
+      "bytes": 8203
+    },
+    "results/development/completion.json": {
+      "source": "darkmatter_final/paper_ready_approved/completion.json",
+      "sha256": "95bf326aa522d76a6783e7673ff240ac9009fb68b54e9d2c9daa90b5a539aceb",
+      "bytes": 12281
+    },
+    "results/development/development/RESULTS_WRITING_REFERENCE.md": {
+      "source": "darkmatter_final/paper_ready_approved/development/RESULTS_WRITING_REFERENCE.md",
+      "sha256": "d402ec3fffa743b7c80ac1b44f4e7f8cf55cfcb7ae8c5ad1061a77e25ec6486f",
+      "bytes": 4093
+    },
+    "results/development/development/SELECTED_METHOD.json": {
+      "source": "darkmatter_final/paper_ready_approved/development/SELECTED_METHOD.json",
+      "sha256": "889fdbf7f5d7c97e7eeb302d0d865e38d908aa6c98182e36dfeaebbb49890531",
+      "bytes": 1789
+    },
+    "results/development/development/appendix/SELECTED_ANALYTICAL_METHOD.md": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/SELECTED_ANALYTICAL_METHOD.md",
+      "sha256": "755c4f52c7432e70b5ee9db841c36545dbad7974a2e237a01ad4e62e21d3024a",
+      "bytes": 170
+    },
+    "results/development/development/appendix/TRAINING_BEHAVIOR.md": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/TRAINING_BEHAVIOR.md",
+      "sha256": "2c21aeaa6a13791fe22b87f6ca85c0336c034555b7a050ed18c138f9cafdf23e",
+      "bytes": 920
+    },
+    "results/development/development/appendix/ablation_comparison_tables.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/ablation_comparison_tables.csv",
+      "sha256": "48b63ef0d758f6afaaa6b66b61426bf0c7ad06767470956bed977e7bea2a5db6",
+      "bytes": 5348
+    },
+    "results/development/development/appendix/ablation_loss_coefficients.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/ablation_loss_coefficients.csv",
+      "sha256": "3c1f79556ffe5a96986ce034511ac55b2f158c12b2a677bda5964fd850344add",
+      "bytes": 92140
+    },
+    "results/development/development/appendix/ablation_paired_comparisons.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/ablation_paired_comparisons.csv",
+      "sha256": "9c8fbcdd6fde790d9a3448bc076c15713315bff24c9094bac53b1d4a64db5510",
+      "bytes": 53348
+    },
+    "results/development/development/appendix/ablation_physical_metrics.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/ablation_physical_metrics.csv",
+      "sha256": "90b54e9898f1cb42a028f5bd801ff44f5b38e47c307f2e7d9a0fdfaf5f291463",
+      "bytes": 2979
+    },
+    "results/development/development/appendix/absolute_profiles.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/absolute_profiles.csv",
+      "sha256": "3da80c4c55add43058108f960f027e38fa14fd1595775cfa04c0b732b6fa79c7",
+      "bytes": 42238
+    },
+    "results/development/development/appendix/central_contrasts.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/central_contrasts.csv",
+      "sha256": "02e6a0bb378c8602a827590dfecba1862097ed41cba08d3922c9b7f6ac3253a9",
+      "bytes": 997
+    },
+    "results/development/development/appendix/central_halo_errors.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/central_halo_errors.csv",
+      "sha256": "932d5f268a8b5ce0a25a999053fc535ed15a4a43aa0a18c3aef1376544c01513",
+      "bytes": 389773
+    },
+    "results/development/development/appendix/central_responses.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/central_responses.csv",
+      "sha256": "eb904a6bf8e2896e363c6b6a6754b516804ddbe0a071c9d7326d0eb13abbfd9d",
+      "bytes": 1307
+    },
+    "results/development/development/appendix/central_single_channel_errors.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/central_single_channel_errors.csv",
+      "sha256": "a268e184c9e551f70c7fad041359efe3e3b667b42bf1cb5bbb1000d7183e8a56",
+      "bytes": 632
+    },
+    "results/development/development/appendix/eda/README.md": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/README.md",
+      "sha256": "995c28c988e24452d0ac51a3a8ecd9220e9cc3d93ffb2982a94d8c2597c8c292",
+      "bytes": 422
+    },
+    "results/development/development/appendix/eda/central_response.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/central_response.csv",
+      "sha256": "750362c988a1993014b4a2e248ba64f18b3100e8ed0c3488fc19d2c646adf6c2",
+      "bytes": 102
+    },
+    "results/development/development/appendix/eda/completion.json": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/completion.json",
+      "sha256": "0eafe322161b140f6cdc02ccbf2fba413302a41fa5f7d5114d3569e1c407bebc",
+      "bytes": 1774
+    },
+    "results/development/development/appendix/eda/counts.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/counts.csv",
+      "sha256": "2a856ffc718e70172049df96b2707e248e6b06ad688caee7df5e963c02d1bf47",
+      "bytes": 88
+    },
+    "results/development/development/appendix/eda/density_histogram.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/density_histogram.csv",
+      "sha256": "2f6ea2d8e1f5ef6f407e349f1a4362204365c87a7b6c7135abbb7f0ec777d100",
+      "bytes": 16466
+    },
+    "results/development/development/appendix/eda/distributions.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/distributions.pdf",
+      "sha256": "701d4ceb3ab9bd7c31cce04c374e9980c3be732c7f36f2f8730d5ebe07035a7a",
+      "bytes": 25141
+    },
+    "results/development/development/appendix/eda/distributions.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/distributions.png",
+      "sha256": "b3b0ed2b6c78c11951954f7a5882dc1e0ee145424699ad2292f8d6e03c04883a",
+      "bytes": 156505
+    },
+    "results/development/development/appendix/eda/mass_proxy.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/mass_proxy.csv",
+      "sha256": "fb6a9b16c6c49c3b1ff9463aff7db2023fef2fa999593cd999b9a3a7fca521e9",
+      "bytes": 35866
+    },
+    "results/development/development/appendix/eda/matched_maps.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/matched_maps.pdf",
+      "sha256": "d5ee2051a840b39e3cf1ef0417d5b6efeac79c3b4e4765cd166f6c8e7c607916",
+      "bytes": 76648
+    },
+    "results/development/development/appendix/eda/matched_maps.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/matched_maps.png",
+      "sha256": "c14ba775c3ec2bfa37a2cb91421b7e9137581f39ea8e266fb82eb4b3ca3b0a00",
+      "bytes": 153285
+    },
+    "results/development/development/appendix/eda/provenance.json": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/provenance.json",
+      "sha256": "773711da6be04fb6b3f5ac3f4bef7e84128353c2499c9f735f1668004715d588",
+      "bytes": 683
+    },
+    "results/development/development/appendix/eda/radial_and_central.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/radial_and_central.pdf",
+      "sha256": "4b6dfb5c10965087b2142bf4d364e84c3fb11c0c4efc91d09a868fec6b12f8cf",
+      "bytes": 17612
+    },
+    "results/development/development/appendix/eda/radial_and_central.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/radial_and_central.png",
+      "sha256": "2f1edafd8f8cd2c631a7682fda5d43e0f075823b72109034267cf3a95a06df7f",
+      "bytes": 147410
+    },
+    "results/development/development/appendix/eda/radial_relative.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/radial_relative.csv",
+      "sha256": "4c4cfb31a3aab2f89bc6041aa27542aa13c89a2e2c633d6c30674ab515ba2121",
+      "bytes": 3270
+    },
+    "results/development/development/appendix/eda/relative_change_histogram.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/eda/relative_change_histogram.csv",
+      "sha256": "f28b335c75c644e45b5224f5aa1d267c076d1b5fb8247b50ac24fd99bd285b59",
+      "bytes": 11757
+    },
+    "results/development/development/appendix/high_sidm1.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/high_sidm1.pdf",
+      "sha256": "dc4f5a9ff1afe8f5fbb937497989eb6400a32f655387a127bdcd98bc00f2e30a",
+      "bytes": 212414
+    },
+    "results/development/development/appendix/high_sidm1.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/high_sidm1.png",
+      "sha256": "9ae022f35a5e5e448d9651cf2178efe16a87d35b5d6b2b83dac2ef39cd3c4bd2",
+      "bytes": 618784
+    },
+    "results/development/development/appendix/high_sidm2.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/high_sidm2.pdf",
+      "sha256": "5a84b61f0179933f8c0e85d32e88f37fab7af49cd125f8b52036af3c8ae64383",
+      "bytes": 212895
+    },
+    "results/development/development/appendix/high_sidm2.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/high_sidm2.png",
+      "sha256": "2f0594bfe9c69c027e753e84fe4104bebe9c170a949cac5d68f48056c1ba5c32",
+      "bytes": 626171
+    },
+    "results/development/development/appendix/high_sidm3.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/high_sidm3.pdf",
+      "sha256": "d19d49bb989f621974e78676917fdcd077ba62f06ee5556a88986613e5cdc15e",
+      "bytes": 213067
+    },
+    "results/development/development/appendix/high_sidm3.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/high_sidm3.png",
+      "sha256": "0c0132e53bc7d782cab37f70dbd9074c9bafe59b00ec12afb5644ae4748def5d",
+      "bytes": 639102
+    },
+    "results/development/development/appendix/individual_profiles.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/individual_profiles.csv",
+      "sha256": "c6abd804bf15e0651af3158d81cff6678f71aaa5ad78aa83f68d2a7e4e564818",
+      "bytes": 579283
+    },
+    "results/development/development/appendix/low_sidm1.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/low_sidm1.pdf",
+      "sha256": "19e43938f369fe7345bd03c4670af986872ba6a9a112af0e1a2281c117d32bf3",
+      "bytes": 218026
+    },
+    "results/development/development/appendix/low_sidm1.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/low_sidm1.png",
+      "sha256": "2679581e0abd486383423277df1956eb7b49d87c9cc6df28a0328bd95dd70c77",
+      "bytes": 615562
+    },
+    "results/development/development/appendix/low_sidm2.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/low_sidm2.pdf",
+      "sha256": "502ee5e4e2bec925513296fe4a132c0bff23c34a3570576089d9d2a3ae8e8d29",
+      "bytes": 217549
+    },
+    "results/development/development/appendix/low_sidm2.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/low_sidm2.png",
+      "sha256": "4c73886d70ec316b398d2e01924cf405796b1e7285b852b5fc6f43f23a98861d",
+      "bytes": 618033
+    },
+    "results/development/development/appendix/low_sidm3.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/low_sidm3.pdf",
+      "sha256": "1c8ff3a85bdf52f2a754073eb09a55799159a644869ffa984a2d005ac902f583",
+      "bytes": 219462
+    },
+    "results/development/development/appendix/low_sidm3.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/low_sidm3.png",
+      "sha256": "6a8e24fdfa2083ee0d70efd7ba092f29840a1baa31117f2579caff351309b9d8",
+      "bytes": 632279
+    },
+    "results/development/development/appendix/median_sidm1.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/median_sidm1.pdf",
+      "sha256": "ea288c91e71d6c152dbed528c88687f1319ecfb7a07ccaa3b22ee250a89c3c38",
+      "bytes": 213748
+    },
+    "results/development/development/appendix/median_sidm1.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/median_sidm1.png",
+      "sha256": "9f2b935c4721d33b7157ba6fe222a0cf7a49fa213cc741e7ff743b85c8a5ad82",
+      "bytes": 592910
+    },
+    "results/development/development/appendix/median_sidm2.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/median_sidm2.pdf",
+      "sha256": "d90fa7be9348f00f273994490cb4a073749e1bec4dbe4d9edce5570c25409753",
+      "bytes": 212412
+    },
+    "results/development/development/appendix/median_sidm2.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/median_sidm2.png",
+      "sha256": "675e981eda16ddcd7f73e78785d14c4ffcdbeca3a4a4a48eadb78e7c73ab1c6f",
+      "bytes": 602388
+    },
+    "results/development/development/appendix/median_sidm3.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/median_sidm3.pdf",
+      "sha256": "b6307eceff62383b5d741e2b78502e101b2170b013c99f6386e43de0abd1707c",
+      "bytes": 213801
+    },
+    "results/development/development/appendix/median_sidm3.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/median_sidm3.png",
+      "sha256": "03181c3d676ed9460788718fd99977d0873b6cfb3f95a323107326c84396af43",
+      "bytes": 606037
+    },
+    "results/development/development/appendix/objective_tradeoffs.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/objective_tradeoffs.pdf",
+      "sha256": "cee77abb24841c44ea7c3c6f4943d60139c708f2f9f75634a851d2186f30cc9e",
+      "bytes": 20779
+    },
+    "results/development/development/appendix/objective_tradeoffs.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/objective_tradeoffs.png",
+      "sha256": "b05242093fda808855897bd853fd254d0f0fee86a5f350c0d2d3aa8ed3bb350a",
+      "bytes": 109147
+    },
+    "results/development/development/appendix/overall_benchmark.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/overall_benchmark.csv",
+      "sha256": "30b607ce3a2bf6e50948d6acd78e6ac78f403a47f8de1ff4743c600d91ed76ee",
+      "bytes": 974
+    },
+    "results/development/development/appendix/paired_comparisons.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/paired_comparisons.csv",
+      "sha256": "3b348e0b231b2e444636a30aee74c0eb87c7bcb08dd67a2b05f6f24c4ca073d3",
+      "bytes": 26431
+    },
+    "results/development/development/appendix/per_cross_section.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/per_cross_section.csv",
+      "sha256": "a77445b78803922b5f3537f639d22d28f83feeddd7bd7e3f849dde2e3dd15245",
+      "bytes": 2434
+    },
+    "results/development/development/appendix/per_fold.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/per_fold.csv",
+      "sha256": "e815f6dbc2e96646abf10154a45d60c85aeb8fc6420b6a36a5245d5ef5ba61cf",
+      "bytes": 4414
+    },
+    "results/development/development/appendix/per_halo.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/per_halo.csv",
+      "sha256": "a95c1b8bd376cce944963488a1dd569c991c6003b64acb7710e423a1d42f8cb9",
+      "bytes": 1704108
+    },
+    "results/development/development/appendix/per_projection.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/per_projection.csv",
+      "sha256": "e65a5d37baea82bfea0013ebda6c2ab226043591e77908141522df79dae77cad",
+      "bytes": 5175808
+    },
+    "results/development/development/appendix/per_redshift.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/per_redshift.csv",
+      "sha256": "e8c9c573bbc72ccfb90ef270b5bd3874d146fb54831bb278decf791f6f82d65c",
+      "bytes": 3632
+    },
+    "results/development/development/appendix/population_counts.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/population_counts.csv",
+      "sha256": "a5195e27ecbc87586b67d1e0c7a69ce56beaa7d82bf54c8aa22f35591b0964eb",
+      "bytes": 233
+    },
+    "results/development/development/appendix/radial_errors.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/radial_errors.csv",
+      "sha256": "3e570599bc24652723e7f9301467dd629258d3efc29b749fccd6ee10139d94a8",
+      "bytes": 35250
+    },
+    "results/development/development/appendix/radial_profiles.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/radial_profiles.csv",
+      "sha256": "b23d64134a471f42ae5afc1998a894c964f7089b5c3ef0e640246797e58b4196",
+      "bytes": 40265
+    },
+    "results/development/development/appendix/representatives.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/representatives.csv",
+      "sha256": "c593a4f693c8fb2351887e3740c91561b35fed02d6b396fce86df57864475038",
+      "bytes": 1127
+    },
+    "results/development/development/appendix/signed_radial_bias.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/signed_radial_bias.csv",
+      "sha256": "141be92bdb27824df8e9c3beb9edcc8023a2d29bfb6c1adc81dd2e17ace8fd13",
+      "bytes": 22320
+    },
+    "results/development/development/appendix/supplementary.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/supplementary.csv",
+      "sha256": "2db59332c1a449062ce4bc3c0dec1201293096230eb5656919b1cc26ea9d196a",
+      "bytes": 6775
+    },
+    "results/development/development/appendix/training_behavior.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/training_behavior.pdf",
+      "sha256": "a876ffafd1bdf87a68867746b63803a187847562a863df53a4ea3a9768bd920f",
+      "bytes": 25372
+    },
+    "results/development/development/appendix/training_behavior.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/training_behavior.png",
+      "sha256": "255e362cbd73314d22f84f53a482ec7608d0d16f805e68561a8d5a39d700d16b",
+      "bytes": 493865
+    },
+    "results/development/development/appendix/training_histories.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/training_histories.csv",
+      "sha256": "dedb20660ee6d6847043187230b4571c7cc57c9b5ed1b655bc541c825ade86cc",
+      "bytes": 39305
+    },
+    "results/development/development/appendix/training_summary.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/appendix/training_summary.csv",
+      "sha256": "7a9b9830fa047244e82242407bb97b6bc42e114ffd54e0cbef4f2131c26a39bb",
+      "bytes": 2767
+    },
+    "results/development/development/main/figure2_spatial_reconstruction.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/main/figure2_spatial_reconstruction.pdf",
+      "sha256": "f90b4a035a4512e419a55106bc25c6cf486df333da710b1316a7b79b5bd82444",
+      "bytes": 139087
+    },
+    "results/development/development/main/figure2_spatial_reconstruction.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/main/figure2_spatial_reconstruction.png",
+      "sha256": "a492a59f69e01165be0dece41d42e633cfb3e858c3be74df420c0ae2909929ac",
+      "bytes": 371431
+    },
+    "results/development/development/main/figure3_physical_fidelity.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/development/main/figure3_physical_fidelity.pdf",
+      "sha256": "d5e86940d99c79eba3091b01228d029e8fc77b094e9a7531dfd1f16015dbffd6",
+      "bytes": 27609
+    },
+    "results/development/development/main/figure3_physical_fidelity.png": {
+      "source": "darkmatter_final/paper_ready_approved/development/main/figure3_physical_fidelity.png",
+      "sha256": "919f589b2beaea913f4f4c074796211874a2f4edef2bb4696ba547334fb3383d",
+      "bytes": 335810
+    },
+    "results/development/development/main/spatial_selection.json": {
+      "source": "darkmatter_final/paper_ready_approved/development/main/spatial_selection.json",
+      "sha256": "1c7f0a3c18d92b6de257ca94a7759667a7c7357884ba10e0927f4d842f789b85",
+      "bytes": 777
+    },
+    "results/development/development/main/table1_benchmark.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/main/table1_benchmark.csv",
+      "sha256": "ab82d456f0493333ed02e731bed795ea61aae53af0f13001483a8a0e524f3770",
+      "bytes": 721
+    },
+    "results/development/development/main/table1_benchmark.tex": {
+      "source": "darkmatter_final/paper_ready_approved/development/main/table1_benchmark.tex",
+      "sha256": "dac44d04811e7a578822f83378ac4c2ac6b5df48d32b7677ff91c0fed54d0a50",
+      "bytes": 715
+    },
+    "results/development/development/main/table2_component_ablation.csv": {
+      "source": "darkmatter_final/paper_ready_approved/development/main/table2_component_ablation.csv",
+      "sha256": "9bce8fd1f7c22977515b2428255624c7ecf5728a7eba166889ba1db8a27f5980",
+      "bytes": 662
+    },
+    "results/development/development/main/table2_component_ablation.tex": {
+      "source": "darkmatter_final/paper_ready_approved/development/main/table2_component_ablation.tex",
+      "sha256": "90e41cdacadca3323ac73bca7b650cbf2965135cdc8fc1f2270509493a1cd80b",
+      "bytes": 704
+    },
+    "results/development/heldout/README.md": {
+      "source": "darkmatter_final/paper_ready_approved/heldout/README.md",
+      "sha256": "09b6a04cb3bddfb7fe728536eca04d95f83734b66cb5f7c7e8de1f7b0127c9e3",
+      "bytes": 168
+    },
+    "results/development/provenance.json": {
+      "source": "darkmatter_final/paper_ready_approved/provenance.json",
+      "sha256": "0665b12355def8b173c501691f4204dda28b8d463f6f4808bc2f564a7adbaf92",
+      "bytes": 33050
+    },
+    "results/development/shared/figure1_architecture.pdf": {
+      "source": "darkmatter_final/paper_ready_approved/shared/figure1_architecture.pdf",
+      "sha256": "65f0017607823cfccaec3f1bcab0d84696bfafc77e596d78c701436db8ef0ab6",
+      "bytes": 30532
+    },
+    "results/development/shared/figure1_architecture.png": {
+      "source": "darkmatter_final/paper_ready_approved/shared/figure1_architecture.png",
+      "sha256": "5f462a5f652447d650a1105ee51ce40979801235e0674c8e2c0a3e54078a4628",
+      "bytes": 126564
+    },
+    "results/heldout/FIGURE_INVENTORY.md": {
+      "source": "darkmatter_final/results/formal-heldout-publication/FIGURE_INVENTORY.md",
+      "sha256": "ba39e6125ad77d13ad3a0a56b9fdad5ae9cd009474d93833eb2d63793cfd2fa3",
+      "bytes": 3356
+    },
+    "results/heldout/completion.json": {
+      "source": "darkmatter_final/results/formal-heldout-publication/completion.json",
+      "sha256": "b9cf60c9d454b276f3f0d5c151534d985ca06fe1f4f4cac8aa879a49e989e465",
+      "bytes": 5684
+    },
+    "results/heldout/heldout/RESULTS_WRITING_REFERENCE.md": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/RESULTS_WRITING_REFERENCE.md",
+      "sha256": "c34be30d2271ef8d478c852444eed3a0a5435a418bc764fb6e85cc82e08a918e",
+      "bytes": 2852
+    },
+    "results/heldout/heldout/appendix/absolute_profiles.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/absolute_profiles.csv",
+      "sha256": "713d35563b54f1fc7f6c3a4a8bc3275428357b99a1dcd20e2a4a87fed210302f",
+      "bytes": 42316
+    },
+    "results/heldout/heldout/appendix/central_contrasts.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/central_contrasts.csv",
+      "sha256": "88a69d8dc72a7c0009fef24d75c65b4bc9fee02a253ec149e16c766aa4c89944",
+      "bytes": 999
+    },
+    "results/heldout/heldout/appendix/central_halo_errors.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/central_halo_errors.csv",
+      "sha256": "0d2af40dcd05ea23b4d49430c4943b4e7ef4b84193ab780bd5b753b58b56ba6e",
+      "bytes": 95357
+    },
+    "results/heldout/heldout/appendix/central_responses.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/central_responses.csv",
+      "sha256": "064c11ed2595e4621aed0e0469efa734fa635dbb210675a2997be50fbc82b2b9",
+      "bytes": 1301
+    },
+    "results/heldout/heldout/appendix/central_single_channel_errors.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/central_single_channel_errors.csv",
+      "sha256": "2cab000378cb382238262b5e27271ba758e2c3c08bcfc8f5b7a1993632924104",
+      "bytes": 636
+    },
+    "results/heldout/heldout/appendix/high_sidm1.pdf": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/high_sidm1.pdf",
+      "sha256": "f5ce12a64db832b9eff40ac684abbaacd45120b0428b0dce1acfa11e747f73f6",
+      "bytes": 217668
+    },
+    "results/heldout/heldout/appendix/high_sidm1.png": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/high_sidm1.png",
+      "sha256": "bd4e90cb71697773bd65fa16edc70a10a34a709b0f4eb5689cc617d7d2230584",
+      "bytes": 622311
+    },
+    "results/heldout/heldout/appendix/high_sidm2.pdf": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/high_sidm2.pdf",
+      "sha256": "5bf2d31e866b7b8d80c79b0015d7748730fd56b25747ce99d1bb74b293628d69",
+      "bytes": 215782
+    },
+    "results/heldout/heldout/appendix/high_sidm2.png": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/high_sidm2.png",
+      "sha256": "c92fc6bca36674b066136fdb33ee41c9b8aa478ad3c64e5a73fd9d6722ada45e",
+      "bytes": 623720
+    },
+    "results/heldout/heldout/appendix/high_sidm3.pdf": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/high_sidm3.pdf",
+      "sha256": "784dfda5972afefcf5fdec43beaaf16c895ca0bacfe8142be173ab64c02b7036",
+      "bytes": 216940
+    },
+    "results/heldout/heldout/appendix/high_sidm3.png": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/high_sidm3.png",
+      "sha256": "cd363420ea0d551d2222cf912f039e72af7e0ae7da327f48f3456c71c6fb487f",
+      "bytes": 636985
+    },
+    "results/heldout/heldout/appendix/individual_profiles.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/individual_profiles.csv",
+      "sha256": "b5fb4bf7ae2864248ae8e4b9416bda48316bd298de2ee45d31ac49871c5f8c00",
+      "bytes": 118201
+    },
+    "results/heldout/heldout/appendix/low_sidm1.pdf": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/low_sidm1.pdf",
+      "sha256": "c5095f2834549a6a497ea028ef1ac25779b1f9a7eab1fb56ebe2113beb5d2db6",
+      "bytes": 213455
+    },
+    "results/heldout/heldout/appendix/low_sidm1.png": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/low_sidm1.png",
+      "sha256": "d07d2d0a96d3693360542aa210930c5ec0e9f5634e7267ba82adde6aead807c6",
+      "bytes": 583390
+    },
+    "results/heldout/heldout/appendix/low_sidm2.pdf": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/low_sidm2.pdf",
+      "sha256": "46fd7a641d67c3fb8c3815caab7b85755190e3587f00d72ffa64ec3ee21c63e4",
+      "bytes": 215186
+    },
+    "results/heldout/heldout/appendix/low_sidm2.png": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/low_sidm2.png",
+      "sha256": "5062afcb8a8b573c57a2aa4be0417cf215590fc0205355a9fe2a917fb4200692",
+      "bytes": 597895
+    },
+    "results/heldout/heldout/appendix/low_sidm3.pdf": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/low_sidm3.pdf",
+      "sha256": "97774fe570676f6d2ecb5a7acbaacae7d420b3e6beaf3f0e266301174ff0892c",
+      "bytes": 216871
+    },
+    "results/heldout/heldout/appendix/low_sidm3.png": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/low_sidm3.png",
+      "sha256": "f28997cbea3eef7185bc6b9ccf409e35005ff73d4d707e11c67f4fb38e407dd3",
+      "bytes": 610713
+    },
+    "results/heldout/heldout/appendix/median_sidm1.pdf": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/median_sidm1.pdf",
+      "sha256": "5afd0778ae5e3fc220d76440fd85f8d739fef9cea5180c1c7bc662d66ac1ae2c",
+      "bytes": 217159
+    },
+    "results/heldout/heldout/appendix/median_sidm1.png": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/median_sidm1.png",
+      "sha256": "f4d348d7086d3c0cbef6aa8828d7116e07a1cbc13c423701bf2333ea24385a1d",
+      "bytes": 604495
+    },
+    "results/heldout/heldout/appendix/median_sidm2.pdf": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/median_sidm2.pdf",
+      "sha256": "56bd525c818988c59adaa844df47261a8033cf371d6eaab905e68a7983fc62ef",
+      "bytes": 217814
+    },
+    "results/heldout/heldout/appendix/median_sidm2.png": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/median_sidm2.png",
+      "sha256": "714320a66dc8eef43bf82fcc5d6074391bb4d5ecd88b976eced4059b857bf8f3",
+      "bytes": 619640
+    },
+    "results/heldout/heldout/appendix/median_sidm3.pdf": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/median_sidm3.pdf",
+      "sha256": "dea5be1a53996a118d351fd1f781b3423eb59ab933f6ef27afd054c862f30214",
+      "bytes": 218184
+    },
+    "results/heldout/heldout/appendix/median_sidm3.png": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/median_sidm3.png",
+      "sha256": "64b502441ccd77fa703e5a8ebc0f0737778bcf1296f5690c4ed3ed7309727861",
+      "bytes": 621674
+    },
+    "results/heldout/heldout/appendix/overall_benchmark.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/overall_benchmark.csv",
+      "sha256": "b6b1356f87d6e31589a08f09d4f24ff78a4509d862c695323019ac0c80a2d0b9",
+      "bytes": 963
+    },
+    "results/heldout/heldout/appendix/paired_comparisons.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/paired_comparisons.csv",
+      "sha256": "ffff7e379b4790165607ed3d66cac43a56ebf9ebb430b1637c19dc013fb81399",
+      "bytes": 25385
+    },
+    "results/heldout/heldout/appendix/per_cross_section.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/per_cross_section.csv",
+      "sha256": "643de1d3ce236cc9e462a80aa4ba55f56e1890139e38da30f4704d0afe5a1834",
+      "bytes": 2391
+    },
+    "results/heldout/heldout/appendix/per_halo.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/per_halo.csv",
+      "sha256": "d050fdd4c4227b2cba6ee70666f90ab9caa91e65b230a9ada4a68856ea0d6881",
+      "bytes": 423279
+    },
+    "results/heldout/heldout/appendix/per_projection.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/per_projection.csv",
+      "sha256": "8dc41f9a07ebf1694e9c32c74c996f4556801969715408774bf17baa84625e54",
+      "bytes": 1285479
+    },
+    "results/heldout/heldout/appendix/per_redshift.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/per_redshift.csv",
+      "sha256": "dc78d34e826b1edc60c6e14e1798e3b40e3361c6238b74851b610107ce2a4846",
+      "bytes": 3555
+    },
+    "results/heldout/heldout/appendix/population_counts.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/population_counts.csv",
+      "sha256": "0a94107b96fd8a41f7c5e66e97a669d2375b08e2194c401c8410d3297076b1f8",
+      "bytes": 148
+    },
+    "results/heldout/heldout/appendix/radial_errors.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/radial_errors.csv",
+      "sha256": "420bf864e8740f26036bfe956821d74dce0311805002c55e871efaf49eb89154",
+      "bytes": 35256
+    },
+    "results/heldout/heldout/appendix/radial_profiles.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/radial_profiles.csv",
+      "sha256": "b78f053df5d7dc6396f975c53d085967ac4b4e38eb5dc1d9e96a57b0d05fa2a3",
+      "bytes": 40232
+    },
+    "results/heldout/heldout/appendix/representatives.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/representatives.csv",
+      "sha256": "c6f246a7ac6142e36293fdccb62c766ea76763677a9ea2dba89767f6d310b7be",
+      "bytes": 283
+    },
+    "results/heldout/heldout/appendix/signed_radial_bias.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/signed_radial_bias.csv",
+      "sha256": "d46c965636b2a97172ecf8c30cb9bba7e116d6c2ab79898a5c69f5f54636f7f3",
+      "bytes": 22280
+    },
+    "results/heldout/heldout/appendix/supplementary.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/appendix/supplementary.csv",
+      "sha256": "0a1dfd2237d3673a48e3a26cf185f85391d87787d64b1e39448da3e0811270d4",
+      "bytes": 6777
+    },
+    "results/heldout/heldout/main/figure2_spatial_reconstruction.pdf": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/main/figure2_spatial_reconstruction.pdf",
+      "sha256": "feff9b3cc5038a934a7c29d0531467899968231fe34608cfaa0fa1669d8d6ff4",
+      "bytes": 142807
+    },
+    "results/heldout/heldout/main/figure2_spatial_reconstruction.png": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/main/figure2_spatial_reconstruction.png",
+      "sha256": "8f35d952b6abfa6a39419dc75a07dbb7ab93dd7f5af4961f315608890b59d261",
+      "bytes": 379144
+    },
+    "results/heldout/heldout/main/figure3_physical_fidelity.pdf": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/main/figure3_physical_fidelity.pdf",
+      "sha256": "cdf6e19080bb13732fe259e8547431864e474962226ae5cdc70791337e6ac5e9",
+      "bytes": 31308
+    },
+    "results/heldout/heldout/main/figure3_physical_fidelity.png": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/main/figure3_physical_fidelity.png",
+      "sha256": "c88e7cb63f4f154000923b4a43b0906a12f0b5c8e21beb35b19e1ea72275d20d",
+      "bytes": 349196
+    },
+    "results/heldout/heldout/main/spatial_selection.json": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/main/spatial_selection.json",
+      "sha256": "0d6119a170451c0240bc4a037822585d072e50b272e80f1736f741eb97859b84",
+      "bytes": 811
+    },
+    "results/heldout/heldout/main/table1_benchmark.csv": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/main/table1_benchmark.csv",
+      "sha256": "bcdc34befa7261c9f10a1ea0a2eb9eb03c34a99eccbcab13697acc7192c7c7d4",
+      "bytes": 724
+    },
+    "results/heldout/heldout/main/table1_benchmark.tex": {
+      "source": "darkmatter_final/results/formal-heldout-publication/heldout/main/table1_benchmark.tex",
+      "sha256": "d640f9d012f85cdf5840fe6ed5de5c3362b5f7aa53c4edee2aea836832173edf",
+      "bytes": 763
+    },
+    "results/heldout/provenance.json": {
+      "source": "darkmatter_final/results/formal-heldout-publication/provenance.json",
+      "sha256": "9ce0984cc5b380e0cbef236970bd2a07143c2a59425a4f6ffd6f448dbb99a333",
+      "bytes": 21858
+    },
+    "pretrained/neural-members/completion.json": {
+      "source": "darkmatter_final/results/heldout-members-final/completion.json",
+      "sha256": "ff636b9f2d7d2e4e8e0570ada5233c1f4941f7dd36f4fb2d98db31c140d7c377",
+      "bytes": 9569
+    },
+    "pretrained/neural-members/histories/matched-unet/fold0/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/matched-unet/fold0/history.json",
+      "sha256": "53e15ff0dcfb33a7269534015a3dbe008b91b783e205afb2116affad36183ae6",
+      "bytes": 29382
+    },
+    "pretrained/neural-members/histories/matched-unet/fold0/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/matched-unet/fold0/selection.json",
+      "sha256": "1a28fe1d43fa144d6c5e4f3c424da065c9e14e51b398d6d6a1d9b2df71b49a33",
+      "bytes": 118
+    },
+    "pretrained/neural-members/histories/matched-unet/fold1/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/matched-unet/fold1/history.json",
+      "sha256": "6b51d4bdf1f3a42d7f35f205a085211cfbaa7edb992dd54491c8ef70f398926b",
+      "bytes": 29391
+    },
+    "pretrained/neural-members/histories/matched-unet/fold1/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/matched-unet/fold1/selection.json",
+      "sha256": "60d15888bfdb079118bdc94d7ab97a7a83b7be26c1985043b498b22181f9da0e",
+      "bytes": 118
+    },
+    "pretrained/neural-members/histories/matched-unet/fold2/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/matched-unet/fold2/history.json",
+      "sha256": "0061072fc21abfc4eb2fc6019bb599657e9ca6d4187e2369835082c8aff755a7",
+      "bytes": 29387
+    },
+    "pretrained/neural-members/histories/matched-unet/fold2/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/matched-unet/fold2/selection.json",
+      "sha256": "67e40aca7ea4245bf2449706031c7f7718647881a2be8a7aafd85c1a420186de",
+      "bytes": 118
+    },
+    "pretrained/neural-members/histories/matched-unet/fold3/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/matched-unet/fold3/history.json",
+      "sha256": "a0d117a14b4540b221ca7f7211a032e733c7dce2bb0ccd8b93283f22e99d2ab5",
+      "bytes": 29357
+    },
+    "pretrained/neural-members/histories/matched-unet/fold3/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/matched-unet/fold3/selection.json",
+      "sha256": "4fd58bc3f6927cc51b50a67f27cd23f32f46a840788ef63a71f48f0ab89464db",
+      "bytes": 118
+    },
+    "pretrained/neural-members/histories/matched-unet/fold4/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/matched-unet/fold4/history.json",
+      "sha256": "8aff37248dc9c5ae50731ba7e0af587279ccb5f563e51e5e5363444c1092f97b",
+      "bytes": 29372
+    },
+    "pretrained/neural-members/histories/matched-unet/fold4/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/matched-unet/fold4/selection.json",
+      "sha256": "9a06022d830f81b7d7d419367d8c764ebd59b58b8a5a61b4763df561c1e231fe",
+      "bytes": 118
+    },
+    "pretrained/neural-members/histories/padt-radial/fold0/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold0/history.json",
+      "sha256": "c4b474fa3f655b47e47d0c4bf2fa52fe3b1e44f8218c0794302c50d68b1bf877",
+      "bytes": 40270
+    },
+    "pretrained/neural-members/histories/padt-radial/fold0/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold0/selection.json",
+      "sha256": "4c6ccf641f3ecb2184d375fb8c5514cea42e8825f49ed2f7023aa0c4d5b35fd5",
+      "bytes": 118
+    },
+    "pretrained/neural-members/histories/padt-radial/fold1/epoch-01.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold1/epoch-01.json",
+      "sha256": "c4969763a75e0f3d66739a3cbf9ab94f232a14b4456866fb130ea697afc4d5e2",
+      "bytes": 33585
+    },
+    "pretrained/neural-members/histories/padt-radial/fold1/epoch-05.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold1/epoch-05.json",
+      "sha256": "176b0f405ffd504c462f2f5d2f870450b4466e0b326494329f136a9be9cf82fe",
+      "bytes": 33595
+    },
+    "pretrained/neural-members/histories/padt-radial/fold1/epoch-15.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold1/epoch-15.json",
+      "sha256": "139c31dea0240ebc98b504f665d8a306c061b9c0dd58531d69b208e89dc5b487",
+      "bytes": 33655
+    },
+    "pretrained/neural-members/histories/padt-radial/fold1/epoch-30.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold1/epoch-30.json",
+      "sha256": "adb3310eb7c0701913d18d4ca7ba55095bf8d3fda65fa97f318d40a8c68c52cd",
+      "bytes": 33649
+    },
+    "pretrained/neural-members/histories/padt-radial/fold1/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold1/history.json",
+      "sha256": "ec9d09ae14e7c97f00f1a1cd09952979814862d290a87e514a9b385826248e29",
+      "bytes": 40440
+    },
+    "pretrained/neural-members/histories/padt-radial/fold1/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold1/selection.json",
+      "sha256": "285b980a04198a56e92c8a9442f51a5f1a1bdaec76d0ceb2fb945f3a202e7b75",
+      "bytes": 118
+    },
+    "pretrained/neural-members/histories/padt-radial/fold2/epoch-01.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold2/epoch-01.json",
+      "sha256": "b3fb45915f8176d851cdf3cbf73c9c22ca5eb2497356ae211c7768f8e758c71c",
+      "bytes": 33601
+    },
+    "pretrained/neural-members/histories/padt-radial/fold2/epoch-05.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold2/epoch-05.json",
+      "sha256": "73ef50857de1f76712ba44370c8a089491f2d06ad0841e78c9e01aa67ed4fe2d",
+      "bytes": 33597
+    },
+    "pretrained/neural-members/histories/padt-radial/fold2/epoch-15.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold2/epoch-15.json",
+      "sha256": "bc8891b1b57fbfccb77b66c86a9f32defeb4626349bff558fe662f0c32d312fa",
+      "bytes": 33660
+    },
+    "pretrained/neural-members/histories/padt-radial/fold2/epoch-30.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold2/epoch-30.json",
+      "sha256": "4f77d16c9d6914e9845b1f0d0d87aea17d0d2c71583b81a52f7df3c42614618c",
+      "bytes": 33660
+    },
+    "pretrained/neural-members/histories/padt-radial/fold2/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold2/history.json",
+      "sha256": "c44212f524e01108326545a2b022406c3247e8117c5f4e1b2d9de8590dfd057e",
+      "bytes": 40347
+    },
+    "pretrained/neural-members/histories/padt-radial/fold2/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold2/selection.json",
+      "sha256": "509ae6b3ef9c3fa9ba4c48cc6620ce00dce87d2491517d6b8da15c308cba3902",
+      "bytes": 118
+    },
+    "pretrained/neural-members/histories/padt-radial/fold3/epoch-01.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold3/epoch-01.json",
+      "sha256": "7e1d10bb0ee6d64894f5506f1ee474ffad538d561e0c238c6dc5d9f0db6d470e",
+      "bytes": 33587
+    },
+    "pretrained/neural-members/histories/padt-radial/fold3/epoch-05.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold3/epoch-05.json",
+      "sha256": "722e6d380e099293029426c131c38bf0ebf7b0c0333222370ccb09f819747844",
+      "bytes": 33600
+    },
+    "pretrained/neural-members/histories/padt-radial/fold3/epoch-15.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold3/epoch-15.json",
+      "sha256": "041579e5e6161ab55c9682857af3bd60478206d6f8039b4024639fd26de69cb3",
+      "bytes": 33649
+    },
+    "pretrained/neural-members/histories/padt-radial/fold3/epoch-30.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold3/epoch-30.json",
+      "sha256": "0c174e49b760442687eb131042f28445db184e5f5ebe4d7a1ff176ce8f7d223e",
+      "bytes": 33650
+    },
+    "pretrained/neural-members/histories/padt-radial/fold3/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold3/history.json",
+      "sha256": "33fdf33cb58cab2b3f31cb9e244430e5ee902c7d1adf9ec7619fcbea8c5e5cfc",
+      "bytes": 40312
+    },
+    "pretrained/neural-members/histories/padt-radial/fold3/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold3/selection.json",
+      "sha256": "02081ccd62b701f2a3508b727bf77c010a1d4b9820d30659959d01ac58912cb1",
+      "bytes": 118
+    },
+    "pretrained/neural-members/histories/padt-radial/fold4/epoch-01.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold4/epoch-01.json",
+      "sha256": "132b44b93c41b4aab1a13eea2aa18267dfa1b5343d2c7171bff5fc4472ee62b5",
+      "bytes": 33581
+    },
+    "pretrained/neural-members/histories/padt-radial/fold4/epoch-05.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold4/epoch-05.json",
+      "sha256": "411788655985e46104681f4e958c0699012247411226fc82c37c05f5242f1974",
+      "bytes": 33594
+    },
+    "pretrained/neural-members/histories/padt-radial/fold4/epoch-15.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold4/epoch-15.json",
+      "sha256": "a9869521039f85122761b2c46aea2cfdf5d8c118efd4e2a217f061d2bc68fc93",
+      "bytes": 33660
+    },
+    "pretrained/neural-members/histories/padt-radial/fold4/epoch-30.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold4/epoch-30.json",
+      "sha256": "1ef07b9c4fec315862b2130586b7ee5ce4ff7b52e1faffe1e48af05e7ee481b0",
+      "bytes": 33666
+    },
+    "pretrained/neural-members/histories/padt-radial/fold4/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold4/history.json",
+      "sha256": "90569c6394123b3392859762da6885a6af67b2b36f1e24f42750257db5f33f00",
+      "bytes": 40279
+    },
+    "pretrained/neural-members/histories/padt-radial/fold4/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/padt-radial/fold4/selection.json",
+      "sha256": "e19776330452924cdc40ee2cccc7b78828dda5b716834998a54e752fdad976ec",
+      "bytes": 118
+    },
+    "pretrained/neural-members/histories/radial-expert/fold0/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/radial-expert/fold0/history.json",
+      "sha256": "261795d7485cc44f036525d991999593492646e4c19d83dea87828d57f4bbee3",
+      "bytes": 30878
+    },
+    "pretrained/neural-members/histories/radial-expert/fold0/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/radial-expert/fold0/selection.json",
+      "sha256": "38d17229746e2c924b72be7566bae1ed380886cc40ef2f2e20b33cbb1ae915da",
+      "bytes": 123
+    },
+    "pretrained/neural-members/histories/radial-expert/fold1/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/radial-expert/fold1/history.json",
+      "sha256": "31a3085b6847cdc291f3052bad7c6d32049bab05292a7aa29ced7243d18de631",
+      "bytes": 30865
+    },
+    "pretrained/neural-members/histories/radial-expert/fold1/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/radial-expert/fold1/selection.json",
+      "sha256": "913ce6b54c37c51664fa0cae30123f6c386a622a68c5a297dc5d46f6119a8772",
+      "bytes": 123
+    },
+    "pretrained/neural-members/histories/radial-expert/fold2/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/radial-expert/fold2/history.json",
+      "sha256": "1c8df1cd966c7812a856e7beca260ef4d1e47ffb9c38fbe3b20b3d52092a8d93",
+      "bytes": 30893
+    },
+    "pretrained/neural-members/histories/radial-expert/fold2/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/radial-expert/fold2/selection.json",
+      "sha256": "d2be74d263fdb3dc989f56d461d441b9d7561950846d0b5fa2d1aa367a361490",
+      "bytes": 123
+    },
+    "pretrained/neural-members/histories/radial-expert/fold3/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/radial-expert/fold3/history.json",
+      "sha256": "5980132e65bc9e3336b9f3a420eaf3a666fe4a04532b6f3b883edc2616f0c922",
+      "bytes": 30879
+    },
+    "pretrained/neural-members/histories/radial-expert/fold3/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/radial-expert/fold3/selection.json",
+      "sha256": "99e49d5380ca83643c8e5b71bed4c7ebf4d8e91bb306bfeb8ee4be86b43648cf",
+      "bytes": 123
+    },
+    "pretrained/neural-members/histories/radial-expert/fold4/history.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/radial-expert/fold4/history.json",
+      "sha256": "a9ea9897b9f183bcf3e16e0a0e0767bc1f16d5aeb672706952f68fd65a162a36",
+      "bytes": 30875
+    },
+    "pretrained/neural-members/histories/radial-expert/fold4/selection.json": {
+      "source": "darkmatter_final/results/heldout-members-final/histories/radial-expert/fold4/selection.json",
+      "sha256": "3fa1222ce99a7783e367ef4776b0be8fef458f643f1a60e071d1c92941bd42b6",
+      "bytes": 123
+    },
+    "pretrained/neural-members/matched-unet/fold0/checkpoint.pt": {
+      "source": "darkmatter_final/results/heldout-members-final/matched-unet/fold0/checkpoint.pt",
+      "sha256": "37ad34f2df269a76a4e14942c14e16bf8692300ece0bd805b1a6a1d58084b597",
+      "bytes": 481224
+    },
+    "pretrained/neural-members/matched-unet/fold0/statistics.json": {
+      "source": "darkmatter_final/results/heldout-members-final/matched-unet/fold0/statistics.json",
+      "sha256": "79a0aaf778d588c8bfde62346c3bc45ee983c0c305bb729726d1dc3fb9044387",
+      "bytes": 7381
+    },
+    "pretrained/neural-members/matched-unet/fold1/checkpoint.pt": {
+      "source": "darkmatter_final/results/heldout-members-final/matched-unet/fold1/checkpoint.pt",
+      "sha256": "387211699354ae39ff6d72aa461d993ef016a1cda159fe2d36f997b0b6435621",
+      "bytes": 481224
+    },
+    "pretrained/neural-members/matched-unet/fold1/statistics.json": {
+      "source": "darkmatter_final/results/heldout-members-final/matched-unet/fold1/statistics.json",
+      "sha256": "a8c0a33ab7c11290e851dab12bf4791e1615f3a80005ea95cc73bbc26fa7c049",
+      "bytes": 7392
+    },
+    "pretrained/neural-members/matched-unet/fold2/checkpoint.pt": {
+      "source": "darkmatter_final/results/heldout-members-final/matched-unet/fold2/checkpoint.pt",
+      "sha256": "1e5ca16d66fc8f8297c67f5e4e9f98d8a892d75843d951ae294d50c745953443",
+      "bytes": 481224
+    },
+    "pretrained/neural-members/matched-unet/fold2/statistics.json": {
+      "source": "darkmatter_final/results/heldout-members-final/matched-unet/fold2/statistics.json",
+      "sha256": "d9e46a0c6009221d6079a6dcce6de39bd7c6c623a42ef06e1200917e8f2681c1",
+      "bytes": 7377
+    },
+    "pretrained/neural-members/matched-unet/fold3/checkpoint.pt": {
+      "source": "darkmatter_final/results/heldout-members-final/matched-unet/fold3/checkpoint.pt",
+      "sha256": "a3955d9359dbf170d49a0134fdb629513b9d7ea573abd7b30f1467d9da2ff426",
+      "bytes": 481224
+    },
+    "pretrained/neural-members/matched-unet/fold3/statistics.json": {
+      "source": "darkmatter_final/results/heldout-members-final/matched-unet/fold3/statistics.json",
+      "sha256": "e1a1c6665cefd910479d46a2fcef8d735660b35fb50e93b24cf771206deb6c3e",
+      "bytes": 7388
+    },
+    "pretrained/neural-members/matched-unet/fold4/checkpoint.pt": {
+      "source": "darkmatter_final/results/heldout-members-final/matched-unet/fold4/checkpoint.pt",
+      "sha256": "fc8f09233daa7c23e043741245e57177b47f07cc2cb189b758bddf2ffe2e970a",
+      "bytes": 481224
+    },
+    "pretrained/neural-members/matched-unet/fold4/statistics.json": {
+      "source": "darkmatter_final/results/heldout-members-final/matched-unet/fold4/statistics.json",
+      "sha256": "1e4c30c23f5d2ed84403875076d72bad4e12a74e5811393a6ad5afa6b45dfc70",
+      "bytes": 7384
+    },
+    "pretrained/neural-members/members.json": {
+      "source": "darkmatter_final/results/heldout-members-final/members.json",
+      "sha256": "72a37e14146926d1ee12593bcf162dbd885233a1e3953cc5c84f9c6938516320",
+      "bytes": 924368
+    },
+    "pretrained/neural-members/padt-radial/fold0/checkpoint.pt": {
+      "source": "darkmatter_final/results/heldout-members-final/padt-radial/fold0/checkpoint.pt",
+      "sha256": "59522043eb6e3817e2d6cd1781acf5c929954cc14beffd36ef4ac8f65f138ef3",
+      "bytes": 596635
+    },
+    "pretrained/neural-members/padt-radial/fold0/statistics.json": {
+      "source": "darkmatter_final/results/heldout-members-final/padt-radial/fold0/statistics.json",
+      "sha256": "79a0aaf778d588c8bfde62346c3bc45ee983c0c305bb729726d1dc3fb9044387",
+      "bytes": 7381
+    },
+    "pretrained/neural-members/padt-radial/fold1/checkpoint.pt": {
+      "source": "darkmatter_final/results/heldout-members-final/padt-radial/fold1/checkpoint.pt",
+      "sha256": "e4c20ec8e529f0110514dc2c42e8bd0a27d9f0657b3120da1937e2eb12b08b68",
+      "bytes": 596507
+    },
+    "pretrained/neural-members/padt-radial/fold1/statistics.json": {
+      "source": "darkmatter_final/results/heldout-members-final/padt-radial/fold1/statistics.json",
+      "sha256": "a8c0a33ab7c11290e851dab12bf4791e1615f3a80005ea95cc73bbc26fa7c049",
+      "bytes": 7392
+    },
+    "pretrained/neural-members/padt-radial/fold2/checkpoint.pt": {
+      "source": "darkmatter_final/results/heldout-members-final/padt-radial/fold2/checkpoint.pt",
+      "sha256": "875ec2e3728081ce0ff28ae364373955579af1e475a29979fcbf7c7b9214e7a4",
+      "bytes": 596507
+    },
+    "pretrained/neural-members/padt-radial/fold2/statistics.json": {
+      "source": "darkmatter_final/results/heldout-members-final/padt-radial/fold2/statistics.json",
+      "sha256": "d9e46a0c6009221d6079a6dcce6de39bd7c6c623a42ef06e1200917e8f2681c1",
+      "bytes": 7377
+    },
+    "pretrained/neural-members/padt-radial/fold3/checkpoint.pt": {
+      "source": "darkmatter_final/results/heldout-members-final/padt-radial/fold3/checkpoint.pt",
+      "sha256": "2a78250c59c1183b2b2c6e8ea98e6b477dc1d1aa3ec2c5cdb181cd6720ec9b39",
+      "bytes": 596507
+    },
+    "pretrained/neural-members/padt-radial/fold3/statistics.json": {
+      "source": "darkmatter_final/results/heldout-members-final/padt-radial/fold3/statistics.json",
+      "sha256": "e1a1c6665cefd910479d46a2fcef8d735660b35fb50e93b24cf771206deb6c3e",
+      "bytes": 7388
+    },
+    "pretrained/neural-members/padt-radial/fold4/checkpoint.pt": {
+      "source": "darkmatter_final/results/heldout-members-final/padt-radial/fold4/checkpoint.pt",
+      "sha256": "b8b2930a0dde5c0eba9e2b912ff810de4bcf51476beae7eaf5739b235538e672",
+      "bytes": 596507
+    },
+    "pretrained/neural-members/padt-radial/fold4/statistics.json": {
+      "source": "darkmatter_final/results/heldout-members-final/padt-radial/fold4/statistics.json",
+      "sha256": "1e4c30c23f5d2ed84403875076d72bad4e12a74e5811393a6ad5afa6b45dfc70",
+      "bytes": 7384
+    },
+    "pretrained/neural-members/simple_function/fold0/model.json": {
+      "source": "darkmatter_final/results/heldout-members-final/simple_function/fold0/model.json",
+      "sha256": "240406bcd8093a0990d3f0c7740bffe8ce7fc3cfa4fb5ba80a9770b7e902cb77",
+      "bytes": 1135
+    },
+    "pretrained/neural-members/simple_function/fold1/model.json": {
+      "source": "darkmatter_final/results/heldout-members-final/simple_function/fold1/model.json",
+      "sha256": "f7152d57b5c01c8531b3c8dfd695cee3ed68b5e4aa25146651d58340819832a0",
+      "bytes": 1135
+    },
+    "pretrained/neural-members/simple_function/fold2/model.json": {
+      "source": "darkmatter_final/results/heldout-members-final/simple_function/fold2/model.json",
+      "sha256": "0a9f7de3ee59a327f2cd3c12665f49e90b188fcf0e63d1eed6c64c9e07bd9c5d",
+      "bytes": 1133
+    },
+    "pretrained/neural-members/simple_function/fold3/model.json": {
+      "source": "darkmatter_final/results/heldout-members-final/simple_function/fold3/model.json",
+      "sha256": "1caddacae0bf27d96fa3d399944f28ac035da6dc32c6858d7713c282576d0d6a",
+      "bytes": 1132
+    },
+    "pretrained/neural-members/simple_function/fold4/model.json": {
+      "source": "darkmatter_final/results/heldout-members-final/simple_function/fold4/model.json",
+      "sha256": "43518ca1b754ae418f5a4731a645233d0fe1b611565c2fd6406b20a94b49239d",
+      "bytes": 1138
+    },
+    "pretrained/analytical-members/fold0/coefficients.json": {
+      "source": "darkmatter_final/results/analytical/members/fold0/coefficients.json",
+      "sha256": "dc2a97fd67c43993c306962b06037863b08e058598bbfac9229e99f0ba87f58c",
+      "bytes": 4972
+    },
+    "results/provenance/rf/fold0/parity.json": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold0/parity.json",
+      "sha256": "20b30490ee0c67280a94f00b4d98bc8dae431614c678f939c039de979e34e933",
+      "bytes": 4044
+    },
+    "results/provenance/rf/fold0/completion.json": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold0/completion.json",
+      "sha256": "7a2898815c0772ae4ba12fba98f88f30fd3d54f9426508800fec2ee6afe0dbb2",
+      "bytes": 3377
+    },
+    "pretrained/analytical-members/fold1/coefficients.json": {
+      "source": "darkmatter_final/results/analytical/members/fold1/coefficients.json",
+      "sha256": "46114246b6a062bdbc8dc74fa158eb42b3015c77cb6548d9788025724042df7f",
+      "bytes": 4939
+    },
+    "results/provenance/rf/fold1/parity.json": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold1/parity.json",
+      "sha256": "4355542518ea41087e67ef8c0b91d607f7e2df8c67c878c2f1830d6e00009b14",
+      "bytes": 4027
+    },
+    "results/provenance/rf/fold1/completion.json": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold1/completion.json",
+      "sha256": "019fe8ba9efb46603bf63a662316199a1a6ee1bbf18f8809f06332e6c078f5fd",
+      "bytes": 3377
+    },
+    "pretrained/analytical-members/fold2/coefficients.json": {
+      "source": "darkmatter_final/results/analytical/members/fold2/coefficients.json",
+      "sha256": "997dbd1321f4a5bbcd48c4e5e198f183ecb9cc0b00d6b2625b23b25674bd2602",
+      "bytes": 4980
+    },
+    "results/provenance/rf/fold2/parity.json": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold2/parity.json",
+      "sha256": "a27e986113234029ec41b0cbf35964ae55a2324132dcbf7eacb0ebb90a81abce",
+      "bytes": 4023
+    },
+    "results/provenance/rf/fold2/completion.json": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold2/completion.json",
+      "sha256": "ae5601e7e98312dab06689966084855079d3043c92c689894de41a6da1d4b4dd",
+      "bytes": 3377
+    },
+    "pretrained/analytical-members/fold3/coefficients.json": {
+      "source": "darkmatter_final/results/analytical/members/fold3/coefficients.json",
+      "sha256": "78ec769a75620d4c5b256996831f28c0f09de565e91886158d13516e4b52b4e3",
+      "bytes": 4970
+    },
+    "results/provenance/rf/fold3/parity.json": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold3/parity.json",
+      "sha256": "fd01814ef7be27364fa71c425e08012473d66802c409910a8b5911e38da78e27",
+      "bytes": 4023
+    },
+    "results/provenance/rf/fold3/completion.json": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold3/completion.json",
+      "sha256": "42370d80a3fcfd166a418fbcab5282f55c97af7f730c42be92ef54d586f6078b",
+      "bytes": 3377
+    },
+    "pretrained/analytical-members/fold4/coefficients.json": {
+      "source": "darkmatter_final/results/analytical/members/fold4/coefficients.json",
+      "sha256": "3a2f2372798adb0e6594e195f6a9405227a5b5bef9e48099955d28bef6d9bc0b",
+      "bytes": 4976
+    },
+    "results/provenance/rf/fold4/parity.json": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold4/parity.json",
+      "sha256": "fa126106796b82e563e53ffe883218158f94b60714746c92ed630159b316193a",
+      "bytes": 4026
+    },
+    "results/provenance/rf/fold4/completion.json": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold4/completion.json",
+      "sha256": "70e77995af7cc22ce4f9c435f16287d17bd985b3545eb6bcc8b8e6c4acc38eb6",
+      "bytes": 3377
+    },
+    "results/provenance/rf/cohort-parity.json": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/model-manifest-numerical/rf-cohort-parity.json",
+      "sha256": "de693c2db6b28019d8be0304256ec928aea5b2a0f47b30cf5ae44853d4437561",
+      "bytes": 14319
+    },
+    "results/provenance/rf/authorization.json": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf-numerical-authorization/authorization.json",
+      "sha256": "3c9c666e8d18d281fe15df43fdb25f11051ad7be9e3ea5327c29590ed231b003",
+      "bytes": 5498
+    },
+    "data/frozen_split.npz": {
+      "source": "darkmatter_final/data/frozen_split.npz",
+      "sha256": "642d83caa965cfd32cc74a917c954d6341d4e1ed83deec2a1e1c56127ff8083c",
+      "bytes": 458124
+    },
+    "results/provenance/rf/fold0/per_projection.csv": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold0/per_projection.csv",
+      "sha256": "d4a9a4ca16e38a5566a8ddfda4034596cf44ee0702e8ed67fabbe9adbc6d8af3",
+      "bytes": 41472
+    },
+    "results/provenance/rf/fold0/scores.npz": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold0/scores.npz",
+      "sha256": "f8add02d83c1957d8bd89a24ceeaaea7cd109130007fb9218c60e3417465ed95",
+      "bytes": 39743
+    },
+    "results/provenance/rf/fold1/per_projection.csv": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold1/per_projection.csv",
+      "sha256": "f553ba180552c6e00c7888148b54837db8d33bce59d97cb14699ddeb5dadfc1e",
+      "bytes": 41735
+    },
+    "results/provenance/rf/fold1/scores.npz": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold1/scores.npz",
+      "sha256": "fcebb5be9b1f0f12f3ec26a017974f8b5359ce73ea351766eb23af8c6932c715",
+      "bytes": 39979
+    },
+    "results/provenance/rf/fold2/per_projection.csv": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold2/per_projection.csv",
+      "sha256": "7595f5a2c3207b1d51679801f2ee5e121e635b93475cb74c7437a70d1f14b97b",
+      "bytes": 41686
+    },
+    "results/provenance/rf/fold2/scores.npz": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold2/scores.npz",
+      "sha256": "86ac02aa9bca1bca5a4d3f775bcb45b7ba00c8d5cc35805d649de00bb6e9d0ce",
+      "bytes": 39994
+    },
+    "results/provenance/rf/fold3/per_projection.csv": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold3/per_projection.csv",
+      "sha256": "b30d1b335e6ae1449ca65bd0726dcef70a056a1a5a60e3df3a69f85d060f9f49",
+      "bytes": 41708
+    },
+    "results/provenance/rf/fold3/scores.npz": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold3/scores.npz",
+      "sha256": "52c1e8b7d52528f771bdd039fdc870886d4014e898b603896d083f852ed70f0f",
+      "bytes": 39979
+    },
+    "results/provenance/rf/fold4/per_projection.csv": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold4/per_projection.csv",
+      "sha256": "e1f47124df17280e683aa618023ef0f8e127794cc7460321ad46b227bf1c5fd7",
+      "bytes": 41699
+    },
+    "results/provenance/rf/fold4/scores.npz": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf/parity-numerical/fold4/scores.npz",
+      "sha256": "f12eb65e0c637dc63fe18cb53d767e28d7a4448529ac44c38690eaee27e19b1b",
+      "bytes": 39995
+    },
+    "results/provenance/rf/authorization-completion.json": {
+      "source": "darkmatter_final/results/rf-numerical-5352603/rf-numerical-authorization/completion.json",
+      "sha256": "0765002dc536ac998381d33b3c58f60bd2c1f42e315f7805a6dd55de9c7efd81",
+      "bytes": 5971
+    },
+    "results/provenance/original-artifact-index.json": {
+      "source": "darkmatter_final/docs/PRETRAINED_ARTIFACTS.json",
+      "sha256": "cf2b4d48a6a893d9918550ca12f34d364a7315c4e90305edb3f240a275face18",
+      "bytes": 14702
+    }
+  }
+}

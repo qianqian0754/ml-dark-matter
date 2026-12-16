@@ -1,5 +1,0 @@
-/results/
-/.paper_results.lock
-!/data/frozen_split.npz
-/.paper_ready.lock
-/.paper_ready_approved.lock

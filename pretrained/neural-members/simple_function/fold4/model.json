@@ -1,0 +1,36 @@
+{
+  "family": "simple_function",
+  "formula": "c * ln(a * (r + b)) / (r + b)",
+  "fit_target": "halo-mean native SIDM minus CDM; equal annular weights; train only",
+  "domain": "r >= 0 pixels; a>0, b in [0.05,500] pixels; c can have either sign",
+  "corners": "Evaluate the same real function at all pixels; r>=50 is extrapolation and is included in pixel metrics",
+  "parameters": [
+    {
+      "a": 0.19112277190625335,
+      "log_a": -1.6548392725837102,
+      "b": 0.05000000386755521,
+      "c": 62490299164350.266,
+      "h": -103411401212671.83,
+      "radial_fit_rmse": 6184215924726.961,
+      "near_b_boundary": true
+    },
+    {
+      "a": 0.19671838881153458,
+      "log_a": -1.6259820713703745,
+      "b": 0.05000000386755521,
+      "c": 133082100972212.03,
+      "h": -216389110201118.66,
+      "radial_fit_rmse": 11777489942213.775,
+      "near_b_boundary": true
+    },
+    {
+      "a": 0.1823390431254062,
+      "log_a": -1.7018874505883754,
+      "b": 0.05000000386755521,
+      "c": 253957150915126.22,
+      "h": -432206488129631.5,
+      "radial_fit_rmse": 17395021537887.818,
+      "near_b_boundary": true
+    }
+  ]
+}

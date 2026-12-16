@@ -1,0 +1,350 @@
+{
+  "cache_sha256": "0805afe7c298da420207d24ac997e71930b12ba5e0d15a865e4aaf5e1879a7e3",
+  "bundle_sha256": "ff636b9f2d7d2e4e8e0570ada5233c1f4941f7dd36f4fb2d98db31c140d7c377",
+  "smoke": false,
+  "metric_config_sha256": "0077d78e32ceaf34b92bdb0bd3099f3e6690a77a7f9efca9c181d7ee4a611da5",
+  "gaussian": {
+    "sigma_pixels": 2,
+    "radius_pixels": 8,
+    "boundary": "reflect",
+    "dtype": "float32"
+  },
+  "channels": [
+    0.1,
+    0.3,
+    1.0
+  ],
+  "policy": {
+    "name": "numerical-equivalence-v1",
+    "prediction_limits": {
+      "max_relative_density_error": 1e-12,
+      "max_abs_log10_error_dex": 1e-12,
+      "mean_abs_log10_error_dex": 1e-14
+    },
+    "metric_abs_difference_limits": {
+      "log_mae_dex": 1e-08,
+      "lf_mae_dex": 1e-08,
+      "hf_mae_dex": 1e-08,
+      "radial_change_mae_pp": 1e-08,
+      "central_density_contrast_mae_pp": 1e-08
+    },
+    "metric_scopes": [
+      "each outer fold",
+      "complete development cohort"
+    ],
+    "aggregation": "Mean of three projections per snapshot halo, then equal weight per halo"
+  },
+  "implementation": {
+    "rf_numerical.py": "cf7d346de92b249219313062ef063513b9afee36d2517b40f91e1447af74f5ce",
+    "metrics.py": "2c79421bc08ffdb75bcac9e943313ddd387f05adfea28feed3d7c756747439e7",
+    "aggregation.py": "0a2235120bb98486501bfd826e98952fda1c387f087fce6153a8adb3ec0bfba8"
+  },
+  "passed": true,
+  "author": "Project authors",
+  "justification": "RF recovery 5351625 completed. Exact parity 5351634 showed only floating-point-scale discrepancies. Authorize the stated numerical thresholds on development data with unchanged RF fits and benchmarks.",
+  "authorization_sha256": "0765002dc536ac998381d33b3c58f60bd2c1f42e315f7805a6dd55de9c7efd81",
+  "n_projections": 2502,
+  "n_halos": 834,
+  "development_rows_sha256": "e9133f05a222d3ae0b2ae05f25072217d37a34fdf313eb1aebb1b718c886da07",
+  "metrics": {
+    "log_mae_dex": {
+      "reference": 0.07703974577656658,
+      "candidate": 0.07703974577656658,
+      "absolute_difference": 0.0
+    },
+    "lf_mae_dex": {
+      "reference": 0.05951426127486378,
+      "candidate": 0.05951426127486378,
+      "absolute_difference": 0.0
+    },
+    "hf_mae_dex": {
+      "reference": 0.03444009690137896,
+      "candidate": 0.03444009690137896,
+      "absolute_difference": 0.0
+    },
+    "radial_change_mae_pp": {
+      "reference": 6.332072074706886,
+      "candidate": 6.332072074706886,
+      "absolute_difference": 0.0
+    },
+    "central_density_contrast_mae_pp": {
+      "reference": 8.652722633570487,
+      "candidate": 8.652722633570487,
+      "absolute_difference": 0.0
+    }
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "metrics": {
+        "log_mae_dex": {
+          "reference": 0.07847641709356175,
+          "candidate": 0.07847641709356175,
+          "absolute_difference": 0.0
+        },
+        "lf_mae_dex": {
+          "reference": 0.06112550190279418,
+          "candidate": 0.06112550190279418,
+          "absolute_difference": 0.0
+        },
+        "hf_mae_dex": {
+          "reference": 0.03442699856147924,
+          "candidate": 0.03442699856147924,
+          "absolute_difference": 0.0
+        },
+        "radial_change_mae_pp": {
+          "reference": 6.570113163195047,
+          "candidate": 6.570113163195047,
+          "absolute_difference": 0.0
+        },
+        "central_density_contrast_mae_pp": {
+          "reference": 8.826643210580698,
+          "candidate": 8.826643210580695,
+          "absolute_difference": 3.552713678800501e-15
+        }
+      },
+      "n_projections": 498,
+      "discrepancies": {
+        "max_abs_density_error": 1.0,
+        "max_relative_density_error": 1.2779867186002968e-15,
+        "max_abs_log10_error_dex": 1.7763568394002505e-15,
+        "n_pixels": 14940000,
+        "changed_pixels": 355063,
+        "changed_rows": 498,
+        "mean_abs_log10_error_dex": 1.9237920790827343e-18,
+        "rmse_log10_error_dex": 5.845802953626339e-17
+      },
+      "candidate_decoded_sha256": "1d32061408833d1d34bcb87430e5d5ab565451cfd84a21625f7018991d683cdb"
+    },
+    {
+      "fold": 1,
+      "metrics": {
+        "log_mae_dex": {
+          "reference": 0.07646856991676225,
+          "candidate": 0.07646856991676225,
+          "absolute_difference": 0.0
+        },
+        "lf_mae_dex": {
+          "reference": 0.05875843482851976,
+          "candidate": 0.05875843482851976,
+          "absolute_difference": 0.0
+        },
+        "hf_mae_dex": {
+          "reference": 0.03450974026717188,
+          "candidate": 0.03450974026717188,
+          "absolute_difference": 0.0
+        },
+        "radial_change_mae_pp": {
+          "reference": 6.043725860005608,
+          "candidate": 6.043725860005608,
+          "absolute_difference": 0.0
+        },
+        "central_density_contrast_mae_pp": {
+          "reference": 8.315522563323782,
+          "candidate": 8.315522563323782,
+          "absolute_difference": 0.0
+        }
+      },
+      "n_projections": 501,
+      "discrepancies": {
+        "max_abs_density_error": 1.0,
+        "max_relative_density_error": 1.2681167809940335e-15,
+        "max_abs_log10_error_dex": 1.7763568394002505e-15,
+        "n_pixels": 15030000,
+        "changed_pixels": 291546,
+        "changed_rows": 501,
+        "mean_abs_log10_error_dex": 1.5801657313893112e-18,
+        "rmse_log10_error_dex": 5.2980545527007384e-17
+      },
+      "candidate_decoded_sha256": "28d3cb6d7ada6684c714444c09a0d20cc4ed373d094089623dd76d5b9ac5e5aa"
+    },
+    {
+      "fold": 2,
+      "metrics": {
+        "log_mae_dex": {
+          "reference": 0.07749584734843909,
+          "candidate": 0.07749584734843909,
+          "absolute_difference": 0.0
+        },
+        "lf_mae_dex": {
+          "reference": 0.06021375319290372,
+          "candidate": 0.06021375319290372,
+          "absolute_difference": 0.0
+        },
+        "hf_mae_dex": {
+          "reference": 0.03422721115608835,
+          "candidate": 0.03422721115608835,
+          "absolute_difference": 0.0
+        },
+        "radial_change_mae_pp": {
+          "reference": 6.53297959585055,
+          "candidate": 6.53297959585055,
+          "absolute_difference": 0.0
+        },
+        "central_density_contrast_mae_pp": {
+          "reference": 8.587764871311167,
+          "candidate": 8.587764871311167,
+          "absolute_difference": 0.0
+        }
+      },
+      "n_projections": 501,
+      "discrepancies": {
+        "max_abs_density_error": 0.5,
+        "max_relative_density_error": 1.2758127419847393e-15,
+        "max_abs_log10_error_dex": 1.7763568394002505e-15,
+        "n_pixels": 15030000,
+        "changed_pixels": 346835,
+        "changed_rows": 501,
+        "mean_abs_log10_error_dex": 1.894898816108065e-18,
+        "rmse_log10_error_dex": 5.801738077477299e-17
+      },
+      "candidate_decoded_sha256": "5f28b3089672cd14ef103176179eb1621913d36b054ce932eb62dba445b65584"
+    },
+    {
+      "fold": 3,
+      "metrics": {
+        "log_mae_dex": {
+          "reference": 0.07627379537209325,
+          "candidate": 0.07627379537209325,
+          "absolute_difference": 0.0
+        },
+        "lf_mae_dex": {
+          "reference": 0.05870771321699758,
+          "candidate": 0.05870771321699758,
+          "absolute_difference": 0.0
+        },
+        "hf_mae_dex": {
+          "reference": 0.03442972693043064,
+          "candidate": 0.03442972693043064,
+          "absolute_difference": 0.0
+        },
+        "radial_change_mae_pp": {
+          "reference": 6.195886786205452,
+          "candidate": 6.195886786205452,
+          "absolute_difference": 0.0
+        },
+        "central_density_contrast_mae_pp": {
+          "reference": 8.71136795693238,
+          "candidate": 8.71136795693238,
+          "absolute_difference": 0.0
+        }
+      },
+      "n_projections": 501,
+      "discrepancies": {
+        "max_abs_density_error": 0.5,
+        "max_relative_density_error": 1.3166874304692484e-15,
+        "max_abs_log10_error_dex": 1.7763568394002505e-15,
+        "n_pixels": 15030000,
+        "changed_pixels": 348932,
+        "changed_rows": 501,
+        "mean_abs_log10_error_dex": 1.879179889984297e-18,
+        "rmse_log10_error_dex": 5.777624122454676e-17
+      },
+      "candidate_decoded_sha256": "7e72bb1163f54f82d2457e6778f71825296af332e5b57315b73eb6ce7f4bedc1"
+    },
+    {
+      "fold": 4,
+      "metrics": {
+        "log_mae_dex": {
+          "reference": 0.07649270197423426,
+          "candidate": 0.07649270197423426,
+          "absolute_difference": 0.0
+        },
+        "lf_mae_dex": {
+          "reference": 0.05877555138057648,
+          "candidate": 0.05877555138057648,
+          "absolute_difference": 0.0
+        },
+        "hf_mae_dex": {
+          "reference": 0.034606729158551675,
+          "candidate": 0.034606729158551675,
+          "absolute_difference": 0.0
+        },
+        "radial_change_mae_pp": {
+          "reference": 6.31908036401722,
+          "candidate": 6.31908036401722,
+          "absolute_difference": 0.0
+        },
+        "central_density_contrast_mae_pp": {
+          "reference": 8.823356006285346,
+          "candidate": 8.823356006285346,
+          "absolute_difference": 0.0
+        }
+      },
+      "n_projections": 501,
+      "discrepancies": {
+        "max_abs_density_error": 1.0,
+        "max_relative_density_error": 1.2303687026460209e-15,
+        "max_abs_log10_error_dex": 1.7763568394002505e-15,
+        "n_pixels": 15030000,
+        "changed_pixels": 370386,
+        "changed_rows": 501,
+        "mean_abs_log10_error_dex": 2.0250231594333923e-18,
+        "rmse_log10_error_dex": 5.997635983621722e-17
+      },
+      "candidate_decoded_sha256": "9fd0353a938a5249d1caabdcaedf2f19fb5146464ff4d116150dae1ec47c2c51"
+    }
+  ],
+  "members": {
+    "0": {
+      "fit": "/home/qili/cs433-internal-heldout/rf/fits/fold0",
+      "checkpoint": "bb382a4600d5f9e5374d64757bb1b94c997d9020f498ce255dcd2989c67773c7",
+      "statistics": "d4026522fdd0e79c89ff93c45c5289fc2d9d0e953597be0f100d35570358b22c",
+      "receipt_sha256": "0de9292f9b9ad08ea96b6335259f79ce2c76fcd24c8200ef1936150e83d99676",
+      "configuration_sha256": "7d6bd8bffdf860b7c6b770584784c74c39ad204d862f91c2581c3df080db3510",
+      "development_roles_sha256": "0b363b4a1a68f2cc437fc3ffb64b55182d787f6f3dcdfa6a9b1d1197a7017e34",
+      "reference_archive_sha256": "112a32cd7b6053d46e9ef7262e732d0e70f6b15e832a29a838a13e8853180a91",
+      "reference_decoded_sha256": "e2762da2c1ae8eb4dfebe9feee7a3deee3dc7e71e89df1cd88ddd0f53a9f4381",
+      "parity": "/home/qili/cs433-internal-heldout/rf/parity-numerical/fold0",
+      "parity_sha256": "7a2898815c0772ae4ba12fba98f88f30fd3d54f9426508800fec2ee6afe0dbb2"
+    },
+    "1": {
+      "fit": "/home/qili/cs433-internal-heldout/rf/fits/fold1",
+      "checkpoint": "eb978ec673ff4cabac6787f134cdea11bd666bef165766b6b35554d4d23f6a41",
+      "statistics": "9196128a37754d76f0e1eebd91d6a3f9ab48fd69e0d2c215d23e4bc0c8387234",
+      "receipt_sha256": "a9aef0be401f7c7f4edcb907cb01e5fa945e07b6c7a0fbb12d2296e83218d965",
+      "configuration_sha256": "7d6bd8bffdf860b7c6b770584784c74c39ad204d862f91c2581c3df080db3510",
+      "development_roles_sha256": "8257327fd1c91dabd59ac36ba7aa8da0c3428008b120022aa5ee5d1c925a8a7f",
+      "reference_archive_sha256": "6548dbf3dd4006522d8a55d126892bfe6d22bb33601e9e60b62eb6d6f48c5e9e",
+      "reference_decoded_sha256": "f62057ebd5f166c1a44fa8bf2b231d6dba084c5700f4a3ade922fd99585406b3",
+      "parity": "/home/qili/cs433-internal-heldout/rf/parity-numerical/fold1",
+      "parity_sha256": "019fe8ba9efb46603bf63a662316199a1a6ee1bbf18f8809f06332e6c078f5fd"
+    },
+    "2": {
+      "fit": "/home/qili/cs433-internal-heldout/rf/fits/fold2",
+      "checkpoint": "f9896be718e4ab6b9af4ad57aa25c9c3f94671d95f37b612f71f739b2b53336d",
+      "statistics": "b14b3de75ae076bf2380b2e9e048d35a0737f52046e25b03f2dfff635c64f87b",
+      "receipt_sha256": "158548696669551880d9763f240e6699187b05dbbf699f19395d95837481c9e8",
+      "configuration_sha256": "7d6bd8bffdf860b7c6b770584784c74c39ad204d862f91c2581c3df080db3510",
+      "development_roles_sha256": "72f7418f7631eb2a8752584435485839de811a8b1cef703f65df6e09e5e0927d",
+      "reference_archive_sha256": "324f30eefb37962c29c2d58a0f78e135aae32c14fac6c1112fe572c200083285",
+      "reference_decoded_sha256": "3bc83948764434a5cbb3485204d6ba33f57d8df53ceb5469c00221160d968507",
+      "parity": "/home/qili/cs433-internal-heldout/rf/parity-numerical/fold2",
+      "parity_sha256": "ae5601e7e98312dab06689966084855079d3043c92c689894de41a6da1d4b4dd"
+    },
+    "3": {
+      "fit": "/home/qili/cs433-internal-heldout/rf/fits/fold3",
+      "checkpoint": "24a978cae7a46af500862016a82161148a9a7c8ceb19a5b3c76d731b260cab2a",
+      "statistics": "9a6d6b569c6d5f3f8336d31f394d6d49967bdf996bd3386033a7ef77d2e91727",
+      "receipt_sha256": "82fb51bba6af34e322380add32d20870fd202efecf8c38df8eb236b29e5f7716",
+      "configuration_sha256": "7d6bd8bffdf860b7c6b770584784c74c39ad204d862f91c2581c3df080db3510",
+      "development_roles_sha256": "d9c82ab11172a702e83771770c4e9989c5b3b368844e89133b7b7184fe447840",
+      "reference_archive_sha256": "55f0d3b73f42aafa42d75b7ec81bac30885f580728b429f18f66624dd94ac8a1",
+      "reference_decoded_sha256": "c45fe1f92d12fbaf7e06bcabbd94618d92a3545acc9ede4c31a0943eb6140f8f",
+      "parity": "/home/qili/cs433-internal-heldout/rf/parity-numerical/fold3",
+      "parity_sha256": "42370d80a3fcfd166a418fbcab5282f55c97af7f730c42be92ef54d586f6078b"
+    },
+    "4": {
+      "fit": "/home/qili/cs433-internal-heldout/rf/fits/fold4",
+      "checkpoint": "0a71b51aa2acf001f6aaa6126261c60f5df2dc291703212c02a5ee9adc092d96",
+      "statistics": "257be40bb60f93625d0dcde0539f700608e5aa6625af6686d262ffe381517102",
+      "receipt_sha256": "32c1c3f279380a965d008eaa89d037fbc0fa1d69c4234d695d3465fe3c5ec982",
+      "configuration_sha256": "7d6bd8bffdf860b7c6b770584784c74c39ad204d862f91c2581c3df080db3510",
+      "development_roles_sha256": "3d281a532158b41338293cbc99e05066a9937e7ce7d7fedd238523acea2d1198",
+      "reference_archive_sha256": "ce6387518afbbaea7c901b3c16f8b0bac391d45c488459b98f1af9cfa5db98de",
+      "reference_decoded_sha256": "d129e11918ef99d56e3534cfd3df56b0e2fc00b6102baf371fa7d9d28caacd62",
+      "parity": "/home/qili/cs433-internal-heldout/rf/parity-numerical/fold4",
+      "parity_sha256": "70e77995af7cc22ce4f9c435f16287d17bd985b3545eb6bcc8b8e6c4acc38eb6"
+    }
+  }
+}

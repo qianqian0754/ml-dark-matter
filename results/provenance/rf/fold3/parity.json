@@ -1,0 +1,108 @@
+{
+  "cache_sha256": "0805afe7c298da420207d24ac997e71930b12ba5e0d15a865e4aaf5e1879a7e3",
+  "bundle_sha256": "ff636b9f2d7d2e4e8e0570ada5233c1f4941f7dd36f4fb2d98db31c140d7c377",
+  "smoke": false,
+  "metric_config_sha256": "0077d78e32ceaf34b92bdb0bd3099f3e6690a77a7f9efca9c181d7ee4a611da5",
+  "gaussian": {
+    "sigma_pixels": 2,
+    "radius_pixels": 8,
+    "boundary": "reflect",
+    "dtype": "float32"
+  },
+  "channels": [
+    0.1,
+    0.3,
+    1.0
+  ],
+  "policy": {
+    "name": "numerical-equivalence-v1",
+    "prediction_limits": {
+      "max_relative_density_error": 1e-12,
+      "max_abs_log10_error_dex": 1e-12,
+      "mean_abs_log10_error_dex": 1e-14
+    },
+    "metric_abs_difference_limits": {
+      "log_mae_dex": 1e-08,
+      "lf_mae_dex": 1e-08,
+      "hf_mae_dex": 1e-08,
+      "radial_change_mae_pp": 1e-08,
+      "central_density_contrast_mae_pp": 1e-08
+    },
+    "metric_scopes": [
+      "each outer fold",
+      "complete development cohort"
+    ],
+    "aggregation": "Mean of three projections per snapshot halo, then equal weight per halo"
+  },
+  "implementation": {
+    "rf_numerical.py": "cf7d346de92b249219313062ef063513b9afee36d2517b40f91e1447af74f5ce",
+    "metrics.py": "2c79421bc08ffdb75bcac9e943313ddd387f05adfea28feed3d7c756747439e7",
+    "aggregation.py": "0a2235120bb98486501bfd826e98952fda1c387f087fce6153a8adb3ec0bfba8"
+  },
+  "operation": "rf-numerical-development-parity",
+  "model": "rf",
+  "fold": 3,
+  "member": {
+    "fit": "/home/qili/cs433-internal-heldout/rf/fits/fold3",
+    "checkpoint": "24a978cae7a46af500862016a82161148a9a7c8ceb19a5b3c76d731b260cab2a",
+    "statistics": "9a6d6b569c6d5f3f8336d31f394d6d49967bdf996bd3386033a7ef77d2e91727",
+    "receipt_sha256": "82fb51bba6af34e322380add32d20870fd202efecf8c38df8eb236b29e5f7716",
+    "configuration_sha256": "7d6bd8bffdf860b7c6b770584784c74c39ad204d862f91c2581c3df080db3510",
+    "development_roles_sha256": "d9c82ab11172a702e83771770c4e9989c5b3b368844e89133b7b7184fe447840",
+    "reference_archive_sha256": "55f0d3b73f42aafa42d75b7ec81bac30885f580728b429f18f66624dd94ac8a1",
+    "reference_decoded_sha256": "c45fe1f92d12fbaf7e06bcabbd94618d92a3545acc9ede4c31a0943eb6140f8f"
+  },
+  "authorization_sha256": "0765002dc536ac998381d33b3c58f60bd2c1f42e315f7805a6dd55de9c7efd81",
+  "author": "Project authors",
+  "justification": "RF recovery 5351625 completed. Exact parity 5351634 showed only floating-point-scale discrepancies. Authorize the stated numerical thresholds on development data with unchanged RF fits and benchmarks.",
+  "rows_sha256": "4c78134f767ca3118359d0fe43ad04729d706f5069194e4f70e172cc89c98eab",
+  "runtime": {
+    "python": "3.11.7",
+    "numpy": "1.26.4",
+    "scipy": "1.13.0",
+    "sklearn": "1.4.2",
+    "torch": "2.3.1+cu121",
+    "joblib": "1.6.0",
+    "cuda": "12.1"
+  },
+  "passed": true,
+  "discrepancies": {
+    "max_abs_density_error": 0.5,
+    "max_relative_density_error": 1.3166874304692484e-15,
+    "max_abs_log10_error_dex": 1.7763568394002505e-15,
+    "n_pixels": 15030000,
+    "changed_pixels": 348932,
+    "changed_rows": 501,
+    "mean_abs_log10_error_dex": 1.879179889984297e-18,
+    "rmse_log10_error_dex": 5.777624122454676e-17
+  },
+  "metrics": {
+    "log_mae_dex": {
+      "reference": 0.07627379537209325,
+      "candidate": 0.07627379537209325,
+      "absolute_difference": 0.0
+    },
+    "lf_mae_dex": {
+      "reference": 0.05870771321699758,
+      "candidate": 0.05870771321699758,
+      "absolute_difference": 0.0
+    },
+    "hf_mae_dex": {
+      "reference": 0.03442972693043064,
+      "candidate": 0.03442972693043064,
+      "absolute_difference": 0.0
+    },
+    "radial_change_mae_pp": {
+      "reference": 6.195886786205452,
+      "candidate": 6.195886786205452,
+      "absolute_difference": 0.0
+    },
+    "central_density_contrast_mae_pp": {
+      "reference": 8.71136795693238,
+      "candidate": 8.71136795693238,
+      "absolute_difference": 0.0
+    }
+  },
+  "decoded_sha256": "7e72bb1163f54f82d2457e6778f71825296af332e5b57315b73eb6ce7f4bedc1",
+  "bitwise_equal": false
+}
