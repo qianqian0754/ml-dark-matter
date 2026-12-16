@@ -69,6 +69,10 @@ python run.py fit-ablation --cache results/prepared --model padt-fixed --fold 0 
   --device cuda --out results/investigation/padt-fixed/fold0
 ```
 
+## Final scientific execution
+
+The [analytical investigation](paper_ready/analytical_investigation/RESULTS_ANALYSIS.md) evaluates the mass-independent annular log-ratio model on all five real development folds. The [paper-ready package](paper_ready/REPORT_EVIDENCE_MAP.md) includes the original official benchmark, separate six-model evidence and the generated figures. The author-controlled selection operation and the frozen internal held-out workflow are documented in the [execution handover](docs/FINAL_EXECUTION.md). The original additive baseline is still the official default. The [implementation ledger](docs/IMPLEMENTATION_LEDGER.md) records execution evidence and pending formal work.
+
 ## Replay the archived publication
 
 The existing five-fold scores, archived weights and hash-verified source replay use the optional read-only research checkout and verified archive. The archive commands take their options after the subcommand. [Artifact retrieval, sizes, checksums and source mapping](docs/SOURCE_AND_ARTIFACTS.md)
@@ -77,10 +81,10 @@ The existing five-fold scores, archived weights and hash-verified source replay 
 bash scripts/reproduce_development.sh
 python run.py replay --model matched-unet --fold 0 --limit 3
 python run.py replay --model padt-radial --fold 0 --limit 3
-python run.py package-paper --results results/submission --out paper_results
+python run.py package-paper --results results/reproduced --out results/reproduced-paper
 ```
 
-The script runs `benchmark`, `padt-ablation`, `figures` and `report` and produces [the full local HTML report](results/submission/report/index.html). It accepts `DM_ARCHIVE_ROOT` and `DM_REFERENCE` for authorized mirror and reference directories. The 3.1 MB paper assets include the [full-precision benchmark](paper_results/benchmark.csv), [LaTeX table](paper_results/benchmark.tex), [architecture ablation](paper_results/architecture_ablation.csv), [loss ablation](paper_results/loss_ablation.csv), [figures](paper_results/FIGURE_INVENTORY.md) and [findings](paper_results/RESULTS_ANALYSIS.md). These are development out-of-fold results.
+The script runs `benchmark`, `padt-ablation`, `figures` and `report` into `results/reproduced`. The original [full local HTML report](results/submission/report/index.html) remains available. It accepts `DM_ARCHIVE_ROOT` and `DM_REFERENCE` for authorized mirror and reference directories. The 3.1 MB paper assets include the [full-precision benchmark](paper_results/benchmark.csv), [LaTeX table](paper_results/benchmark.tex), [architecture ablation](paper_results/architecture_ablation.csv), [loss ablation](paper_results/loss_ablation.csv), [figures](paper_results/FIGURE_INVENTORY.md) and [findings](paper_results/RESULTS_ANALYSIS.md). These are development out-of-fold results.
 
 ## Layout and validation
 

@@ -1,0 +1,28 @@
+{
+  "identity": {
+    "operation": "analytical-paper-evidence",
+    "score_sha256": "dfebc52bb62f9828784f6dc6491e571c13a371fa595bb94e320ba393df417dde",
+    "supplement_sha256": "9740cb1151ec8ec4926528545be93f084385debca8687da7525ab31fdf3127ab",
+    "heldout_scored": false,
+    "scope": "development_oof"
+  },
+  "artifacts": {
+    "RESULTS_ANALYSIS.md": "5137547ee496304fa9977f2c9d9eb305d490a7bfd35b6ae1a0728290d4d3ccfc",
+    "central_responses.csv": "ba47bf21d312e9dcbf1726e2aa39d9a392a65f08e452a4703809c526de5e4a90",
+    "coefficients.csv": "eec9f10b81fbf269ff1553eb364b43f090f1d51ce0ed45a02359eb6a486c26f3",
+    "comparison.csv": "f1e4dbc1736b07a7db2d92c5d1c935dbc101dfcb3d7bc0db5db9980c933b39b6",
+    "comparison.tex": "70fcfa3328e99d1f1fb4f9ed2fbf77d9b82aac3b774f559ffd483531cff8c19e",
+    "convergence.json": "00ebb0e773d38c260950b6a2bf06fb6233223d61191e2e0b3ca9527dfcc54c8d",
+    "paired_comparisons.csv": "fae904adc16f61332a109cd838b076d892c48863f037b04a39d5ed603d012840",
+    "per_cross_section.csv": "b18820e5a14cd85d2bfee0d40fabf0313785374e398bb805cc81b916258b4963",
+    "per_fold.csv": "1d8ebe3f8f54434ead741854a48d1c6206cb5556c704220aa85073958be64b42",
+    "per_halo.csv": "03c8dbcd40999e059f26dfb89e46ab419944613129dcb7f65bb007deefeea368",
+    "per_redshift.csv": "27ca0cef131961b18c2a0f8f256f604fcef2a7d40ac86ce8b99bd04ceea6e4b6",
+    "provenance.json": "67e96fb0afb6b7c0893b9a157bcc010a345fed1c498377796f9576e597bdb6a0",
+    "radial_profiles.csv": "dac911145595c96ec8f43a14e2d61e4ae2c1520daf8477c33b1664809bcdc26a",
+    "radial_profiles.pdf": "e4fa258cda63a7af1679fe6aa22994c3905c61ef7627315b22663b7df656189d",
+    "radial_profiles.png": "0edfcdf1a41d424e52c689644ce277d60fa260e1c6be2847928563e2637137aa",
+    "supplementary.csv": "9740cb1151ec8ec4926528545be93f084385debca8687da7525ab31fdf3127ab"
+  },
+  "protocol_id": "22c5a0387cba69746227e5ac89883e250eef66b0cfe61ed9170e8c8581e3265e"
+}

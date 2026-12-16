@@ -3,7 +3,7 @@
 set -euo pipefail
 project="$(cd "$(dirname "$0")/.." && pwd)"
 python_bin="${PYTHON_BIN:-python}"
-results="${DM_RESULTS:-$project/results/submission}"
+results="${DM_RESULTS:-$project/results/reproduced}"
 export CUDA_VISIBLE_DEVICES='' MPLBACKEND=Agg
 export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-1}" OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}"
 archive_args=()

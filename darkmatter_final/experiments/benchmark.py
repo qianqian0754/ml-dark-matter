@@ -174,7 +174,7 @@ def benchmark_archived(development,out):
                      models={name:f['models'][name] for name in PAST}) for f in audit.summary['folds']]))
 
 
-def _score(source,models,folds,load,spec,out,identity,reference=None):
+def _score(source,models,folds,load,spec,out,identity,reference=None,*,heldout=False):
     meta,geometry=source.meta,source.geometry
     selected=np.flatnonzero(np.isin(meta['fold'],folds))
     expected_halos=np.unique(meta['halo'][selected])
@@ -191,6 +191,9 @@ def _score(source,models,folds,load,spec,out,identity,reference=None):
         measure=Evaluation(x,y,geometry,spec['gaussian'])
         cases=chosen_examples(x,halos,projections,rows,fold)
         positions=[case.pop('position') for case in cases]
+        if heldout:
+            for case in cases:
+                case['case']=f"heldout_{case['mass_category']}"
         examples.extend(cases)
         example_arrays['cdm'].extend(x[positions].copy())
 
@@ -224,7 +227,8 @@ def _score(source,models,folds,load,spec,out,identity,reference=None):
                                             **dict(zip(COLUMNS,values[j].tolist()))) for j,row in enumerate(rows))
         if seen!=set(models):
             raise ValueError(f'Missing prediction in fold {fold}')
-        print(f'Fold {fold} assembled ({len(rows)} development projections)',flush=True)
+        population = 'Internal held-out' if heldout else f'Development fold {fold}'
+        print(f'{population} assembled ({len(rows)} projections)',flush=True)
 
     aligned={}
     for key,parts in supplemental.items():
@@ -258,6 +262,11 @@ def _score(source,models,folds,load,spec,out,identity,reference=None):
     tables['representatives']=examples
     arrays={name:np.stack(fields) for name,fields in example_arrays.items()}
     tables['individual_profiles']=_individual_profiles(examples,arrays,geometry,models)
+    if heldout:
+        del tables['per_fold']
+        for name in ('per_projection','per_halo','representatives','central_halo_errors'):
+            for row in tables[name]:
+                row.pop('fold',None)
     for name,records in tables.items():
         path=out/f'{name}.csv'
         if records:
@@ -267,8 +276,8 @@ def _score(source,models,folds,load,spec,out,identity,reference=None):
         if reference and name in reference and [r for r in csv_records(path) if r['model'] in PAST]!=_combine(reference[name],[]):
             raise ValueError(f'Archived rows changed at stored precision in {name}')
     write_npz_atomic(out/'representative_maps.npz',**arrays)
-    write_json(out/'provenance.json',dict(**identity,metrics=list(METRICS),heldout_scored=False,
-               n_halos=len(expected_halos),n_projections=len(selected),fold_counts=[
+    write_json(out/'provenance.json',dict(identity,metrics=list(METRICS),heldout_scored=heldout,
+               n_halos=len(expected_halos),n_projections=len(selected),fold_counts=[] if heldout else [
                    int(np.count_nonzero(meta['fold']==fold)) for fold in folds],
                sample_rule='CDM sum averaged over triplet, ranks floor(n × [0.1,0.5,0.9]), projection 0',
                bootstrap=spec['bootstrap'],gaussian=spec['gaussian']))

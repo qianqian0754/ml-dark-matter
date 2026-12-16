@@ -48,13 +48,13 @@ def verify_output(path):
 
 
 @contextmanager
-def publication(path, identity):
+def publication(path, identity, *, scope='development_oof', heldout_scored=False):
     """Verified reuse of a completed result, or atomic publication to a new path."""
     path = path.resolve()
     if path.is_relative_to(RESEARCH.resolve()) or RESEARCH.resolve().is_relative_to(path):
         raise ValueError('Use an output root separate from the research project')
     path.parent.mkdir(parents=True, exist_ok=True)
-    identity = dict(identity, heldout_scored=False, scope='development_oof')
+    identity = dict(identity, heldout_scored=heldout_scored, scope=scope)
     with locked(path.parent/f'.{path.name}.lock'):
         if path.exists():
             if verify_output(path)['identity'] != identity:

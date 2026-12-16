@@ -13,6 +13,7 @@ NEURAL_CONFIG = read_json(NEURAL_PATH)
 def protocol_label(model, smoke=False):
     labels = {
         'identity': 'CDM identity · deterministic baseline',
+        'simple-function-logratio': 'Mass-independent shared annular log-ratio · four fit folds',
         'simple_function': 'Signed additive radial function · fitted on four non-outer development folds',
         'rf': 'Random Forest · fitted on all four non-outer development folds',
         'matched-unet': 'Matched U-Net · three fit folds, fixed final epoch',

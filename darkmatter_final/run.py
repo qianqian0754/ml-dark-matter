@@ -44,7 +44,7 @@ def parser():
             command.add_argument('--config',type=Path,default=PROJECT/'configs/benchmark.json')
         if name=='evaluate':
             command.add_argument('--predictions',type=Path,required=True)
-    for name in ('benchmark','padt-ablation','replay'):
+    for name in ('benchmark','padt-ablation','replay','export-heldout-members','verify-development-scores'):
         command=commands.add_parser(name)
         command.add_argument('--source',choices=('archived',),default='archived')
         command.add_argument('--archive-root',type=Path,default=DEFAULT_ARCHIVE/'local_inputs')
@@ -52,16 +52,28 @@ def parser():
         command.add_argument('--out',type=Path,required=name!='replay')
         for key in ('cache','final-cv','cv','historical'):
             command.add_argument(f'--{key}',type=Path)
+        if name=='verify-development-scores':
+            command.add_argument('--benchmark',type=Path,required=True)
+            command.add_argument('--development-cache',type=Path)
+            command.add_argument('--investigation',type=Path)
+        if name=='export-heldout-members':
+            command.add_argument('--development-cache',type=Path,required=True)
         if name=='replay':
             command.add_argument('--model',choices=MAIN,required=True)
             command.add_argument('--fold',type=int,choices=range(5),required=True)
             command.add_argument('--limit',type=int)
+    candidate=commands.add_parser('analytical-investigation',help='Fit and compare the mass-independent candidate')
+    for key in ('cache','benchmark','out'):
+        candidate.add_argument(f'--{key}',type=Path,required=True)
+    candidate.add_argument('--reference-script',type=Path)
     for name in ('figures','report'):
         command=commands.add_parser(name)
         command.add_argument('--results',type=Path,default=PROJECT/'results')
     paper=commands.add_parser('package-paper',help='Export the verified lightweight submission artifacts')
     paper.add_argument('--results',type=Path,required=True)
     paper.add_argument('--out',type=Path,required=True)
+    from darkmatter_final.experiments.final_cli import add_commands
+    add_commands(commands)
     return cli
 
 
@@ -70,10 +82,13 @@ def main(argv=None):
     args=cli.parse_args(argv)
     name=args.command
     os.environ.setdefault('MPLBACKEND','Agg')
-    if name=='inspect':
+    from darkmatter_final.experiments import final_cli
+    if name in final_cli.OPTIONS:
+        result=final_cli.run(args)
+    elif name=='inspect':
         from darkmatter_final.training.workflow import inspect_models
         result=inspect_models()
-    elif name in ('benchmark','padt-ablation','replay'):
+    elif name in ('benchmark','padt-ablation','replay','export-heldout-members','verify-development-scores'):
         from darkmatter_final.artifacts.historical_replay import Development, Inputs, replay
         inputs=Inputs.locate(args)
         if args.out and any(args.out.resolve().is_relative_to(p.resolve()) or
@@ -88,8 +103,20 @@ def main(argv=None):
             from darkmatter_final.experiments.padt_ablation import ablate
             ablate(development,args.out)
             result=dict(ablation=str(args.out/'comparison_tables.csv'))
+        elif name=='verify-development-scores':
+            from darkmatter_final.experiments.archive_verification import verify
+            result=verify(development,args.benchmark,args.out,args.development_cache,args.investigation)
+        elif name=='export-heldout-members':
+            from darkmatter_final.data.dataset import Dataset
+            from darkmatter_final.experiments.model_artifacts import export_bundle
+            export_bundle(Dataset(args.development_cache),development,args.out)
+            result=dict(bundle=str(args.out))
         else:
             result=replay(development,args)
+    elif name=='analytical-investigation':
+        from darkmatter_final.data.dataset import Dataset
+        from darkmatter_final.experiments.analytical import investigate
+        result=investigate(Dataset(args.cache),args.benchmark,args.out,args.reference_script)
     elif name=='package-paper':
         from darkmatter_final.analysis.paper import export
         if args.out.resolve().is_relative_to(args.results.resolve()) or args.results.resolve().is_relative_to(args.out.resolve()):
