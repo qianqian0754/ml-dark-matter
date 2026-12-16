@@ -1,0 +1,21 @@
+{
+  "source_revision": "6801d100bcd081fbc484ece79a2c8556dd6fee22",
+  "cohort_sha256": "642d83caa965cfd32cc74a917c954d6341d4e1ed83deec2a1e1c56127ff8083c",
+  "development_density_sha256": "73ce50b484e234530d8192757888c3570650df8f54441552d4b55456ad9f6c66",
+  "reference_completion_sha256": "185b3efc0f74a27e504f806820c960bcfaf43ab46f964b03caf6aa55903a905f",
+  "metric_config_sha256": "0077d78e32ceaf34b92bdb0bd3099f3e6690a77a7f9efca9c181d7ee4a611da5",
+  "simple_archive_sha256": [
+    "883f7f6f1f061213cf25085d148f43f1823952c02c48599d78f90e9dca635f50",
+    "5d20cb7314d257385c5d450e7221393675f43bb23a4683579e633bf15c17b8d5",
+    "3c511fd8bbab59b78c6b12b228b2eec2d3dc7eb2f022b06d7593c5e5300ede7e",
+    "5e32c4a603a368e312d1df30e221854a8d0d8886ea77895e930c40e5478695e6",
+    "8a4f58f6c9640a277747197439433be4388e17cd8818c1de36d9cb1d64037684"
+  ],
+  "models": {
+    "identity": "Identity",
+    "simple_function": "Simple Function",
+    "rf": "Random Forest",
+    "matched-unet": "U-Net",
+    "padt-radial": "PADT-Net"
+  }
+}

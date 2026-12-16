@@ -1,0 +1,32 @@
+{
+  "architecture": {
+    "title": "Architecture and components",
+    "models": ["matched-unet", "p4", "radial-expert", "padt-fixed", "padt-adaptive", "padt-radial"],
+    "pairs": [["radial-expert", "p4"], ["padt-fixed", "matched-unet"], ["padt-adaptive", "padt-fixed"]]
+  },
+  "radial": {
+    "title": "Radial supervision",
+    "models": ["padt-adaptive", "padt-radial"],
+    "reference": "padt-adaptive"
+  },
+  "tv": {
+    "title": "Total variation supervision",
+    "models": ["padt-radial", "padt-tv-001", "padt-tv-0025", "padt-tv-005", "padt-tv-low", "padt-tv-strong"],
+    "reference": "padt-radial"
+  },
+  "balance": {
+    "title": "Reconstruction and physics weighting",
+    "models": ["padt-tv-low", "padt-balance-05", "padt-balance-02", "padt-balance-01", "padt-balance-00"],
+    "reference": "padt-tv-low"
+  },
+  "additional": {
+    "title": "HF, mass and additional physics objectives",
+    "models": ["padt-tv-low", "padt-tv-low-hf", "padt-tv-low-mass", "padt-tv-strong", "padt-physics", "padt-physics-first"],
+    "pairs": [["padt-tv-low-hf", "padt-tv-low"], ["padt-tv-low-mass", "padt-tv-low"], ["padt-physics", "padt-tv-strong"], ["padt-physics-first", "padt-physics"]]
+  },
+  "multi": {
+    "title": "Multi-objective training",
+    "models": ["padt-multi-reconstruction", "padt-multi-balanced", "padt-multi-physical"],
+    "reference": "padt-multi-reconstruction"
+  }
+}
