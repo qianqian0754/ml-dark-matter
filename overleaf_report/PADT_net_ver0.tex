@@ -5,14 +5,12 @@
 \usepackage{url}
 
 \newcommand{\units}{\mathrm{cm^2\,g^{-1}}}
-\newcommand{\release}{https://github.com/qianqian0754/ml-dark-matter/tree/72bb3a3794023e2ca61b21b097dc772e1f60c7f4}
 \newcommand{\appfigure}[4]{%
   \begin{figure}[!htbp]
   \centering
   \includegraphics[width=#1\linewidth]{#2}
   \caption{#3}\label{#4}
   \end{figure}}
-\newcommand{\source}[2]{\href{\release/#1}{#2}}
 
 \title{Learning CDM-to-SIDM Density Transformations: Balancing Spatial Reconstruction and Physical Fidelity}
 \author{
@@ -314,11 +312,11 @@ Sort snapshot halos by CDM catalogue mass and group ID. The seed-433 generator s
 
 Earlier exploratory CDM/SIDM0.1 comparisons used all 624 current held-out projections. At $z=0$, 31 current held-out halos were part of earlier formal development/refitting and 15 were previously scored as test. Those exposures predate the frozen protocol. Cross-redshift lineage and exposure to other settings in informal work are unquantified.
 
-The \href{\release}{reviewer code} is pinned to \texttt{72bb3a3794023e2ca61b21b097dc772e1f60c7f4}. The original scientific release is \href{https://github.com/qianqian0754/ml-dark-matter/tree/650e3e2514e5a82eb424e1922aee1556cf9c0e64}{\texttt{650e3e2}}. Download \texttt{bahamas\_matched.pkl} from the \href{https://drive.google.com/file/d/1QRngEqY3yrr5o9syF0pZfxqL9_oRHIEk/view}{instructor's Google Drive} with an authorized account. Use \texttt{data/} or specify \texttt{--data}. The \source{docs/DATA.md}{data verifier} checks size and SHA-256 before preparation extracts frozen development rows.
+The original scientific release is \texttt{650e3e2}. Download \texttt{bahamas\_matched.pkl} from the \href{https://drive.google.com/file/d/1QRngEqY3yrr5o9syF0pZfxqL9_oRHIEk/view}{instructor's Google Drive} with an authorized account. Use \texttt{data/} or specify \texttt{--data}. The data verifier (\texttt{docs/DATA.md}) checks size and SHA-256 before preparation extracts frozen development rows.
 
-CPU verification (Python 3.12.11, macOS ARM64, \texttt{requirements.txt}) covered release integrity, tests, synthetic development and held-out workflows, real development preparation and selected pretrained forecasts (\source{docs/PROVENANCE.md}{verification record}). Formal BF16 training used float32 physical operations on an NVIDIA L40S with CUDA 12.1, Python 3.11.7, NumPy 1.26.4, SciPy 1.13.0, scikit-learn 1.4.2 and PyTorch 2.3.1 (\texttt{requirements-kuma.txt}).
+CPU verification (Python 3.12.11, macOS ARM64, \texttt{requirements.txt}) covered release integrity, tests, synthetic development and held-out workflows, real development preparation and selected pretrained forecasts (\texttt{docs/PROVENANCE.md}). Formal BF16 training used float32 physical operations on an NVIDIA L40S with CUDA 12.1, Python 3.11.7, NumPy 1.26.4, SciPy 1.13.0, scikit-learn 1.4.2 and PyTorch 2.3.1 (\texttt{requirements-kuma.txt}).
 
-Five analytical fits and ten neural checkpoints are shipped. Original RF estimators and statistics require authorized access and compatible dependencies. Their aligned forecasts met documented tolerances. CPU RF-only refits offer an independent route. The pretrained workflow recomputes development OOF results and freezes held-out ensembles for authorized scoring. Saved scores and representative maps support figure and table regeneration. Component ablations use matching artifacts or refits. Full development retraining uses \texttt{scripts/reproduce\_development.sh} with CUDA BF16. The \source{docs/REPRODUCIBILITY.md}{reproduction guide} gives commands and inputs.
+Five analytical fits and ten neural checkpoints are shipped. Original RF estimators and statistics require authorized access and compatible dependencies. Their aligned forecasts met documented tolerances. CPU RF-only refits offer an independent route. The pretrained workflow recomputes development OOF results and freezes held-out ensembles for authorized scoring. Saved scores and representative maps support figure and table regeneration. Component ablations use matching artifacts or refits. Full development retraining uses \texttt{scripts/reproduce\_development.sh} with CUDA BF16. The reproduction guide (\texttt{docs/REPRODUCIBILITY.md}) gives commands and inputs.
 
 \clearpage
 \section{Extended Benchmark Results}\label{app:benchmark}
@@ -502,7 +500,7 @@ Setting & Ring (px) & Truth & Bias & MAE & Bias & MAE & Bias & MAE \\
 \bottomrule
 \end{tabular}
 \end{table}
-The confirmed population curves in Fig.~\ref{fig:physical_fidelity} and the tabulated radial diagnostics show residual suppression toward the outer disk. In the 48--50 px ring at 1.0, the signed biases are $-3.80$ pp for PADT-Net and $-8.82$ pp for U-Net. At 6--8 px PADT-Net's signed bias is smaller, but its absolute error is 5.582 pp versus U-Net's 5.304 pp. Inner annular normalization thus improves some mean responses while allowing substantial errors for individual halos. In the low-proxy example at 0.1 the first-ring target response is $+17.66\%$ compared with $-4.06\%$ in the cohort. The complete \source{results/heldout/heldout/appendix/individual_profiles.csv}{individual profiles} and \source{results/heldout/heldout/appendix/radial_errors.csv}{radial error curves' source values} accompany these excerpts.
+The confirmed population curves in Fig.~\ref{fig:physical_fidelity} and the tabulated radial diagnostics show residual suppression toward the outer disk. In the 48--50 px ring at 1.0, the signed biases are $-3.80$ pp for PADT-Net and $-8.82$ pp for U-Net. At 6--8 px PADT-Net's signed bias is smaller, but its absolute error is 5.582 pp versus U-Net's 5.304 pp. Inner annular normalization thus improves some mean responses while allowing substantial errors for individual halos. In the low-proxy example at 0.1 the first-ring target response is $+17.66\%$ compared with $-4.06\%$ in the cohort. The published held-out appendix contains the complete individual profiles (\texttt{individual\_profiles.csv}) and radial error curves (\texttt{radial\_errors.csv}).
 
 \subsection{Central response and individual-halo errors}
 \begin{table}[!htbp]\centering
@@ -645,43 +643,18 @@ The 30-epoch spatial fits show clear optimization progress and limited differenc
 \clearpage
 \section*{Ethical risks}
 
-This project uses machine learning to generate galaxy images under different
-dark matter hypotheses. It relies entirely on computational data and involves
-no human participants, living organisms, or wet-lab experiments. Within this
-scope, we identified no risks involving discrimination, harm to people or
-other organisms, breaches of personal privacy, or pollution from laboratory
-experiments. The model is publicly available on the same terms to all users.
-For training, we used only the dataset supplied by our supervising professor.
-The aim is to provide a computationally cheaper alternative to certain
-resource-intensive physics simulations. By reducing the need to run full
-simulations in settings where an approximation is sufficient, the model could
-lower computational costs and support more sustainable use of computing
-resources.
+This project uses machine learning to predict projected dark matter density maps under different interaction hypotheses. It relies entirely on computational data and involves no human participants, living organisms, or wet-lab experiments. Within this scope, we identified no direct risks involving discrimination, personal privacy, or harm to people or other organisms. The training data were supplied by our supervising professor. The model aims to provide a computationally cheaper approximation to resource-intensive physics simulations, potentially reducing computational costs when approximate predictions are sufficient. However, computational savings have not been directly benchmarked in this study. The main ethical risk concerns scientific reliability and the provenance of model-generated data. Researchers, scientific database maintainers, and downstream users could be affected if ML-generated density maps were mistaken for direct simulation outputs or used in applications requiring greater accuracy than the model provides. Such misuse could distort physical quantities of interest and lead to misleading scientific conclusions.
 
-The main ethical risk is that differences between ML-generated images and
-images from physics-based simulations could affect downstream research in two
-ways. First, some discrepancies may persist even if future work improves the
-model. Researchers who share or publish these images should clearly label how
-each image was produced. Preserving this information helps prevent
-ML-generated images from being entered into scientific databases and later
-treated as direct simulation outputs. Second, discrepancies that are acceptable
-for some applications may be large enough to distort the physical quantities of
-interest in others. Researchers should therefore consider the accuracy
-required for each intended use and assess whether the model's predictions are
-suitable for that purpose. For applications that require very high precision,
-researchers should continue to prioritize physics-based simulations. These
-precautions help preserve the provenance of scientific data and reduce the
-risk of drawing misleading conclusions from model-generated images. To
-mitigate this risk, we emphasize both precautions in our GitHub repository's
-README, asking users to clearly label ML-generated images when sharing or
-publishing them and to prioritize physics-based simulations for applications
-that require high precision.
-% TODO: Add how the team assessed the likelihood and severity of this
-% risk, citing the measurements or sources actually used in the assessment.
+We assessed this risk using the observed discrepancies between spatial reconstruction and physical response accuracy. On the internal held-out cohort, U-Net reduces Log MAE by 22.5\% relative to Identity but increases radial error by 8.4\%. Although PADT-Net improves radial fidelity, individual-halo errors and outer radial biases remain. These findings demonstrate that apparently accurate density maps can contain scientifically relevant errors. The likelihood of misuse has not been measured and depends on data-labeling practices and the intended application. The potential severity is greater in precision-sensitive research, where systematic errors could propagate into subsequent analyses. To mitigate this risk, ML-generated density maps should be explicitly distinguished from physics-based simulation outputs when stored, shared, or published. Researchers should preserve data provenance, assess prediction accuracy against application-specific requirements, and prioritize physics-based simulations for high-precision applications. We communicate these precautions in the repository's README. Independent validation is necessary before using the models in precision cosmological analyses.
 
 \section*{AI Usage}
 
-First, AI was used for information retrieval and to help us understand the literature. After all, beyond machine learning, the overall R\&D process for this project involved extensive knowledge of mathematics and physics—such as Fourier transforms and wavelet transforms in mathematics, as well as concepts related to dark matter and astrophysics in physics. Second, AI assisted with writing code, enabling us to complete over a hundred model iterations in such a short period. Finally, we also consulted AI for advice whenever we hit a bottleneck, though we always critically evaluated its suggestions. For example, when we asked if there were methods besides the Fourier transform to decompose images so the model could better learn fine details, the AI recommended the wavelet transform. Furthermore, when the AI chose 20 pixels as the cutoff between high and low frequencies, we also questioned that decision.
-% TODO: Add any other uses of AI tools by team members.
+AI tools were used for information retrieval and to support our understanding of the relevant literature, including mathematical methods such as Fourier and wavelet transforms and physical concepts related to dark matter and astrophysics.
+
+AI also assisted with code implementation, debugging, code review, and experimental workflows, supporting over a hundred configuration--fold evaluations. Additional assistance included interpreting experimental results, organizing reproducibility workflows, preparing documentation, and drafting and revising the report.
+
+We consulted AI when encountering methodological or implementation difficulties, while critically evaluating its suggestions rather than accepting them automatically. For example, when investigating alternatives to Fourier-based image decomposition for learning fine spatial details, AI suggested wavelet transforms. We also questioned an AI-suggested cutoff of 20 pixels between high- and low-frequency components.
+
+The team remains responsible for the scientific methodology, experimental decisions, interpretation of results, and final report. AI-generated suggestions and reported quantitative findings require verification against the implemented methods and experimental evidence.
 
 \end{document}
