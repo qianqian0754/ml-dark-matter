@@ -32,7 +32,7 @@ We compare analytical and machine learning baselines with the Physics-guided Ada
 
 \section{Data and Problem Formulation}
 \subsection{Dataset and Exploratory Analysis}
-Matched density maps from BAryons and HAloes of MAssive Systems (BAHAMAS) and BAHAMAS-SIDM include baryons at $z=0,0.125,0.25,0.375$ \cite{mccarthy,robertson}. Each sample has a $100\times100$ CDM map and SIDM targets at $0.1,0.3,1.0\,\units$. Positive, finite densities and complete projection triplets are required, retaining 3,126 of 3,594 projections (1,042 snapshot halos).
+Matched density maps from BAryons and HAloes of MAssive Systems (BAHAMAS) and BAHAMAS-SIDM include baryons at redshifts $0,0.125,0.25,0.375$ \cite{mccarthy,robertson}. Each sample has a $100\times100$ CDM map and SIDM targets at $0.1,0.3,1.0\,\units$. Positive, finite densities and complete projection triplets are required, retaining 3,126 of 3,594 projections (1,042 snapshot halos).
 
 Occupied development CDM histogram bins span about 4.2 dex (base-10 logarithmic units), motivating log preprocessing. SIDM changes vary by radius and cross section, and the mean development core reduction at $1.0\,\units$ is 21.70\%. The innermost ring contains only 12 of 10,000 pixels, limiting its direct contribution to uniformly weighted pixel objectives. This motivates explicit radial modeling and separate spatial, radial and central metrics (Appendix~\ref{app:data}).
 
@@ -43,8 +43,8 @@ Let $A_k(X)=|\Omega_k|^{-1}\sum_{i\in\Omega_k}X_i$ for 25 two-pixel annuli $\Ome
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=.85\textwidth]{architecture_final.pdf}
-\caption{PADT-Net forward pass. The radial expert and fitting-partition prior predict annular ratios. The spatial branch adds a smooth correction and modulates CDM detail. Annular normalization integrates the branches into three positive SIDM maps. The figure uses $\sigma$ for the log-density scale $\sigma_X$.}
+\includegraphics[width=.99\textwidth]{architecture_final.pdf}
+\caption{PADT-Net architecture. The radial branch combines a fitting-partition empirical prior and learned corrections to predict halo-dependent SIDM-to-CDM annular ratios. The spatial branch combines smooth corrections with adaptive CDM high-frequency detail and exponentiates the resulting base-10 log density. Annular normalization matches predicted annular means while preserving within-ring relative structure. $A_k$ is the mean linear density over pixels $i\in\Omega_k$ in annulus $k$, and $s$ indexes cross section.}
 \label{fig:padt_architecture}
 \end{figure*}
 
@@ -61,7 +61,7 @@ PADT-Net combines halo-dependent annular predictions with smooth spatial correct
 
 \textbf{Radial expert.} A 104-feature representation summarizes annular statistics, radial differences, enclosed fractions and global density. A multilayer perceptron (MLP) with sigmoid linear unit (SiLU) activations and hidden widths 128 and 64 predicts $q_{sk}$ and positive ratios $\rho_{sk}=\bar\rho_{sk}\exp(q_{sk})$. The prior $\bar\rho_{sk}$ is the mean ratio estimated exclusively from fitting halos.
 
-\textbf{Adaptive spatial reconstruction.} Let $L=G_\tau(\ell)$ and $H=\ell-L$, where $G_\tau$ is a reflect Gaussian with standard deviation two pixels and radius eight. The U-Net supplies $u_s$. The detail convolutional neural network (CNN) takes $(z,r/50,H/\sigma_X)$ and supplies $d_s$. With the bounded gain $a_s=1+0.5\tanh(d_s)$, the provisional density is
+\textbf{Adaptive spatial reconstruction.} Let $L=G_\tau(\ell)$ and $H=\ell-L$, where $G_\tau$ is a reflect Gaussian with standard deviation two pixels and radius eight. The U-Net takes $(z,r/50)$ and predicts the correction $u_s$. The detail convolutional neural network (CNN) takes $(z,r/50,H/\sigma_X)$ and supplies $d_s$. With the bounded gain $a_s=1+0.5\tanh(d_s)$, the provisional density is
 \[
  \log_{10}B_s=L+G_\tau(\sigma_Xu_s)+a_sH.
 \]
@@ -76,7 +76,7 @@ Thus $A_k(\widehat Y_s)=A_k(X)\rho_{sk}$, with $\widehat Y_s=B_s$ outside the di
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=.85\textwidth]{spatial_final.pdf}
-\caption{Internal held-out median CDM-proxy example, row 1891 at $z=0.25$, projection 0, $1.0\,\units$. Rows show log density (dex), pixelwise CDM-relative change (\%) and signed log residual (dex). CDM relative change and truth residual are zero by definition. The residual row shows RF, U-Net and PADT-Net ensembles, omitting the Identity residual. Color clipping is for display.}
+\caption{Internal held-out median CDM-proxy example, row 1891 at redshift $0.25$, projection 0, $1.0\,\units$. Rows show log density (dex), pixelwise CDM-relative change (\%) and signed log residual (dex). CDM relative change and truth residual are zero by definition. The residual row shows RF, U-Net and PADT-Net ensembles, omitting the Identity residual. Color clipping is for display.}
 \label{fig:spatial_reconstruction}
 \end{figure*}
 
@@ -174,7 +174,7 @@ PADT-Radial & 0.07683 & 0.05943 & 0.03424 & 6.186 & 8.773 \\
 
 Table~\ref{tab:component_ablation} shows that learned radial responses reduce P4's radial error by 9.8\%, with spatial errors close to Identity. Adaptive detail lowers fixed detail's HF-MAE by 8.4\% and raises radial error. On the same adaptive architecture, radial supervision reduces radial error by 18.9\% at a spatial cost. The radial-only expert achieves lower radial error and substantially worse spatial reconstruction than PADT-Radial.
 
-Additional objectives left the spatial--radial trade-off unresolved, and every configuration missed at least one balanced-selection criterion (Appendix~\ref{app:ablation}). Radial pretraining exhibits late monitor degradation in all five folds, consistent with overfitting and motivating monitor-based checkpoint selection. Spatial fit objectives and monitor Log MAE improve, whereas PADT-Radial's monitor radial MAE increases by 0.20--0.22 pp between epochs 1 and 30 across the five folds (Appendix~\ref{app:history}).
+No tested PADT configuration satisfied all balanced-selection criteria. We retained PADT-Radial as a radial-fidelity-oriented compromise (Appendix~\ref{app:ablation}). Radial pretraining exhibits late monitor degradation in all five folds, consistent with overfitting and motivating monitor-based checkpoint selection. Spatial fit objectives and monitor Log MAE improve, whereas PADT-Radial's monitor radial MAE increases by 0.20--0.22 pp between epochs 1 and 30 across the five folds (Appendix~\ref{app:history}).
 
 \section{Discussion and Conclusion}
 Spatial reconstruction and radial fidelity are distinct objectives. Uniform pixel loss assigns equal weight to pixels, whereas radial error assigns equal weight to annuli. PADT-Net improves radial fidelity through explicit annular modeling and supervision, while U-Net remains preferable for spatial reconstruction. Annular means leave local structure underdetermined. These findings motivate application-specific model selection.
@@ -241,7 +241,7 @@ As shown in Table~\ref{tab:population}, all three views of each snapshot halo st
 The occupied development CDM histogram bins run from edges of approximately 11.65 to 15.86 dex (Fig.~\ref{fig:eda-distribution}). These are binned bounds in the supplied density convention. The log representation reduces the variation in scale between the diffuse and compact structures. The matched maps in Fig.~\ref{fig:eda-maps} share a dominant density field while showing localized differences across the settings.
 
 \appfigure{.90}{eda_distributions_final.pdf}{Development EDA for 2,502 projections. Histograms show pixel log densities, pixelwise CDM-relative changes and the CDM-only map-sum proxy.}{fig:eda-distribution}
-\appfigure{.87}{eda_matched_final.pdf}{Development matched example at row 1941, $z=0.25$, projection 0. Panels use a shared log-density scale for CDM and the three SIDM targets.}{fig:eda-maps}
+\appfigure{.87}{eda_matched_final.pdf}{Development matched example, row 1941 at redshift $0.25$, projection 0. Panels use a shared log-density scale for CDM and the three SIDM targets.}{fig:eda-maps}
 
 \subsection{Radial and central responses}
 Mean development central reductions are 4.61\%, 10.60\% and 21.70\% (Fig.~\ref{fig:eda-radial}). At $1.0\,\units$, the mean change is $-21.70\%$ at $r<2$ px, $+0.59\%$ in the next ring and $+6.25\%$ at 6--8 px. This confirms the sensitivity of radial averages to geometry. The published EDA aggregates separate rings and does not give the mean reduction for a combined $r<4$ aperture. The 12-pixel core occupies 0.12\% of a map. These findings motivate explicit radial features, annular supervision and separate central and spatial metrics.
@@ -320,20 +320,20 @@ Transfer & Transfer MLP weights if monitor radial MAE improves by at least 2\% r
 Reference scaling & Each fitting-set mean P4 loss is floored at $10^{-6}$. Spatial PADT keeps term $j$ scaled by $b_{\mathrm{pix}}/b_j$ throughout training.\\\bottomrule
 \end{tabular}
 \end{table}
-Radial-only pretraining minimizes MSE in linear annular ratios on native fitting views. Transfer compares the selected checkpoint with P4 on the same monitor fold. If rejected, the expert starts at the prior (Appendix~\ref{app:history}).
+Radial-only pretraining minimizes linear annular ratio MSE on native fitting views. Transfer compares the monitor-selected checkpoint with P4 on that fold. Rejected transfers start at the prior (Appendix~\ref{app:history}).
 
-The component ablations vary adaptive detail and radial supervision at fixed spatial training settings, smoothing scale and gain bounds. The Gaussian kernel is truncated at four standard deviations.
+Spatial ablations share a 30-epoch budget and Gaussian smoothing. At fixed adaptive architecture, they compare radial weights of zero and 0.1. The Gaussian radius is four standard deviations. The smoothing scale, adaptive gain bounds and 2\% transfer threshold were fixed design choices.
 
 \subsection{Evaluation and reproducibility}
 Sort snapshot halos by CDM catalogue mass and group ID. With seed 433, sample one held-out halo per contiguous mass block (208 blocks), then randomly permute development fold labels within blocks of up to five. The outer folds contain 498, 501, 501, 501 and 501 projections. Classical models fit four non-outer folds. Neural models monitor $(f-1)\bmod 5$ and fit the other three. OOF predictions use the matching outer member. Average five decoded held-out forecasts in float64 before freezing and scoring separately. Weight snapshot halos equally via their views. Paired intervals share seed-2026 bootstrap draws across methods.
 
-Earlier exploratory CDM/SIDM0.1 comparisons used all 624 current held-out projections. At $z=0$, 31 current held-out halos were part of earlier formal development/refitting and 15 were previously scored as test. Those exposures predate the frozen protocol. Cross-redshift lineage and exposure to other settings in informal work are unquantified.
+Earlier exploratory CDM/SIDM0.1 comparisons used all 624 current held-out projections. At redshift zero, 31 current held-out halos were part of earlier formal development/refitting and 15 were previously scored as test. Those exposures predate the frozen protocol. Cross-redshift lineage and exposure to other settings in informal work are unquantified.
 
-Scientific release \texttt{650e3e2} uses \texttt{bahamas\_matched.pkl} from the \href{https://drive.google.com/file/d/1QRngEqY3yrr5o9syF0pZfxqL9_oRHIEk/view}{instructor's Google Drive} (authorized account required). Use \texttt{data/} or \texttt{--data}. Verify size and SHA-256 before extracting frozen development rows (see \texttt{docs/DATA.md}).
+Scientific release \texttt{650e3e2} uses \texttt{bahamas\_matched.pkl} from the \href{https://drive.google.com/file/d/1QRngEqY3yrr5o9syF0pZfxqL9_oRHIEk/view}{instructor's Google Drive} (provider permissions may apply). Use \texttt{data/} or \texttt{--data}. Verify size and SHA-256 before extracting frozen development rows (see \texttt{docs/DATA.md}).
 
 CPU verification (Python 3.12.11, macOS ARM64, \texttt{requirements.txt}) covered release integrity, tests, synthetic development and held-out workflows, real development preparation and selected pretrained forecasts (\texttt{docs/PROVENANCE.md}). Formal bfloat16 (BF16) training used float32 physical operations on an NVIDIA L40S with CUDA 12.1, Python 3.11.7, NumPy 1.26.4, SciPy 1.13.0, scikit-learn 1.4.2 and PyTorch 2.3.1 (\texttt{requirements-kuma.txt}).
 
-The release ships five analytical fits and ten neural checkpoints. Original RF estimators and statistics require authorized access and compatible dependencies. Aligned RF forecasts met documented tolerances. Independent RF-only refits run on CPU. The pretrained workflow recomputes development OOF results and freezes held-out ensembles for authorized scoring. Saved scores and maps regenerate figures and tables. Ablations use matching artifacts or refits. See \texttt{docs/REPRODUCIBILITY.md} for inputs and commands. Full development retraining uses \texttt{scripts/reproduce\_development.sh} with CUDA BF16.
+Five analytical fits and ten neural checkpoints are shipped. Original RF files require authorized access and compatible dependencies. Aligned RF forecasts met documented tolerances. Independent RF refits run on CPU. Pretrained models yield development OOF results and frozen held-out ensembles for authorized scoring. Saved scores and maps support figure and table regeneration. Ablations use matching artifacts or refits. For inputs and commands, see \texttt{docs/REPRODUCIBILITY.md}. Full development retraining uses \texttt{scripts/reproduce\_development.sh} with CUDA BF16.
 
 \clearpage
 \section{Extended Benchmark Results}\label{app:benchmark}
@@ -425,7 +425,7 @@ PADT-Net & 0.07660 & 5.947 & 0.07445 & 6.001 & 0.07990 & 6.232 & 0.07950 & 6.145
 \bottomrule
 \end{tabular}
 \end{table}
-In Table~\ref{tab:by-redshift}, U-Net leads Log MAE at each redshift. PADT-Net's radial advantage over U-Net is greater at $z=0.375$ than at $z=0$ in both cohorts (1.980 and 1.243 pp, respectively, on held-out data). RF has marginally lower Log MAE than PADT-Net at $z=0.375$ in both cohorts. These are descriptive estimates on subgroups of the same experiment.
+In Table~\ref{tab:by-redshift}, U-Net leads Log MAE at each redshift. PADT-Net's radial advantage over U-Net is greater at redshift $0.375$ than at redshift $0$ in both cohorts (1.980 and 1.243 pp, respectively, on held-out data). RF has marginally lower Log MAE than PADT-Net at redshift $0.375$ in both cohorts. These are descriptive estimates on subgroups of the same experiment.
 
 \subsection{Development fold stability}
 \begin{table}[!htbp]\centering
@@ -476,19 +476,19 @@ The representative examples are selected using a CDM-only proxy rather than pred
 \begin{figure}[!htbp]\centering
 \includegraphics[width=.91\linewidth]{heldout_low_01_final.pdf}\par\medskip
 \includegraphics[width=.91\linewidth]{heldout_low_10_final.pdf}
-\caption{Low CDM-proxy held-out halo, row 1176 at $z=0.125$, settings 0.1 (top) and 1.0 (bottom) $\units$.}
+\caption{Low CDM-proxy held-out halo, row 1176 at redshift $0.125$, settings 0.1 (top) and 1.0 (bottom) $\units$.}
 \label{fig:gallery-low}
 \end{figure}
 \begin{figure}[!htbp]\centering
 \includegraphics[width=.91\linewidth]{heldout_median_01_final.pdf}\par\medskip
 \includegraphics[width=.91\linewidth]{heldout_median_03_final.pdf}
-\caption{Median CDM-proxy held-out halo, row 1891 at $z=0.25$, settings 0.1 (top) and 0.3 (bottom). The 1.0 setting is in Fig.~\ref{fig:spatial_reconstruction}.}
+\caption{Median CDM-proxy held-out halo, row 1891 at redshift $0.25$, settings 0.1 (top) and 0.3 (bottom). The 1.0 setting is in Fig.~\ref{fig:spatial_reconstruction}.}
 \label{fig:gallery-median}
 \end{figure}
 \begin{figure}[!htbp]\centering
 \includegraphics[width=.91\linewidth]{heldout_high_01_final.pdf}\par\medskip
 \includegraphics[width=.91\linewidth]{heldout_high_10_final.pdf}
-\caption{High CDM-proxy held-out halo, row 38 at $z=0$, settings 0.1 (top) and 1.0 (bottom).}
+\caption{High CDM-proxy held-out halo, row 38 at redshift $0$, settings 0.1 (top) and 1.0 (bottom).}
 \label{fig:gallery-high}
 \end{figure}
 

@@ -56,7 +56,9 @@ To check a submitted snapshot, set `SUBMISSION_SHA` to the commit in the submiss
 
 ## Dataset and pretrained models
 
-Download the original instructor-provided `bahamas_matched.pkl` with an authorized Google account. Access remains subject to the original sharing permissions. Request access from the dataset owner if denied. Anonymous automatic downloading has not been established and is not required. The file is excluded from GitHub because of its size and access conditions. No access to an author's Kuma account or local machine is required. [Original Google Drive file](https://drive.google.com/file/d/1QRngEqY3yrr5o9syF0pZfxqL9_oRHIEk/view)
+Download the original instructor-provided `bahamas_matched.pkl` from Google Drive. If prompted, sign in to Google and contact the dataset owner if you cannot access the file. Anonymous automatic downloading has not been established and is not required. The file is excluded from GitHub because of its size. No access to an author's Kuma account or local machine is required. [Original Google Drive file](https://drive.google.com/file/d/1QRngEqY3yrr5o9syF0pZfxqL9_oRHIEk/view) 
+
+The dataset was provided by our collaborating research lab. Access to the Google Drive link may depend on the permissions granted by the data provider.
 
 Save the file at `data/bahamas_matched.pkl` or set `DATA` to your existing file. Size is **1,150,812,215 bytes**. SHA-256 is `f86c16868f4b5e42e0c73c802b1f2961cf3bcf3d476f6d8c7fd2dde8ac0b735c`. The verifier reads the file in place. Preparation verifies the raw input, then extracts only the frozen development density rows. Success produces receipts in `work/prepared` and verifies 2,502 development projections. [Data acquisition and split](docs/DATA.md)
 
