@@ -15,6 +15,7 @@ OPTIONS = {
     'score-heldout': ('manifest split cdm predictions frozen authorization raw out', ''),
     'publish-heldout': ('scores out', ''),
     'publish-development': ('scores ablation eda cv out', ''),
+    'publish-development-benchmark': ('scores out', ''),
 }
 
 
@@ -30,6 +31,7 @@ def add_commands(commands):
             mode = command.add_mutually_exclusive_group(required=True)
             mode.add_argument('--fits', type=Path, help='Fresh cross-validation fits directory')
             mode.add_argument('--rf', type=Path, help='Recovered RF fold directories for use with shipped members')
+            mode.add_argument('--rf-fits', type=Path, help='RF-only cross-validation fits for use with shipped members')
             command.add_argument('--bundle', type=Path, default=PROJECT/'pretrained/neural-members')
             command.add_argument('--coefficients', type=Path, default=PROJECT/'pretrained/analytical-members')
         if name == 'infer-heldout':
@@ -54,8 +56,8 @@ def run(args):
     if 'cache' in kw:
         kw['source'] = Dataset(kw.pop('cache'))
     if name.startswith('publish-'):
-        from ..analysis.final_publication import publish_development, publish_heldout
-        return (publish_heldout if name == 'publish-heldout' else publish_development)(**kw)
+        from ..analysis import final_publication
+        return getattr(final_publication, name.replace('-', '_'))(**kw)
     if 'manifest' in kw:
         key = 'folder' if name == 'verify-heldout-manifest' else 'manifest_path'
         kw[key] = kw.pop('manifest')

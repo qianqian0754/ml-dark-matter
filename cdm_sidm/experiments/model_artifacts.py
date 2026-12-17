@@ -4,11 +4,11 @@ from pathlib import Path
 
 import numpy as np
 
-from .. import PROJECT
+from .. import PACKAGE, PROJECT
 from ..artifacts.provenance import publication, verify_output
 from ..evaluation.metrics import validate_density
 from ..io import digest, fingerprint, read_json, write_csv, write_json
-from ..models import NEURAL
+from ..models import MODELS, NEURAL
 from ..config import BENCHMARK
 from ..models.simple_logratio import CONFIG, MODEL, log_ratio, predict
 from ..models.identity import predict_identity
@@ -20,6 +20,7 @@ PARITY=dict(rule='exact-decoded-linear-float64', atol=0, rtol=0,
             documented_environment=dict(python='3.11.7',numpy='1.26.4',scipy='1.13.0',sklearn='1.4.2'))
 ARCHIVED=('simple_function',*NEURAL)
 RAW=read_json(PROJECT/'results/provenance/original-artifact-index.json')['raw_dataset']
+IDENTITY_SHA256 = digest(PACKAGE/'models/identity.py')
 
 
 def density_digest(values):
@@ -177,6 +178,16 @@ def recovered_rf_member(root, fold, bundle, archived):
             or not _metric_pass(report['metrics']) or not _metric_pass(cohort['metrics'])):
         raise ValueError('Original RF numerical-equivalence evidence did not pass')
     folder = root/f'fold{fold}'
+    delivery = read_json(PROJECT/'pretrained/rf-members.json')['members'][str(fold)]
+    if (delivery['fold'] != fold or delivery['path'] != f'fold{fold}/forest.joblib'
+            or delivery['statistics'] != f'fold{fold}/statistics.json'
+            or delivery['estimator_sha256'] != member['checkpoint']
+            or delivery['statistics_sha256'] != member['statistics']):
+        raise ValueError('RF delivery manifest differs from the approved evidence')
+    for name in ('forest.joblib', 'statistics.json'):
+        if not (folder/name).is_file():
+            raise ValueError(f'Missing original RF artifact {folder/name}. Obtain the original pair '
+                             'from an authorized custodian or use RF-only refits.')
     return member_descriptor('recovered-rf', 'rf', fold, folder/'forest.joblib',
                              member['checkpoint'], statistics=member['statistics'])
 
@@ -208,10 +219,40 @@ def shipped_member(source, model, fold, bundle, coefficients, rf_root=None):
         if rf_root is None:
             raise ValueError('Supply --rf for recovered RF estimators, or use fresh fits')
         return recovered_rf_member(rf_root, fold, bundle, archived)
+    return neural_member(bundle, archived, model, fold)
+
+
+def neural_member(bundle, archived, model, fold):
     entry = archived['members'][model][str(fold)]
     return member_descriptor('shipped-neural', model, fold, bundle/model/f'fold{fold}'/'checkpoint.pt',
                              entry['checkpoint_sha256'], statistics=entry['statistics_sha256'],
                              epoch=entry['epoch'], smoke=archived['smoke'])
+
+
+def benchmark_members(source, *, fits=None, bundle=None, coefficients=None, rf=None, rf_fits=None):
+    """Bind all folds from one fresh fit tree or shipped non-RF members plus one RF source."""
+    models = tuple(model for model in MODELS if model != 'identity')
+    if sum(path is not None for path in (fits, rf, rf_fits)) != 1:
+        raise ValueError('Choose one of --fits, --rf (original members), or --rf-fits (RF-only refits)')
+    if fits is not None:
+        return {model: [fresh_member(source, fits, model, fold) for fold in range(5)]
+                for model in models}
+
+    if source.smoke or bundle is None or coefficients is None:
+        raise ValueError('Synthetic fixtures require --fits with their own five-fold members')
+    analytical = check_coefficients(coefficients, source)['members']
+    archived = check_bundle(bundle, source)
+    members = {MODEL: [
+        member_descriptor('shipped-analytical', MODEL, fold,
+                          coefficients/analytical[str(fold)]['path'], analytical[str(fold)]['sha256'])
+        for fold in range(5)]}
+    for model in NEURAL:
+        members[model] = [neural_member(bundle, archived, model, fold) for fold in range(5)]
+    if rf is not None:
+        members['rf'] = [recovered_rf_member(rf, fold, bundle, archived) for fold in range(5)]
+    else:
+        members['rf'] = [fresh_member(source, rf_fits, 'rf', fold) for fold in range(5)]
+    return members
 
 
 def verify_member_payload(member):
@@ -237,7 +278,7 @@ def infer_pretrained(source, model, fold, out, *, bundle, coefficients, rf_root,
     if source.smoke:
         raise ValueError('Shipped members apply to the real frozen cohort')
     if model == 'identity':
-        return infer_outer(source, model, fold, out, predict_identity, receipt_sha=None, checkpoint_sha=None,
+        return infer_outer(source, model, fold, out, predict_identity, receipt_sha=None, checkpoint_sha=IDENTITY_SHA256,
                            device=device, limit=limit)
     member = shipped_member(source, model, fold, bundle, coefficients, rf_root)
     return infer_outer(source, model, fold, out,

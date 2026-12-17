@@ -33,14 +33,14 @@ def _number(value, metric):
     return f'{float(value):.{4 if metric.endswith("_dex") else 3}f}'
 
 
-def table(rows,out,name,population):
+def table(rows,out,name,population,*,names=NAMES):
     best={key:min(float(r[key]) for r in rows) for key in METRICS}
     values=[]
     for row in rows:
         cells=[_number(row[m],m) for m in METRICS]
-        values.append([NAMES[row['model']],*(r'\textbf{'+v+'}' if float(row[m])==best[m] else v
+        values.append([names[row['model']],*(r'\textbf{'+v+'}' if float(row[m])==best[m] else v
                                             for m,v in zip(METRICS,cells))])
-    write_csv(out/f'{name}.csv',[dict(method=NAMES[r['model']],model=r['model'],**{m:r[m] for m in METRICS})
+    write_csv(out/f'{name}.csv',[dict(method=names[r['model']],model=r['model'],**{m:r[m] for m in METRICS})
                                  for r in rows])
     lines=[r'\begin{table*}[t]',r'\centering',r'\small',
            r'\caption{'+population+' Lower is better. Log, LF and HF errors are in dex. Radial and CC errors are in percentage points.}',
@@ -436,6 +436,29 @@ def publish_development(scores, ablation, eda, cv, out):
                     figures.save(tradeoff(ablation), 'development/appendix/objective_tradeoffs',
                                  'Development reconstruction and radial errors by loss family.',
                                  'ablation/comparison_tables.csv')
+                _inventory(dest, figures, identity, population)
+    return {'publication': str(out), 'models': list(MODELS), 'smoke': smoke}
+
+
+def publish_development_benchmark(scores, out):
+    """Render the benchmark from complete OOF scores without refitting ablations."""
+    benchmark = verify_output(scores)['identity']
+    if (benchmark['operation'] != 'generated-benchmark'
+            or benchmark['models'] != list(MODELS) or benchmark['folds'] != list(range(5))
+            or not (benchmark['smoke'] or benchmark['complete_benchmark'])):
+        raise ValueError('Benchmark publication requires complete five-model, five-fold OOF scores')
+    smoke = benchmark['smoke']
+    identity = dict(operation='development-benchmark-paper', smoke=smoke, models=list(MODELS),
+                    scoring_sha256=digest(scores/'completion.json'), implementation=implementation(__file__))
+    with publication(out, identity) as dest:
+        if dest is not None:
+            population = ('Synthetic development out-of-fold fixture.' if smoke else
+                          'Five-fold development OOF evaluation on 834 snapshot halos (2,502 projections).')
+            with plt.rc_context(STYLE):
+                figures = FigureSet(dest)
+                figures.save(architecture(), 'shared/figure1_architecture',
+                             'PADT-Net forward dependencies and annular correction.', 'PADT-Net model')
+                _main(scores, dest, figures, 'development', population, tuple(MODELS))
                 _inventory(dest, figures, identity, population)
     return {'publication': str(out), 'models': list(MODELS), 'smoke': smoke}
 

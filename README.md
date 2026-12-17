@@ -1,20 +1,24 @@
-# Learning a Conditional Surrogate for Self-Interacting Dark Matter Simulations
+# Learning CDM-to-SIDM Density Transformations: Balancing Spatial Reconstruction and Physical Fidelity
 
-EPFL CS-433 Machine Learning Project 2 · Yunhan Zhang, Zeming Qu, and Qianqian Li
+EPFL CS-433 Machine Learning — Project 2, ML4Science · Yunhan Zhang, Zeming Qu, and Qianqian Li
 
-The surrogate takes a single 100 × 100 projected cold dark matter (CDM) density map and predicts three matched, positive linear-density maps for self-interacting dark matter (SIDM) at 0.1, 0.3, and 1.0 cm²/g. Inference uses the CDM image and features derived from its pixel grid. The frozen population has 1,042 snapshot halos and 3,126 projections over four redshifts.
+## Project overview
+
+This project investigates whether projected self-interacting dark matter (SIDM) density maps can be predicted from a single cold dark matter (CDM) projection. We compare analytical, classical machine learning and neural network approaches, and introduce PADT-Net to improve the recovery of physically meaningful radial density responses. The experiments demonstrate a trade-off between spatial reconstruction accuracy and radial physical fidelity.
+
+One 100 × 100 CDM map predicts three positive density maps at 0.1, 0.3 and 1.0 cm²/g. The frozen population comprises 1,042 snapshot halos and 3,126 projections. Development uses five grouped out-of-fold (OOF) splits on 834 halos. The 208 internal held-out halos use five-member linear-density ensembles, with Identity evaluated once.
+
+## Methods and main findings
 
 | Model ID | Method |
 |---|---|
-| `identity` | Identity repeats the CDM map in each output channel |
-| `simple-function-logratio` | Simple Function fits five shared parameters for the mass-independent annular log-ratio |
-| `rf` | Random Forest uses eight image-derived pixel features and a multi-output estimator |
+| `identity` | Identity repeats CDM for each target |
+| `simple-function-logratio` | Simple Function fits a mass-independent annular log-ratio |
+| `rf` | Random Forest uses eight map-derived features and a multi-output estimator |
 | `matched-unet` | U-Net predicts three log-ratio channels from standardized log CDM and radius |
-| `padt-radial` | PADT-Net models annular response with a radial expert and image detail with an adaptive spatial branch |
+| `padt-radial` | PADT-Net combines predicted annular means with adaptive spatial detail |
 
-PADT-Net uses a fit-only empirical prior, 104 radial features, and hard annular normalization. The spatial branch modulates high-frequency detail, while annular normalization enforces the radial expert's mean-density prediction in each ring. [Methods and scoring](docs/METHODS.md) · [Architecture figure](results/development/shared/figure1_architecture.pdf)
-
-## Internal held-out results
+**Internal held-out benchmark**
 
 | Model | Log MAE (dex) | LF-MAE (dex) | HF-MAE (dex) | Radial Change MAE (pp) | Central Contrast MAE (pp) |
 |---|---:|---:|---:|---:|---:|
@@ -24,56 +28,106 @@ PADT-Net uses a fit-only empirical prior, 104 radial features, and hard annular 
 | U-Net | **0.07489** | **0.05947** | **0.03224** | 7.629 | 8.760 |
 | PADT-Net | 0.07751 | 0.06011 | 0.03424 | **6.083** | 8.611 |
 
-Lower is better. The Simple Function has the lowest Central Contrast MAE. PADT-Net reduces Radial Change MAE by 20.3% relative to U-Net, while U-Net leads on the three spatial errors. Each fitted method averages five fold members in decoded linear density for the 208 internal held-out halos. Development results instead use five-fold out-of-fold predictions, one member per projection. These protocols do not support a direct estimate of a generalization gap. [Full-precision held-out table](results/heldout/heldout/main/table1_benchmark.csv) · [Development benchmark](results/development/development/main/table1_benchmark.csv)
+U-Net leads Log, LF and HF MAE. PADT-Net leads radial change MAE among the five full-map methods, reducing it by 20.3% against U-Net and 4.8% against Random Forest while increasing Log MAE by 3.5% against U-Net. Simple Function has the lowest numerical central contrast MAE. [Methods](docs/METHODS.md) · [Development CSV](results/development/development/main/table1_benchmark.csv) · [Internal held-out CSV](results/heldout/heldout/main/table1_benchmark.csv)
 
-Historical exploratory work exposed targets in the internal held-out cohort. Halo lineage across snapshots is unknown. Bootstrap intervals condition on the fitted members and the observed snapshot halos and omit variation across independent training seeds. A single 2D projection also limits what can be inferred about 3D structure. [Provenance and protocol](docs/PROVENANCE.md)
+## Quick start · Workflow A
 
-## Reproduction
-
-1. **Inspect evidence.** Open the full publication packages in [results](results/README.md), including both benchmarks, EDA, ablations and paired bootstrap tables. This requires no dataset or GPU.
-2. **Predict with fitted models.** Use the included analytical coefficients and neural checkpoints with authorized CDM maps. RF inference requires the external fitted estimators and their fit statistics or fresh fits. [Pretrained artifacts](pretrained/README.md)
-3. **Reproduce from scratch.** Prepare the frozen split, fit and evaluate all five models, run the ablations, and generate new tables and figures. Formal neural training requires CUDA BF16. [Complete commands](docs/REPRODUCIBILITY.md)
-
-### Install and run a CPU smoke test
-
-Use Python 3.11 or newer on a POSIX system. The fixture is synthetic and the training settings are reduced.
+Use Python 3.11 on a POSIX system. GitHub access is required if the repository is private. The submission link must use the final reviewed commit permalink in the form `https://github.com/qianqian0754/ml-dark-matter/tree/<final-commit-sha>`. [Approved scientific release](https://github.com/qianqian0754/ml-dark-matter/tree/650e3e2514e5a82eb424e1922aee1556cf9c0e64)
 
 ```bash
-python3 -m venv .venv
+git clone https://github.com/qianqian0754/ml-dark-matter.git
+cd ml-dark-matter
+git checkout final-submission
+python3.11 -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
+python -m pip check
 python run.py inspect
 python run.py verify-release
 python -m scripts.make_smoke_fixture work/fixture
-python run.py prepare-data --data work/fixture/fixture.pkl --split-manifest work/fixture/split.npz \
-  --smoke --out work/smoke-prepared
+python run.py prepare-data --data work/fixture/fixture.pkl --split-manifest work/fixture/split.npz --smoke --out work/smoke-prepared
 python run.py cross-validate --cache work/smoke-prepared --device cpu --fold 0 --out work/smoke-cv
 python -m unittest discover -s tests -v
 ```
 
-### Prepare the real data and reproduce the benchmark
+The run requires no original dataset, RF files, GPU or Kuma account. Expect verified release hashes, five sets of fold-0 predictions and receipts under `work/smoke-cv/predictions/`, one `overall_benchmark.csv` under `work/smoke-cv/scores/partial-*/` with finite metrics for all five models, and passing tests. Use new fixture and output directories for a new run. The synthetic CPU workflow verifies executability. It does not reproduce the scientific benchmark values reported in the paper.
 
-Request the original `bahamas_matched.pkl` from the hosting lab through the project authors or an authorized custodian. Place it in `data/`. Reviewer access depends on the lab's sharing permissions. [Data format, acquisition and split](docs/DATA.md)
+## Dataset and pretrained models
+
+Download the original instructor-provided `bahamas_matched.pkl` with an authorized Google account. Access remains subject to the original sharing permissions. Request access from the dataset owner if denied. Anonymous automatic downloading has not been established and is not required. The file is excluded from GitHub because of its size and access conditions. No access to an author's Kuma account or local machine is required. [Original Google Drive file](https://drive.google.com/file/d/1QRngEqY3yrr5o9syF0pZfxqL9_oRHIEk/view)
+
+Save the file at `data/bahamas_matched.pkl` or set `DATA` to your existing file. Size is **1,150,812,215 bytes**. SHA-256 is `f86c16868f4b5e42e0c73c802b1f2961cf3bcf3d476f6d8c7fd2dde8ac0b735c`. The verifier reads the file in place. Preparation verifies the raw input, then extracts only the frozen development density rows. Success produces receipts in `work/prepared` and verifies 2,502 development projections. [Data acquisition and split](docs/DATA.md)
 
 ```bash
-python run.py prepare-data --data data/bahamas_matched.pkl --out work/prepared
+DATA=${DATA:-data/bahamas_matched.pkl}
+python scripts/download_data.py --verify-only --data "$DATA"
+python run.py prepare-data --data "$DATA" --out work/prepared
 python run.py verify-data --cache work/prepared
-python run.py infer --cache work/prepared --model simple-function-logratio --fold 0 \
-  --pretrained --limit 3 --out work/pretrained-simple
-bash scripts/reproduce_development.sh data/bahamas_matched.pkl work
 ```
 
-The script runs EDA, five-fold cross-validation, the complete architecture and loss ablations, and development publication generation. For individual runs and separate held-out inference, freezing, scoring and publication commands, follow the [reproduction guide](docs/REPRODUCIBILITY.md). Generated outputs default to or are documented under `work/`. The checked-in results remain available for inspection.
+The repository ships five Simple Function fits and ten neural checkpoints with preprocessing statistics and hashes. The five original RF estimators require an authorized custodian and the compatible deserialization environment. If unavailable, fit only RF with the frozen CPU configuration. These new fits have their own receipts. The command writes `work/rf-cv/fits/rf/fold{0,1,2,3,4}/` and an RF-only evaluation under `work/rf-cv/scores/`. [RF layout, original environment and integrity policy](pretrained/README.md)
 
-## Repository contents
+```bash
+python run.py cross-validate --cache work/prepared --model rf --device cpu --out work/rf-cv
+```
+
+## Reproduce published benchmark results · Workflow B
+
+Prerequisites are the verified dataset and either the authorized original RF members or RF-only refits. Use the same environment that fitted the refits. The script verifies all members, predicts one development outer fold per member, and freezes CDM-only internal held-out ensemble forecasts. Both routes reuse shipped analytical and neural members.
+
+```bash
+# Original RF route. Set RF_DIR to your authorized copy before running.
+python scripts/reproduce_pretrained.py --data "$DATA" --cache work/prepared --rf-dir "${RF_DIR:?Set RF_DIR}" --population both --out work/benchmark
+
+# Alternative with RF-only refits. Give this run its own output directory.
+python scripts/reproduce_pretrained.py --data "$DATA" --cache work/prepared --rf-fits work/rf-cv/fits --population both --out work/benchmark-refit
+```
+
+Development success creates `development/paper/development/main/table1_benchmark.csv` and plots, with all 25 model-fold forecasts and a full-precision reference comparison. Held-out success at this stage creates `heldout/frozen/completion.json` and prints the continuation commands. Run just one cohort with `--population development` or `--population heldout`. Before scoring, the authorized reviewer must review the freeze receipt and set `SCORER` to their own identity. The commands below use the original RF run. For the refit route set `RUN=work/benchmark-refit`.
+
+```bash
+RUN=${RUN:-work/benchmark}
+H="$RUN/heldout"
+python run.py authorize-heldout-scoring --frozen "$H/frozen" --author "${SCORER:?Set SCORER}" --confirmation score-frozen-internal-holdout --out "$H/authorization"
+python run.py score-heldout --manifest "$H/manifest" --cdm "$H/cdm" --predictions "$H/predictions" --frozen "$H/frozen" --authorization "$H/authorization" --raw "$DATA" --out "$H/scores"
+python run.py publish-heldout --scores "$H/scores" --out "$H/paper"
+python scripts/compare_results.py --reference results/development/development/main/table1_benchmark.csv --actual "$RUN/development/paper/development/main/table1_benchmark.csv"
+python scripts/compare_results.py --reference results/heldout/heldout/main/table1_benchmark.csv --actual "$H/paper/heldout/main/table1_benchmark.csv"
+```
+
+Both comparisons display each full-precision metric and its differences. Supply `--atol` or `--rtol` only for an explicit acceptance policy. [Scoring protocol and individual commands](docs/REPRODUCIBILITY.md)
+
+## Full experimental reproduction · Workflow D
+
+Starting from the verified dataset, run the formal environment on a compatible CUDA 12.1 host with native BF16. RF fitting and serialization also require substantial CPU time, memory and disk. The command places the prepared cache, EDA, five-model CV, six ablation groups and the publication under `work/full-development/`. Passing it to the fitted benchmark script with `--fits work/full-development/cv/fits` produces a new held-out freeze for the same explicit scoring procedure. [GPU installation, analytical investigation and complete commands](docs/REPRODUCIBILITY.md)
+
+```bash
+bash scripts/reproduce_development.sh "$DATA" work/full-development
+python scripts/reproduce_pretrained.py --data "$DATA" --cache work/full-development/prepared --fits work/full-development/cv/fits --population heldout --out work/full-benchmark
+```
+
+## Figures and tables · Workflow C
+
+The published [architecture](results/development/shared/figure1_architecture.pdf), [held-out spatial example](results/heldout/heldout/main/figure2_spatial_reconstruction.pdf), [held-out physical responses](results/heldout/heldout/main/figure3_physical_fidelity.pdf), and [component ablations](results/development/development/main/table2_component_ablation.csv) need no compute to view. With the verified score directories from Workflow B, the following commands regenerate benchmark figures and tables under a separate output directory. The full experiment in Workflow D is needed for new ablation fits and training histories. [Evidence map and input requirements](results/README.md)
+
+```bash
+python run.py publish-development-benchmark --scores "$RUN/development/scores" --out work/rendered-development
+python run.py publish-heldout --scores "$H/scores" --out work/rendered-heldout
+```
+
+## Repository structure
 
 | Path | Contents |
 |---|---|
-| [run.py](run.py), [configs/](configs/) | Primary CLI and frozen benchmark, neural and ablation settings |
-| [data/frozen_split.npz](data/frozen_split.npz) | Frozen grouping, split and fold manifest |
-| [cdm_sidm/](cdm_sidm/) | Data preparation, models, training, evaluation, experiments and publication code |
-| [pretrained/](pretrained/README.md), [results/](results/README.md) | Fitted members, full publication packages and provenance |
-| [scripts/](scripts/), [tests/](tests/), [docs/](docs/) | Reproduction, regression tests and scientific documentation |
+| [run.py](run.py), [configs/](configs/) | Reviewer CLI and frozen experiment settings |
+| [data/](data/), [cdm_sidm/](cdm_sidm/) | Frozen split, data handling, models, training, metrics and publication |
+| [pretrained/](pretrained/README.md), [results/](results/README.md) | Fitted artifacts, published results and inventories |
+| [scripts/](scripts/), [tests/](tests/), [docs/](docs/) | Reproduction entry points, verification tests and scientific documentation |
+
+## Reproducibility and limitations
+
+The [verification record](docs/PROVENANCE.md) lists executed CPU workflows and external prerequisites. The historical formal experiments used Kuma. Ordinary data preparation, CPU verification, inference and evaluation run locally. CUDA BF16 is needed to refit the formal neural models. Original dataset and RF access remain subject to the owner's or custodian's permissions. Earlier exploratory work accessed targets from the internal held-out cohort, and halo ancestry across redshifts is unknown. Refits across software and hardware environments can differ numerically.
 
 ## References and acknowledgements
 

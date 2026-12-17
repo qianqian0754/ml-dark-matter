@@ -14,7 +14,7 @@ from ..models import MODELS
 from ..models.identity import predict_identity
 from ..training.workflow import version_identity
 from .benchmark import _score
-from .model_artifacts import RAW, density_digest, fresh_member, predict_member, shipped_member, verify_member_payload
+from .model_artifacts import RAW, benchmark_members, density_digest, predict_member, verify_member_payload
 
 EVALUATION = dict(gaussian=BENCHMARK['gaussian'], bootstrap=BENCHMARK['bootstrap'])
 
@@ -24,19 +24,10 @@ def science():
     return fingerprint({str(path.relative_to(PROJECT)): digest(path) for path in paths})
 
 
-def prepare_manifest(source, out, *, fits=None, bundle=None, coefficients=None, rf=None):
+def prepare_manifest(source, out, *, fits=None, bundle=None, coefficients=None, rf=None, rf_fits=None):
     """Bind all fitted members before CDM extraction or held-out prediction."""
-    if fits is None and (bundle is None or coefficients is None or rf is None or source.smoke):
-        raise ValueError('Provide --fits, or use the shipped neural and analytical artifacts with --rf')
-    members = {}
-    for model in MODELS:
-        if model == 'identity':
-            continue
-        if fits is not None:
-            members[model] = [fresh_member(source, fits, model, fold) for fold in range(5)]
-        else:
-            members[model] = [shipped_member(source, model, fold, bundle, coefficients, rf)
-                              for fold in range(5)]
+    members = benchmark_members(source, fits=fits, bundle=bundle, coefficients=coefficients, rf=rf,
+                                rf_fits=rf_fits)
     manifest = dict(operation='heldout-model-manifest', smoke=source.smoke, models=list(MODELS),
                     members=members, rows=source.meta['row'][source.meta['fold']==-1].tolist(),
                     channels=list(SIGMAS), cache_sha256=digest(source.path/'completion.json'),

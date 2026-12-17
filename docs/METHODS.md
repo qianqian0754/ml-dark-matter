@@ -34,7 +34,7 @@ The ordered weights are `[1, 0.1, 0, 0, 0]` for Log MAE, radial MSE, TV response
 
 ## Scoring
 
-Log MAE, LF-MAE and HF-MAE use the log10 density residual with a float32 sigma-2, radius-8 Gaussian using reflect boundaries for LF and its complementary residual for HF. Frequency score means accumulate in float64. Radial Change MAE is the mean over rings of `100 |A_k(P)-A_k(Y)|/A_k(X)`. CC-MAE averages the absolute errors in the two adjacent differences of `100(1−C(P_s)/C(X))`, where C is the mean inside r<2 px. The first three errors use dex, the last two percentage points. CC-MAE is joint across cross-sections. Four spatial metrics are also reported per cross-section.
+Log MAE, LF-MAE and HF-MAE use the log10 density residual with a float32 sigma-2, radius-8 Gaussian using reflect boundaries for LF and its complementary residual for HF. Frequency score means accumulate in float64. Radial Change MAE is the mean over rings of `100 |A_k(P)-A_k(Y)|/A_k(X)`. CC-MAE averages the absolute errors in the two adjacent differences of `100(1−C(P_s)/C(X))`, where C is the mean inside r<2 px. The first three errors use dex, the last two percentage points. CC-MAE is joint across cross-sections. The three spatial errors and Radial Change MAE are also reported per cross-section.
 
 Average views equally within each snapshot halo and halos equally overall. The paired percentile intervals use 1,000 shared draws at seed 2026, with the 2.5th and 97.5th percentiles. Exact cohort coverage and positive finite values are checked for every method.
 

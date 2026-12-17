@@ -61,3 +61,18 @@ The local CPU environment used Python 3.12.11, NumPy 2.5.5, SciPy 1.18.1, scikit
 | Git eligibility, internal Markdown links, dataset/artifact exclusions and file sizes | Passed. All ten checkpoints and the split are eligible for tracking. The largest intended file is 5,175,808 bytes and contains published development projection scores |
 
 Local RF forecasts with the recovered estimators and formal held-out scoring were not rerun. Dataset and RF reviewer access remain dependent on the hosting lab or an authorized custodian. The published checksums attest to the original results and the small packaged artifacts.
+
+## Final submission verification, December 17, 2026
+
+The finalization started on a clean `final-submission` checkout at `9a03882204a351e718bea4d7a2c591cebfce3590`. The approved scientific release remains `650e3e2514e5a82eb424e1922aee1556cf9c0e64`. The candidate adds verification, portable artifact binding and reviewer commands. Scientific source modules, frozen configurations, split, fitted artifacts, published results and Overleaf report files retain their original bytes.
+
+| Verification | Observed result |
+|---|---|
+| Fresh CPU installation in a separate local clone | Installed `requirements.txt` from PyPI in a fresh Python 3.12.11 virtual environment on macOS ARM64. Python 3.11 was unavailable on the verification host. `pip check`, `inspect`, `verify-release` and all 15 tests passed. Release verification checked 249 preserved files, the frozen split, ten neural members, five analytical coefficient records and the published RF parity evidence. |
+| Synthetic CPU quick start and fitted reproduction | Ran all five methods. The five-fold fitted driver scored 36 development projections with one outer-fold forecast per model and projection. All 25 aggregate values matched synthetic cross-validation exactly. The held-out fixture froze, explicitly authorized, scored and published nine projections from three halos. |
+| Real data and split | Verified the exact size and raw SHA-256. Prepared and rechecked 834 development halos and 2,502 projections with the archived development digest. Fold counts were 498, 501, 501, 501 and 501. The 624 locked density slots remained unwritten, and the development accessor rejects them. |
+| Real fitted member inference | Predicted three development projections per fold for each shipped method. Simple Function matched the aligned original predictions exactly. Compared with archived formal forecasts, maximum sampled relative density differences were approximately 4.95 × 10⁻⁶ for U-Net and 9.66 × 10⁻⁶ for PADT-Net. These are measured cross-environment differences. |
+| EDA, ablation and RF-only workflows | Regenerated EDA on all 2,502 development projections. Ran all six ablation groups on one synthetic outer fold and published the package. Ran the RF-only workflow on all five synthetic folds. |
+| Historical analytical replay and refit | Recomputed both analytical rows from frozen coefficients across all 2,502 development projections. All ten aggregate values matched exactly. The log-ratio refit metrics matched exactly. Additive refit differences were at most 8.9 × 10⁻¹⁵ in native units. Regenerated the radial PDF and comparison table from the shipped CSVs. |
+
+The local RF files were historical estimators with different hashes from the five authorized recovery records. Original RF deserialization, the complete real five-method benchmarks and formal CUDA retraining were outside the executed scope. Formal held-out scoring requires a fresh authorization bound to a newly frozen prediction set.

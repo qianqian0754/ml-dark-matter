@@ -19,3 +19,5 @@ device=${DEVICE:-cuda}
 "$python_cmd" "$project/run.py" padt-ablation --cache "$output/prepared" --device "$device" --out "$output/ablation"
 "$python_cmd" "$project/run.py" publish-development --scores "$output/cv/scores/all" \
     --eda "$output/eda" --cv "$output/cv" --ablation "$output/ablation/comparison" --out "$output/development-paper"
+"$python_cmd" "$project/scripts/reproduce_analytical.py" --cache "$output/prepared" --refit \
+    --benchmark-scores "$output/cv/scores/all" --out "$output/analytical-investigation"

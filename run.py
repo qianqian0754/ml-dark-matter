@@ -17,7 +17,7 @@ def parser():
     commands.add_parser('inspect', help='Show frozen settings and model parameter counts')
     commands.add_parser('verify-release', help='Verify the shipped evidence, split and model artifacts')
     prep = commands.add_parser('prepare-data', help='Prepare the frozen development-only cache')
-    prep.add_argument('--data', type=Path, required=True)
+    prep.add_argument('--data', type=Path, default=PROJECT/'data/bahamas_matched.pkl')
     prep.add_argument('--split-manifest', type=Path, default=PROJECT/'data/frozen_split.npz')
     prep.add_argument('--out', type=Path, default=PROJECT/'work/prepared')
     prep.add_argument('--smoke', action='store_true', help='Use a separately labeled synthetic fixture')
@@ -74,7 +74,12 @@ def dispatch(cli, args):
         from cdm_sidm.artifacts.release import verify_release
         return verify_release()
     if name == 'prepare-data':
-        return prepare_data(args.data, args.split_manifest, args.out, smoke=args.smoke)
+        from scripts.download_data import verify_dataset
+        try:
+            data = args.data if args.smoke else verify_dataset(args.data)
+        except (OSError, ValueError) as exc:
+            cli.exit(1, f'{exc}\n')
+        return prepare_data(data, args.split_manifest, args.out, smoke=args.smoke)
     if name == 'verify-data':
         return verify_data(args.cache)
 
