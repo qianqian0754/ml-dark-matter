@@ -22,26 +22,24 @@
 \maketitle
 
 \begin{abstract}
-We investigate whether machine learning can predict projected self-interacting dark matter (SIDM) density maps from a single cold dark matter (CDM) projection. While conventional regression models can reconstruct the dominant spatial density structure, accurate pixel-level predictions do not necessarily imply accurate recovery of physically meaningful density changes. To address this discrepancy, we introduce PADT-Net, a physics-guided architecture that combines learned radial density responses with adaptive spatial reconstruction. Using matched BAHAMAS and BAHAMAS-SIDM projections, we compare analytical, classical machine learning and neural network approaches through grouped cross-validation and an internal held-out evaluation. On the held-out cohort, U-Net reduces log-density MAE by 22.5\% relative to the identity baseline, whereas PADT-Net reduces radial change MAE by 20.3\% relative to U-Net and 4.8\% relative to Random Forest, at the cost of a 3.5\% increase in log-density MAE compared with U-Net. Our results demonstrate a trade-off between spatial reconstruction and radial physical fidelity, highlighting the importance of task-specific physical modeling and evaluation.
+We investigate whether machine learning can predict projected self-interacting dark matter (SIDM) density maps from a single cold dark matter (CDM) projection. While conventional regression models can reconstruct the dominant spatial density structure, accurate pixel-level predictions do not necessarily imply accurate recovery of physically meaningful density changes. To address this discrepancy, we introduce the Physics-guided Adaptive Density Transformation Network (PADT-Net), which combines learned radial density responses with adaptive spatial reconstruction. Using matched BAHAMAS and BAHAMAS-SIDM projections, we compare analytical, classical machine learning and neural network approaches through grouped cross-validation and an internal held-out evaluation. On the held-out cohort, U-Net reduces log-density mean absolute error (MAE) by 22.5\% relative to the identity baseline, whereas PADT-Net reduces radial change MAE by 20.3\% relative to U-Net and 4.8\% relative to Random Forest, at the cost of a 3.5\% increase in log-density MAE compared with U-Net. Our results demonstrate a trade-off between spatial reconstruction and radial physical fidelity, highlighting the importance of task-specific physical modeling and evaluation.
 \end{abstract}
 
 \section{Introduction}
-Cold dark matter (CDM) provides the standard framework for modeling cosmological structure formation. Self-interacting dark matter (SIDM) extends this framework by allowing dark matter particles to scatter, potentially redistributing energy within halos and modifying their density profiles \cite{tulinyu,robertson}. Simulations compare these effects at different scattering cross sections per unit mass.
+Cold dark matter (CDM) is the standard framework for cosmological structure formation. Self-interacting dark matter (SIDM) allows particles to scatter, redistributing energy and potentially changing halo density profiles \cite{tulinyu,robertson}. High-resolution simulations across scattering cross sections per unit mass motivate machine learning surrogates. Matched CDM and SIDM maps share a dominant density field, so accurate spatial reconstruction may conceal localized, radius-dependent response errors.
 
-Running high-resolution simulations at multiple interaction strengths motivates machine learning surrogates. Matched CDM and SIDM maps share a dominant density field, with localized, radius-dependent changes induced by the interaction. Accurate spatial reconstruction may therefore conceal errors in the physical response of interest.
-
-We investigate this discrepancy using analytical and machine learning baselines, then introduce the Physics-guided Adaptive Density Transformation Network (PADT-Net), which explicitly models halo-dependent radial responses while learning spatial corrections. Grouped cross-validation, component ablations and internal held-out evaluation assess whether radial fidelity can be improved at a limited spatial cost.
+We compare analytical and machine learning baselines with the Physics-guided Adaptive Density Transformation Network (PADT-Net), which models halo-dependent radial responses and learns spatial corrections. Grouped cross-validation, component ablations and internal held-out evaluation test whether radial fidelity improves at limited spatial cost.
 
 \section{Data and Problem Formulation}
 \subsection{Dataset and Exploratory Analysis}
-We use matched projected density maps from BAHAMAS and BAHAMAS-SIDM, including baryonic effects and covering $z=0,0.125,0.25,0.375$ \cite{mccarthy,robertson}. Each sample consists of a $100\times100$ CDM density map and SIDM targets at $0.1,0.3,1.0\,\units$. Requiring positive, finite densities and complete projection triplets retains 3,126 of 3,594 projections, corresponding to 1,042 snapshot halos.
+Matched density maps from BAryons and HAloes of MAssive Systems (BAHAMAS) and BAHAMAS-SIDM include baryons at $z=0,0.125,0.25,0.375$ \cite{mccarthy,robertson}. Each sample has a $100\times100$ CDM map and SIDM targets at $0.1,0.3,1.0\,\units$. Positive, finite densities and complete projection triplets are required, retaining 3,126 of 3,594 projections (1,042 snapshot halos).
 
-Occupied development CDM histogram bins span about 4.2 dex, motivating log preprocessing. SIDM changes vary by radius and cross section, and the mean development core reduction at $1.0\,\units$ is 21.70\%. The innermost ring contains only 12 of 10,000 pixels, limiting its direct contribution to uniformly weighted pixel objectives. This motivates explicit radial modeling and separate spatial, radial and central metrics (Appendix~\ref{app:data}).
+Occupied development CDM histogram bins span about 4.2 dex (base-10 logarithmic units), motivating log preprocessing. SIDM changes vary by radius and cross section, and the mean development core reduction at $1.0\,\units$ is 21.70\%. The innermost ring contains only 12 of 10,000 pixels, limiting its direct contribution to uniformly weighted pixel objectives. This motivates explicit radial modeling and separate spatial, radial and central metrics (Appendix~\ref{app:data}).
 
 \subsection{Prediction Task and Preprocessing}
 From one positive CDM map $X\in\mathbb{R}_{>0}^{100\times100}$, predict $f_\theta(X)=(\widehat Y_{0.1},\widehat Y_{0.3},\widehat Y_{1.0})$ of the same dimensions as the respective targets $Y_s$. Catalogue mass, redshift and other views are excluded from the input. For $\ell=\log_{10}X$ let $z=(\ell-\mu_X)/\sigma_X$, with statistics estimated on the fitting partition.
 
-Let $A_k(X)=|\Omega_k|^{-1}\sum_{i\in\Omega_k}X_i$ for 25 two-pixel annuli $\Omega_k$ within $r<50$, about the geometric midpoint $(49.5,49.5)$. This is a computational centre. The relative response $\Delta_{sk}=100[A_k(Y_s)/A_k(X)-1]$ uses the ratio of linear annular means. The mean of pixelwise changes is a separate quantity.
+Let $A_k(X)=|\Omega_k|^{-1}\sum_{i\in\Omega_k}X_i$ for 25 two-pixel annuli $\Omega_k$ at $r<50$, centered on the grid midpoint $(49.5,49.5)$. The relative response $\Delta_{sk}=100[A_k(Y_s)/A_k(X)-1]$ uses the ratio of linear annular means. The mean of pixelwise changes is a separate quantity.
 
 \begin{figure*}[!t]
 \centering
@@ -52,18 +50,18 @@ Let $A_k(X)=|\Omega_k|^{-1}\sum_{i\in\Omega_k}X_i$ for 25 two-pixel annuli $\Ome
 
 \section{Methodology}
 \subsection{Baseline Models}
-\textbf{Identity} sets $\widehat Y_s=X$ and tests whether a transformation improves on retaining the CDM field. \textbf{Simple Function} fits the five shared parameters in $g_s(r)=s^p[C+(Br-A)e^{-r/R}]$ by squared error against observed annular log ratios. It predicts $X(i)10^{g_s(r_k)}$ within ring $k$ with mean pixel radius $r_k$, and retains CDM outside. The same multiplier applies to every pixel in a ring.
+\textbf{Identity} retains the CDM field, $\widehat Y_s=X$. \textbf{Simple Function} fits the five shared parameters in $g_s(r)=s^p[C+(Br-A)e^{-r/R}]$ by squared error against observed annular log ratios. It scales each pixel in ring $k$ by $10^{g_s(r_k)}$, where $r_k$ is the mean pixel radius, and retains CDM outside.
 
-\textbf{Random Forest} (RF) \cite{breiman,pedregosa} fits three log-density corrections with eight standardized-log and grid features covering radial position, multiscale means, local variation, gradient magnitude and image mean. It uses 200 trees with depth at most 20, minimum leaf size 20, pixel subsampling and four rotations. \textbf{U-Net} \cite{unet} maps $(z,r/50)$ through widths 16/32/64 and skip connections to three standardized corrections. Both models parameterize $t_s=(\log_{10}Y_s-\log_{10}X)/\sigma_X$ and decode $X10^{\sigma_X\widehat t_s}$ with floor $10^{-6}X$. The 118,163-parameter U-Net minimizes decoded Log MAE. These spatial predictors leave annular responses unconstrained.
+\textbf{Random Forest} (RF) \cite{breiman,pedregosa} fits three log-density corrections with eight standardized-log and grid features covering radial position, multiscale means, local variation, gradient magnitude and image mean. It uses 200 trees with depth at most 20, minimum leaf size 20, pixel subsampling and four rotations. \textbf{U-Net} \cite{unet} maps $(z,r/50)$ through widths 16/32/64 and skip connections to three standardized corrections. Both models parameterize $t_s=(\log_{10}Y_s-\log_{10}X)/\sigma_X$ and decode $X10^{\sigma_X\widehat t_s}$ with floor $10^{-6}X$. The 118,163-parameter U-Net minimizes mean absolute error (MAE) in decoded log density. These spatial predictors leave annular responses unconstrained.
 
 \subsection{Physics-guided Adaptive Density Transformation Network}
 PADT-Net combines halo-dependent annular predictions with smooth spatial corrections and adaptive CDM detail through annular normalization (Fig.~\ref{fig:padt_architecture}).
 
 
 
-\textbf{Radial expert.} A 104-feature representation summarizes annular statistics, radial differences, enclosed fractions and global density. A SiLU MLP with hidden widths 128 and 64 predicts $q_{sk}$ and positive ratios $\rho_{sk}=\bar\rho_{sk}\exp(q_{sk})$. The prior $\bar\rho_{sk}$ is the mean ratio estimated exclusively from fitting halos.
+\textbf{Radial expert.} A 104-feature representation summarizes annular statistics, radial differences, enclosed fractions and global density. A multilayer perceptron (MLP) with sigmoid linear unit (SiLU) activations and hidden widths 128 and 64 predicts $q_{sk}$ and positive ratios $\rho_{sk}=\bar\rho_{sk}\exp(q_{sk})$. The prior $\bar\rho_{sk}$ is the mean ratio estimated exclusively from fitting halos.
 
-\textbf{Adaptive spatial reconstruction.} Let $L=G_\tau(\ell)$ and $H=\ell-L$, where $G_\tau$ is a reflect Gaussian with standard deviation two pixels and radius eight. The U-Net supplies $u_s$. The detail CNN takes $(z,r/50,H/\sigma_X)$ and supplies $d_s$. With the bounded gain $a_s=1+0.5\tanh(d_s)$, the provisional density is
+\textbf{Adaptive spatial reconstruction.} Let $L=G_\tau(\ell)$ and $H=\ell-L$, where $G_\tau$ is a reflect Gaussian with standard deviation two pixels and radius eight. The U-Net supplies $u_s$. The detail convolutional neural network (CNN) takes $(z,r/50,H/\sigma_X)$ and supplies $d_s$. With the bounded gain $a_s=1+0.5\tanh(d_s)$, the provisional density is
 \[
  \log_{10}B_s=L+G_\tau(\sigma_Xu_s)+a_sH.
 \]
@@ -83,27 +81,27 @@ Thus $A_k(\widehat Y_s)=A_k(X)\rho_{sk}$, with $\widehat Y_s=B_s$ outside the di
 \end{figure*}
 
 \subsection{Training Objectives}
-With $E_s=\log_{10}\widehat Y_s-\log_{10}Y_s$, the reconstruction and relative annular losses are
+With $E_s=\log_{10}\widehat Y_s-\log_{10}Y_s$, define reconstruction and relative annular losses via arithmetic means $\langle\cdot\rangle$:
 \begin{align*}
  \mathcal L_{\mathrm{pix}}&=\langle |E_s(i)|\rangle_{s,i},\quad
  \mathcal L_{\mathrm{rad}}=
  \left\langle\left(\frac{A_k(\widehat Y_s-Y_s)}{A_k(X)}\right)^2\right\rangle_{s,k}.
 \end{align*}
-Angle brackets denote arithmetic means. PADT-Radial minimizes $\mathcal L_{\mathrm{pix}}+0.1(b_{\rm pix}/b_{\rm rad})\mathcal L_{\mathrm{rad}}$, with $b_j=\max(10^{-6},\operatorname{mean}_{\rm fit}\mathcal L_j(\mathrm{P4}))$ from the empirical-prior forecast. This scaling aligns loss magnitudes. The radial expert is pretrained before joint optimization. Appendix~\ref{app:ablation} compares alternative objectives.
+PADT-Radial minimizes the combined objective $\mathcal L_{\mathrm{pix}}+0.1(b_{\rm pix}/b_{\rm rad})\mathcal L_{\mathrm{rad}}$. P4 denotes the empirical-prior forecast and sets each loss scale $b_j=\max(10^{-6},\operatorname{mean}_{\rm fit}\mathcal L_j(\mathrm{P4}))$. The radial expert is pretrained before joint optimization. Appendix~\ref{app:ablation} compares objectives.
 
 \section{Experimental Setup}
 \subsection{Evaluation Protocol}
-All views are grouped by redshift and matched halo ID. Mass-block sampling (seed 433) gives 834 development halos (2,502 views) and 208 internal held-out halos (624 views). Grouped cross-validation fits classical models on four development folds and neural models on three with one cyclic monitor fold. Statistics and priors use fit data. Spatial checkpoints use epoch 30, while radial expert selection and transfer use the monitor.
+Group views by redshift and matched halo ID. Mass-block sampling (seed 433) yields 834 development halos (2,502 views) and 208 internal held-out halos (624 views). Five-fold grouped cross-validation fits classical models on four development folds and neural models on three with one cyclic monitor fold. Fit data set statistics and priors. Spatial checkpoints use epoch 30. The monitor governs radial expert selection and transfer.
 
-Development OOF uses one prediction per view. Held-out ensembles average five decoded linear-density members, with Identity evaluated once. Model selection used development results before formal held-out scoring. Earlier exploration accessed held-out targets. Final forecasts were frozen before scoring.
+Development out-of-fold (OOF) evaluation uses one prediction per view. Held-out ensembles average five decoded linear-density members, with Identity evaluated once. Model selection used development results before formal held-out scoring. Earlier exploration accessed held-out targets. Final forecasts were frozen before scoring.
 
 \subsection{Evaluation Metrics}
-Log, LF and HF MAE are means over $s,i$ of $|E_s(i)|$, $|G_\tau(E_s)(i)|$ and $|E_s(i)-G_\tau(E_s)(i)|$ in dex. Radial Change MAE averages $100|A_k(\widehat Y_s)-A_k(Y_s)|/A_k(X)$ with equal settings and ring weights. With $C_s=100[1-A_0(Y_s)/A_0(X)]$ and $\widehat C_s$ analogously, Central Density Contrast MAE (CC-MAE) is
+Log-density, low-frequency (LF) and high-frequency (HF) MAEs are means over $s,i$ of $|E_s(i)|$, $|G_\tau(E_s)(i)|$ and $|E_s(i)-G_\tau(E_s)(i)|$, respectively, in dex. Radial Change MAE averages $100|A_k(\widehat Y_s)-A_k(Y_s)|/A_k(X)$ with equal settings and ring weights. With $C_s=100[1-A_0(Y_s)/A_0(X)]$ and $\widehat C_s$ analogously, central density contrast mean absolute error (CC-MAE) is
 \[
  \tfrac12\bigl(|e^C_{0.3}-e^C_{0.1}|+|e^C_{1.0}-e^C_{0.3}|\bigr),
  \qquad e^C_s=\widehat C_s-C_s.
 \]
-The two physical metrics use percentage points (pp). Average views within halos and then halos equally. Paired 95\% intervals use 1,000 halo resamples at seed 2026, conditional on the fits.
+The two physical metrics use percentage points (pp). Average views within halos and then halos equally. Paired 95\% confidence intervals (CIs) use 1,000 halo bootstrap resamples at seed 2026, conditional on the fits.
 
 \begin{figure*}[!t]
 \centering
@@ -142,7 +140,7 @@ PADT-Net & 0.07751 & 0.06011 & 0.03424 & \textbf{6.083} & 8.611 \\
 
 Table~\ref{tab:benchmark} reveals a spatial--radial discrepancy. Relative to Identity on held-out data, U-Net reduces Log MAE by 22.5\% and increases radial error by 8.4\%. Simple Function improves physical errors with little spatial improvement, while RF provides a stronger spatial--radial compromise.
 
-PADT-Net achieves the lowest radial error among the five full-map models, improving over U-Net and RF by 20.3\% and 4.8\% on held-out data. The paired differences are $-1.546$ pp (95\% CI $[-1.686,-1.421]$) and $-0.307$ pp ($[-0.381,-0.236]$), respectively. Log MAE and HF-MAE increase by 3.5\% and 6.2\% versus U-Net. Different prediction aggregation precludes using development and held-out scores to estimate a direct generalization gap.
+PADT-Net achieves the lowest radial error among the five full-map models, improving over U-Net and RF by 20.3\% and 4.8\% on held-out data. The paired differences are $-1.546$ pp (95\% CI $[-1.686,-1.421]$) and $-0.307$ pp ($[-0.381,-0.236]$), respectively. PADT-Net also reduces radial MAE relative to U-Net in all five development folds (Appendix~\ref{app:benchmark}). Log MAE and HF-MAE increase by 3.5\% and 6.2\% versus U-Net. Different prediction aggregation precludes using development and held-out scores to estimate a direct generalization gap.
 
 \subsection{Spatial Reconstruction}
 
@@ -176,10 +174,10 @@ PADT-Radial & 0.07683 & 0.05943 & 0.03424 & 6.186 & 8.773 \\
 
 Table~\ref{tab:component_ablation} shows that learned radial responses reduce P4's radial error by 9.8\%, with spatial errors close to Identity. Adaptive detail lowers fixed detail's HF-MAE by 8.4\% and raises radial error. On the same adaptive architecture, radial supervision reduces radial error by 18.9\% at a spatial cost. The radial-only expert achieves lower radial error and substantially worse spatial reconstruction than PADT-Radial.
 
-Additional objectives left the spatial--radial trade-off unresolved, and every configuration missed at least one balanced-selection criterion (Appendix~\ref{app:ablation}). Radial pretraining exhibits late monitor degradation in all five folds, consistent with overfitting and motivating monitor-based checkpoint selection. The spatial fit objectives and monitor Log MAE improve, with final monitor Log MAE near its minimum (Appendix~\ref{app:history}).
+Additional objectives left the spatial--radial trade-off unresolved, and every configuration missed at least one balanced-selection criterion (Appendix~\ref{app:ablation}). Radial pretraining exhibits late monitor degradation in all five folds, consistent with overfitting and motivating monitor-based checkpoint selection. Spatial fit objectives and monitor Log MAE improve, whereas PADT-Radial's monitor radial MAE increases by 0.20--0.22 pp between epochs 1 and 30 across the five folds (Appendix~\ref{app:history}).
 
 \section{Discussion and Conclusion}
-Spatial reconstruction and radial fidelity are distinct objectives. Pixel loss weights regions by pixel count, whereas radial error weights rings equally. PADT-Net improves radial fidelity through explicit annular modeling and supervision, while U-Net remains preferable for spatial reconstruction. Annular means leave local structure underdetermined. These findings motivate application-specific model selection.
+Spatial reconstruction and radial fidelity are distinct objectives. Uniform pixel loss assigns equal weight to pixels, whereas radial error assigns equal weight to annuli. PADT-Net improves radial fidelity through explicit annular modeling and supervision, while U-Net remains preferable for spatial reconstruction. Annular means leave local structure underdetermined. These findings motivate application-specific model selection.
 
 Limitations include earlier held-out target exposure, unknown cross-redshift lineage and bootstrap uncertainty conditional on one training seed. Classical and neural models use different fitting-set sizes. Isolating architecture and loss effects requires a matched U-Net radial-loss control. Outer bias and annular boundary effects remain unresolved.
 
@@ -193,10 +191,27 @@ We thank the hosting lab for supplying the matched projections and the EPFL CS-4
 \bibliography{literature}
 
 \onecolumn
+\section*{Ethical risks}
+
+This project uses machine learning to predict projected dark matter density maps under different interaction hypotheses. It relies entirely on computational data and involves no human participants, living organisms, or wet-lab experiments. Within this scope, we identified no direct risks involving discrimination, personal privacy, or harm to people or other organisms. The training data were supplied by our supervising professor. The model aims to provide a computationally cheaper approximation to resource-intensive physics simulations, potentially reducing computational costs when approximate predictions are sufficient. However, computational savings have not been directly benchmarked in this study. The main ethical risk concerns scientific reliability and the provenance of model-generated data. Researchers, scientific database maintainers, and downstream users could be affected if ML-generated density maps were mistaken for direct simulation outputs or used in applications requiring greater accuracy than the model provides. Such misuse could distort physical quantities of interest and lead to misleading scientific conclusions.
+
+We assessed this risk using the observed discrepancies between spatial reconstruction and physical response accuracy. On the internal held-out cohort, U-Net reduces Log MAE by 22.5\% relative to Identity but increases radial error by 8.4\%. Although PADT-Net improves radial fidelity, individual-halo errors and outer radial biases remain. These findings demonstrate that apparently accurate density maps can contain scientifically relevant errors. The likelihood of misuse has not been measured and depends on data-labeling practices and the intended application. The potential severity is greater in precision-sensitive research, where systematic errors could propagate into subsequent analyses. To mitigate this risk, ML-generated density maps should be explicitly distinguished from physics-based simulation outputs when stored, shared, or published. Researchers should preserve data provenance, assess prediction accuracy against application-specific requirements, and prioritize physics-based simulations for high-precision applications. We communicate these precautions in the repository's README. Independent validation is necessary before using the models in precision cosmological analyses.
+
+\section*{Appendix: AI Usage}
+
+AI tools were used for information retrieval and to support our understanding of the relevant literature, including mathematical methods such as Fourier and wavelet transforms and physical concepts related to dark matter and astrophysics.
+
+AI also assisted with code implementation, debugging, code review, and experimental workflows, supporting over a hundred configuration--fold evaluations. Additional assistance included interpreting experimental results, organizing reproducibility workflows, preparing documentation, and drafting and revising the report.
+
+We consulted AI when encountering methodological or implementation difficulties, while critically evaluating its suggestions rather than accepting them automatically. For example, when investigating alternatives to Fourier-based image decomposition for learning fine spatial details, AI suggested wavelet transforms. We also questioned an AI-suggested cutoff of 20 pixels between high- and low-frequency components.
+
+The team remains responsible for the scientific methodology, experimental decisions, interpretation of results, and final report. AI-generated suggestions and reported quantitative findings require verification against the implemented methods and experimental evidence.
+
+\clearpage
 \appendices
 
 \section{Extended Data Analysis}\label{app:data}
-The exploratory analysis examines the distribution of CDM densities and systematic changes associated with SIDM interactions. These observations motivate the logarithmic representation, explicit radial modeling and separate evaluation of central density responses.
+The exploratory data analysis (EDA) examines the distribution of CDM densities and systematic changes associated with SIDM interactions. These observations motivate the logarithmic representation, explicit radial modeling and separate evaluation of central density responses.
 
 \subsection{Dataset population}
 \begin{table}[!htbp]
@@ -284,7 +299,7 @@ Table~\ref{tab:architecture-spec} summarizes the neural architectures. The radia
 \begin{tabular}{@{}lp{.68\linewidth}@{}}\toprule
 Component & Specification\\\midrule
 U-Net input and output & $(z,r/50)$ to three standardized log-ratio channels, 118,163 parameters\\
-Spatial blocks & Widths 16, 32 and bottleneck 64. Two reflection-padded $3\times3$ convolutions and ReLU per block. Factor-two max pooling, bilinear resize to skip size with unaligned corners, skip concatenation, and a $1\times1$ output head.\\
+Spatial blocks & Widths 16, 32 and bottleneck 64. Two reflection-padded $3\times3$ convolutions with rectified linear unit (ReLU) activations per block. Factor-two max pooling, bilinear resize to skip size with unaligned corners, skip concatenation, and a $1\times1$ output head.\\
 Radial expert & $104\to128\to64\to75$ MLP with SiLU hidden activations, 26,571 parameters\\
 Detail CNN & $3\to16\to3$ reflection-padded $3\times3$ convolutions, SiLU hidden layer, 883 parameters\\
 Full PADT variants & PADT-Fixed 144,734 parameters. PADT-Adaptive and PADT-Radial 145,617.\\\bottomrule
@@ -300,23 +315,25 @@ Setting & Value or procedure\\\midrule
 Optimizer and budget & AdamW \cite{adamw}, 30 epochs, batch size 16, weight decay $10^{-4}$, gradient norm clipping at 2\\
 Learning rates & Cosine from $10^{-3}$ to $10^{-5}$. Accepted radial transfer uses $10^{-4}$ to $10^{-6}$ for the radial group.\\
 Augmentation and seed & Four paired rotations for spatial fits, native views for radial pretraining. Seed 433.\\
-Checkpoint policy & Spatial epoch 30. Radial expert uses the earliest lowest monitor ratio MSE.\\
+Checkpoint policy & Spatial epoch 30. Radial uses earliest minimum monitor mean squared error (MSE) of ratios.\\
 Transfer & Transfer MLP weights if monitor radial MAE improves by at least 2\% relative to a finite, positive empirical-prior error. Jointly optimize the spatial and radial branches.\\
-Reference scaling & Each P4 reference fit loss is floored at $10^{-6}$. Spatial PADT scales term $j$ by $b_{\mathrm{pix}}/b_j$.\\\bottomrule
+Reference scaling & Each fitting-set mean P4 loss is floored at $10^{-6}$. Spatial PADT keeps term $j$ scaled by $b_{\mathrm{pix}}/b_j$ throughout training.\\\bottomrule
 \end{tabular}
 \end{table}
-The radial-only pretraining minimizes squared error in linear annular ratios on unrotated fitting images. The transfer rule compares the chosen checkpoint to P4 on the same monitor fold. If transfer is rejected the expert starts at the prior. Table~\ref{tab:training-parameters} records the settings, and Appendix~\ref{app:history} discusses the archived histories.
+Radial-only pretraining minimizes MSE in linear annular ratios on native fitting views. Transfer compares the selected checkpoint with P4 on the same monitor fold. If rejected, the expert starts at the prior (Appendix~\ref{app:history}).
+
+The component ablations vary adaptive detail and radial supervision at fixed spatial training settings, smoothing scale and gain bounds. The Gaussian kernel is truncated at four standard deviations.
 
 \subsection{Evaluation and reproducibility}
-Sort snapshot halos by CDM catalogue mass and group ID. The seed-433 generator samples one held-out group in each of 208 contiguous mass blocks. Remaining halos are assigned development fold labels from a random permutation in each block of up to five. The five outer folds have 498, 501, 501, 501 and 501 projections. Classical models fit the four non-outer folds, whereas neural models monitor $(f-1)\bmod 5$ and fit the other three. Formal OOF predictions use the one matching outer member. Internal held-out inference averages the five decoded forecasts in float64 before freezing and separate scoring. Each snapshot halo contributes equally through its views. Paired intervals use the same seed-2026 bootstrap draws across methods.
+Sort snapshot halos by CDM catalogue mass and group ID. With seed 433, sample one held-out halo per contiguous mass block (208 blocks), then randomly permute development fold labels within blocks of up to five. The outer folds contain 498, 501, 501, 501 and 501 projections. Classical models fit four non-outer folds. Neural models monitor $(f-1)\bmod 5$ and fit the other three. OOF predictions use the matching outer member. Average five decoded held-out forecasts in float64 before freezing and scoring separately. Weight snapshot halos equally via their views. Paired intervals share seed-2026 bootstrap draws across methods.
 
 Earlier exploratory CDM/SIDM0.1 comparisons used all 624 current held-out projections. At $z=0$, 31 current held-out halos were part of earlier formal development/refitting and 15 were previously scored as test. Those exposures predate the frozen protocol. Cross-redshift lineage and exposure to other settings in informal work are unquantified.
 
-The original scientific release is \texttt{650e3e2}. Download \texttt{bahamas\_matched.pkl} from the \href{https://drive.google.com/file/d/1QRngEqY3yrr5o9syF0pZfxqL9_oRHIEk/view}{instructor's Google Drive} with an authorized account. Use \texttt{data/} or specify \texttt{--data}. The data verifier (\texttt{docs/DATA.md}) checks size and SHA-256 before preparation extracts frozen development rows.
+Scientific release \texttt{650e3e2} uses \texttt{bahamas\_matched.pkl} from the \href{https://drive.google.com/file/d/1QRngEqY3yrr5o9syF0pZfxqL9_oRHIEk/view}{instructor's Google Drive} (authorized account required). Use \texttt{data/} or \texttt{--data}. Verify size and SHA-256 before extracting frozen development rows (see \texttt{docs/DATA.md}).
 
-CPU verification (Python 3.12.11, macOS ARM64, \texttt{requirements.txt}) covered release integrity, tests, synthetic development and held-out workflows, real development preparation and selected pretrained forecasts (\texttt{docs/PROVENANCE.md}). Formal BF16 training used float32 physical operations on an NVIDIA L40S with CUDA 12.1, Python 3.11.7, NumPy 1.26.4, SciPy 1.13.0, scikit-learn 1.4.2 and PyTorch 2.3.1 (\texttt{requirements-kuma.txt}).
+CPU verification (Python 3.12.11, macOS ARM64, \texttt{requirements.txt}) covered release integrity, tests, synthetic development and held-out workflows, real development preparation and selected pretrained forecasts (\texttt{docs/PROVENANCE.md}). Formal bfloat16 (BF16) training used float32 physical operations on an NVIDIA L40S with CUDA 12.1, Python 3.11.7, NumPy 1.26.4, SciPy 1.13.0, scikit-learn 1.4.2 and PyTorch 2.3.1 (\texttt{requirements-kuma.txt}).
 
-Five analytical fits and ten neural checkpoints are shipped. Original RF estimators and statistics require authorized access and compatible dependencies. Their aligned forecasts met documented tolerances. CPU RF-only refits offer an independent route. The pretrained workflow recomputes development OOF results and freezes held-out ensembles for authorized scoring. Saved scores and representative maps support figure and table regeneration. Component ablations use matching artifacts or refits. Full development retraining uses \texttt{scripts/reproduce\_development.sh} with CUDA BF16. The reproduction guide (\texttt{docs/REPRODUCIBILITY.md}) gives commands and inputs.
+The release ships five analytical fits and ten neural checkpoints. Original RF estimators and statistics require authorized access and compatible dependencies. Aligned RF forecasts met documented tolerances. Independent RF-only refits run on CPU. The pretrained workflow recomputes development OOF results and freezes held-out ensembles for authorized scoring. Saved scores and maps regenerate figures and tables. Ablations use matching artifacts or refits. See \texttt{docs/REPRODUCIBILITY.md} for inputs and commands. Full development retraining uses \texttt{scripts/reproduce\_development.sh} with CUDA BF16.
 
 \clearpage
 \section{Extended Benchmark Results}\label{app:benchmark}
@@ -475,7 +492,7 @@ The representative examples are selected using a CDM-only proxy rather than pred
 \label{fig:gallery-high}
 \end{figure}
 
-RF, U-Net and PADT-Net visibly smooth compact peaks in the low and high examples, even as they reproduce the bright core. RF has broader signed patches in the median example, while U-Net and PADT-Net show distinct localized errors without consistent visual dominance. Relative-change attenuation varies between inputs and settings. The displays use sample-specific color scales, so reconstruction errors should be compared quantitatively using the cross-section-specific benchmark results (Table~\ref{tab:by-setting}). Across the benchmark methods, held-out Log MAE is lowest at the $1.0\,\units$ setting despite its stronger mean central density response.
+RF, U-Net and PADT-Net visibly smooth compact peaks in the low and high examples, even as they reproduce the bright core. RF has broader signed patches in the median example, while U-Net and PADT-Net show distinct localized errors without consistent visual dominance. Relative-change attenuation varies between inputs and settings. The displays use sample-specific color scales, so reconstruction errors should be compared quantitatively using the cross-section-specific benchmark results (Table~\ref{tab:by-setting}). All five benchmark methods attain their lowest Log MAE at the $1.0\,\units$ setting in both cohorts, despite the stronger mean central density response.
 
 \subsection{Radial profiles and signed bias}
 Absolute density profiles are dominated by the underlying halo structure, whereas CDM-relative radial responses isolate the transformation of scientific interest. The raw annular density $A_k(\widehat Y_s)$, the difference $A_k(\widehat Y_s)-A_k(Y_s)$, and ratios against CDM have different units and interpretations. Signed bias is the average predicted response minus observed response. It can cancel across halos and is distinct from the average absolute radial error.
@@ -519,7 +536,7 @@ PADT-Net & 4.32 & 10.34 & 21.50 & 6.03 & 11.16 & 8.611 \\
 \bottomrule
 \end{tabular}
 \end{table}
-Table~\ref{tab:central} gives the responses plotted in Fig.~\ref{fig:physical_fidelity}. PADT-Net's mean reduction at 1.0 is 21.50\%, close to the 21.08\% truth, while its absolute central reduction error is 8.475 pp. U-Net's absolute error is 8.480 pp at that setting, and RF's is 8.633 pp. The closer PADT-Net mean relative to U-Net therefore corresponds to only a small individual-halo error difference at 1.0. At 0.1 and 0.3 the corresponding PADT-Net errors are 9.73 and 9.39 pp, compared with U-Net's 10.40 and 9.34 pp. A common additive offset in central reduction cancels in adjacent contrasts. The lowest CC-MAE and the closest mean central response need not identify the same model.
+Table~\ref{tab:central} gives the responses plotted in Fig.~\ref{fig:physical_fidelity}. PADT-Net's mean reduction at 1.0 is 21.50\%, close to the 21.08\% truth, while its absolute central reduction error is 8.475 pp. U-Net's absolute error is 8.480 pp at that setting, and RF's is 8.627 pp. The closer PADT-Net mean relative to U-Net therefore corresponds to only a small individual-halo error difference at 1.0. At 0.1 and 0.3 the corresponding PADT-Net errors are 9.73 and 9.39 pp, compared with U-Net's 10.40 and 9.34 pp. A common additive offset in central reduction cancels in adjacent contrasts. The lowest CC-MAE and the closest mean central response need not identify the same model.
 
 \subsection{Supplementary spatial metrics}
 \begin{table}[!htbp]\centering
@@ -527,7 +544,7 @@ Table~\ref{tab:central} gives the responses plotted in Fig.~\ref{fig:physical_fi
 \label{tab:supplementary}\small
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-Model & Response correlation & Normalized TV error (pp) & Sum error (pp) \\
+Model & Response correlation & Normalized total variation (TV) error (pp) & Sum error (pp) \\
 \midrule
 Identity & N/A & 6.282 & 1.273 \\
 Simple Function & 0.010 & 5.576 & 1.261 \\
@@ -537,7 +554,7 @@ PADT-Net & 0.290 & 43.354 & 2.643 \\
 \bottomrule
 \end{tabular}
 \end{table}
-The relative-change correlation compares the predicted and true CDM-relative pixel responses. Identity predicts zero response everywhere, so correlation is undefined. Normalized total variation is the sum of absolute horizontal and vertical differences divided by the image density sum. Its response error is the discrepancy in change relative to CDM TV (pp). Summed-density error is the percent absolute error of the predicted density sum relative to truth. These quantities complement rather than replace the physical benchmark. Final held-out artifacts supply neither a MAPE column nor a sliced Wasserstein column.
+The relative-change correlation compares the predicted and true CDM-relative pixel responses. Identity predicts zero response everywhere, so correlation is undefined. Normalized total variation is the sum of absolute horizontal and vertical differences divided by the image density sum. Its response error is the discrepancy in change relative to CDM TV (pp). Summed-density error is the percent absolute error of the predicted density sum relative to truth. These quantities complement rather than replace the physical benchmark. Final held-out artifacts supply neither a mean absolute percentage error (MAPE) column nor a sliced Wasserstein column.
 
 \clearpage
 \section{Ablation and Objective Sensitivity}\label{app:ablation}
@@ -639,22 +656,5 @@ Radial fitting MSE falls in all folds while the monitor MSE reaches minima at ep
 
 \subsection{Diagnosis and implications}
 The 30-epoch spatial fits show clear optimization progress and limited differences between the final and best Log MAE on the monitor sets. The monitoring curves do not by themselves distinguish underfitting, overfitting and representational limits. Radial-only pretraining shows a clearer late monitor degradation. The opposed PADT-Radial monitor trends and objective ablations support an objective trade-off within the tested budget, without identifying optimization failure as the dominant cause.
-
-\clearpage
-\section*{Ethical risks}
-
-This project uses machine learning to predict projected dark matter density maps under different interaction hypotheses. It relies entirely on computational data and involves no human participants, living organisms, or wet-lab experiments. Within this scope, we identified no direct risks involving discrimination, personal privacy, or harm to people or other organisms. The training data were supplied by our supervising professor. The model aims to provide a computationally cheaper approximation to resource-intensive physics simulations, potentially reducing computational costs when approximate predictions are sufficient. However, computational savings have not been directly benchmarked in this study. The main ethical risk concerns scientific reliability and the provenance of model-generated data. Researchers, scientific database maintainers, and downstream users could be affected if ML-generated density maps were mistaken for direct simulation outputs or used in applications requiring greater accuracy than the model provides. Such misuse could distort physical quantities of interest and lead to misleading scientific conclusions.
-
-We assessed this risk using the observed discrepancies between spatial reconstruction and physical response accuracy. On the internal held-out cohort, U-Net reduces Log MAE by 22.5\% relative to Identity but increases radial error by 8.4\%. Although PADT-Net improves radial fidelity, individual-halo errors and outer radial biases remain. These findings demonstrate that apparently accurate density maps can contain scientifically relevant errors. The likelihood of misuse has not been measured and depends on data-labeling practices and the intended application. The potential severity is greater in precision-sensitive research, where systematic errors could propagate into subsequent analyses. To mitigate this risk, ML-generated density maps should be explicitly distinguished from physics-based simulation outputs when stored, shared, or published. Researchers should preserve data provenance, assess prediction accuracy against application-specific requirements, and prioritize physics-based simulations for high-precision applications. We communicate these precautions in the repository's README. Independent validation is necessary before using the models in precision cosmological analyses.
-
-\section*{AI Usage}
-
-AI tools were used for information retrieval and to support our understanding of the relevant literature, including mathematical methods such as Fourier and wavelet transforms and physical concepts related to dark matter and astrophysics.
-
-AI also assisted with code implementation, debugging, code review, and experimental workflows, supporting over a hundred configuration--fold evaluations. Additional assistance included interpreting experimental results, organizing reproducibility workflows, preparing documentation, and drafting and revising the report.
-
-We consulted AI when encountering methodological or implementation difficulties, while critically evaluating its suggestions rather than accepting them automatically. For example, when investigating alternatives to Fourier-based image decomposition for learning fine spatial details, AI suggested wavelet transforms. We also questioned an AI-suggested cutoff of 20 pixels between high- and low-frequency components.
-
-The team remains responsible for the scientific methodology, experimental decisions, interpretation of results, and final report. AI-generated suggestions and reported quantitative findings require verification against the implemented methods and experimental evidence.
 
 \end{document}
