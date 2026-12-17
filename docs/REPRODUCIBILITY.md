@@ -4,7 +4,7 @@ Run the commands from the repository root. Paths may be absolute or relative to 
 
 ## Environment
 
-Use Python 3.11 and install `requirements.txt` in a fresh virtual environment using the [README quick start](../README.md#quick-start--workflow-a). An original serialized RF estimator requires the [recorded compatibility pins](../pretrained/README.md#original-random-forest-members). Formal neural fits use the environment recorded in [requirements-kuma.txt](../requirements-kuma.txt). The recorded scientific stack was Python 3.11.7, NumPy 1.26.4, SciPy 1.13.0, scikit-learn 1.4.2, Joblib 1.6.0 and PyTorch 2.3.1+cu121 on an NVIDIA L40S. The original environment probe also recorded Matplotlib 3.11.2 for publication. Use a compatible Linux host with a CUDA 12.1-capable NVIDIA driver and BF16 support for formal training. The CUDA requirement applies to formal neural fitting. Local CPU preparation, inference, statistical evaluation and publication use the general environment.
+The CPU quick start was verified with Python 3.12.11 and `requirements.txt` in a fresh virtual environment. Follow the [README quick start](../README.md#quick-start--workflow-a). An original serialized RF estimator requires the [recorded compatibility pins](../pretrained/README.md#original-random-forest-members). Formal neural fits use the environment recorded in [requirements-kuma.txt](../requirements-kuma.txt). The recorded scientific stack was Python 3.11.7, NumPy 1.26.4, SciPy 1.13.0, scikit-learn 1.4.2, Joblib 1.6.0 and PyTorch 2.3.1+cu121 on an NVIDIA L40S. The original environment probe also recorded Matplotlib 3.11.2 for publication. Use a compatible Linux host with a CUDA 12.1-capable NVIDIA driver and BF16 support for formal training. The CUDA requirement applies to formal neural fitting. Local CPU preparation, inference, statistical evaluation and publication use the general environment.
 
 ```bash
 python3.11 -m venv work/env-cuda
@@ -50,6 +50,8 @@ python run.py padt-ablation --cache work/prepared --device cuda --out work/ablat
 python run.py publish-development --scores work/cv/scores/all --cv work/cv \
   --eda work/eda --ablation work/ablation/comparison --out work/development-paper
 ```
+
+Publication writes `work/development-paper/development/main/table2_component_ablation.csv` from matched benchmark, EDA, ablation, and training-history receipts. With those saved artifacts, running just the publication command regenerates the table. The archived component table and full variant scores are available for checking the report directly. [Component comparisons](../results/development/development/main/table2_component_ablation.csv) · [Full variant scores](../results/development/development/appendix/ablation_comparison_tables.csv)
 
 The script below runs preparation, EDA, five-model grouped CV, all six ablation groups, full development publication and the historical analytical comparison. Results land in `work/full-development/development-paper/` and `work/full-development/analytical-investigation/`. The [frozen neural settings](../configs/neural.json) specify 30 epochs, batch size 16, AdamW, cosine learning-rate decay, rotation augmentation and checkpoint selection. Use the recorded configurations for exact settings.
 
@@ -147,5 +149,7 @@ For figure and table generation from saved **generated scores**, including repre
 python run.py publish-development-benchmark --scores work/benchmark/development/scores --out work/rendered-development
 python run.py publish-heldout --scores work/benchmark/heldout/scores --out work/rendered-heldout
 ```
+
+The output directories `work/rendered-development/development/main/` and `work/rendered-heldout/heldout/main/` each contain `table1_benchmark.csv`, `figure2_spatial_reconstruction.pdf`, and `figure3_physical_fidelity.pdf`. To check the report’s improvement percentages and intervals against the archived holdout, use the full-precision benchmark and the `overall` comparisons. [Held-out benchmark CSV](../results/heldout/heldout/main/table1_benchmark.csv) · [Paired comparisons CSV](../results/heldout/heldout/appendix/paired_comparisons.csv)
 
 See the [evidence map](../results/README.md) for EDA, supplementary panels, objective and training diagnostics and the inputs to each regeneration path.

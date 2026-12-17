@@ -1,6 +1,6 @@
 # Scientific provenance and release audit
 
-The original research worktree and submission start commit are both `3efbb0252f4dc86db4a1e7ba8f3eeace7132ee2b`. The annotated `scientific-freeze-v1` tag resolves to that commit. The research branch, the tag, and the local research artifact archive preserve the original source and execution history. The release uses the `final-submission` branch.
+The original research worktree and submission start commit are both `3efbb0252f4dc86db4a1e7ba8f3eeace7132ee2b`. The annotated `scientific-freeze-v1` tag resolves to that commit. The research branch, the tag, and the local research artifact archive preserve the original source and execution history. The release was prepared on `final-submission` and is now published on `main`.
 
 | Release evidence | Original location relative to the research checkout |
 |---|---|

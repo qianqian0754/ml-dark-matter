@@ -32,13 +32,12 @@ U-Net leads Log, LF and HF MAE. PADT-Net leads radial change MAE among the five 
 
 ## Quick start · Workflow A
 
-Use Python 3.11 on a POSIX system. GitHub access is required if the repository is private. The submission link must use the final reviewed commit permalink in the form `https://github.com/qianqian0754/ml-dark-matter/tree/<final-commit-sha>`. [Approved scientific release](https://github.com/qianqian0754/ml-dark-matter/tree/650e3e2514e5a82eb424e1922aee1556cf9c0e64)
+The CPU quick start was verified with Python 3.12.11 on macOS ARM64. Use Python 3.12 for these commands. The original formal experiments used Python 3.11.7 with CUDA 12.1 and BF16. GitHub access is required if the repository is private. The submission link must use the final reviewed commit permalink in the form `https://github.com/qianqian0754/ml-dark-matter/tree/<final-commit-sha>`. [CPU verification record](docs/PROVENANCE.md#final-submission-verification-december-17-2026) · [Formal environment](docs/REPRODUCIBILITY.md#environment) · [Approved scientific release](https://github.com/qianqian0754/ml-dark-matter/tree/650e3e2514e5a82eb424e1922aee1556cf9c0e64)
 
 ```bash
-git clone https://github.com/qianqian0754/ml-dark-matter.git
+git clone --branch main https://github.com/qianqian0754/ml-dark-matter.git
 cd ml-dark-matter
-git checkout final-submission
-python3.11 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
@@ -53,6 +52,8 @@ python -m unittest discover -s tests -v
 
 The run requires no original dataset, RF files, GPU or Kuma account. Expect verified release hashes, five sets of fold-0 predictions and receipts under `work/smoke-cv/predictions/`, one `overall_benchmark.csv` under `work/smoke-cv/scores/partial-*/` with finite metrics for all five models, and passing tests. Use new fixture and output directories for a new run. The synthetic CPU workflow verifies executability. It does not reproduce the scientific benchmark values reported in the paper.
 
+To check a submitted snapshot, set `SUBMISSION_SHA` to the commit in the submission link and run `git checkout --detach "$SUBMISSION_SHA"` after cloning and before setup.
+
 ## Dataset and pretrained models
 
 Download the original instructor-provided `bahamas_matched.pkl` with an authorized Google account. Access remains subject to the original sharing permissions. Request access from the dataset owner if denied. Anonymous automatic downloading has not been established and is not required. The file is excluded from GitHub because of its size and access conditions. No access to an author's Kuma account or local machine is required. [Original Google Drive file](https://drive.google.com/file/d/1QRngEqY3yrr5o9syF0pZfxqL9_oRHIEk/view)
@@ -64,7 +65,10 @@ DATA=${DATA:-data/bahamas_matched.pkl}
 python scripts/download_data.py --verify-only --data "$DATA"
 python run.py prepare-data --data "$DATA" --out work/prepared
 python run.py verify-data --cache work/prepared
+python run.py eda --cache work/prepared --out work/eda
 ```
+
+Real-data EDA writes development cohort counts, density distributions, representative maps, and radial and central responses under `work/eda/`.
 
 The repository ships five Simple Function fits and ten neural checkpoints with preprocessing statistics and hashes. The five original RF estimators require an authorized custodian and the compatible deserialization environment. If unavailable, fit only RF with the frozen CPU configuration. These new fits have their own receipts. The command writes `work/rf-cv/fits/rf/fold{0,1,2,3,4}/` and an RF-only evaluation under `work/rf-cv/scores/`. [RF layout, original environment and integrity policy](pretrained/README.md)
 
@@ -74,7 +78,7 @@ python run.py cross-validate --cache work/prepared --model rf --device cpu --out
 
 ## Reproduce published benchmark results · Workflow B
 
-Prerequisites are the verified dataset and either the authorized original RF members or RF-only refits. Use the same environment that fitted the refits. The script verifies all members, predicts one development outer fold per member, and freezes CDM-only internal held-out ensemble forecasts. Both routes reuse shipped analytical and neural members.
+Prerequisites are the verified dataset and either the authorized original RF members or RF-only refits. Activate the pinned RF environment for the original members, or keep the environment used to fit the refits. The script verifies all members, predicts one development outer fold per member, and freezes CDM-only internal held-out ensemble forecasts. Both routes reuse shipped analytical and neural members. [Environment for the original RF members](pretrained/README.md#original-random-forest-members)
 
 ```bash
 # Original RF route. Set RF_DIR to your authorized copy before running.
@@ -109,7 +113,7 @@ python scripts/reproduce_pretrained.py --data "$DATA" --cache work/full-developm
 
 ## Figures and tables · Workflow C
 
-The published [architecture](results/development/shared/figure1_architecture.pdf), [held-out spatial example](results/heldout/heldout/main/figure2_spatial_reconstruction.pdf), [held-out physical responses](results/heldout/heldout/main/figure3_physical_fidelity.pdf), and [component ablations](results/development/development/main/table2_component_ablation.csv) need no compute to view. With the verified score directories from Workflow B, the following commands regenerate benchmark figures and tables under a separate output directory. The full experiment in Workflow D is needed for new ablation fits and training histories. [Evidence map and input requirements](results/README.md)
+The published [architecture](results/development/shared/figure1_architecture.pdf), [held-out spatial example](results/heldout/heldout/main/figure2_spatial_reconstruction.pdf), [held-out physical responses](results/heldout/heldout/main/figure3_physical_fidelity.pdf), and [component ablations](results/development/development/main/table2_component_ablation.csv) need no compute to view. With the verified score directories from Workflow B, the following commands regenerate benchmark figures and tables under separate output directories. Recomputing ablation scores requires the corresponding forecasts. Producing missing forecasts requires the matching fitted variants or refits. [Evidence map and input requirements](results/README.md)
 
 ```bash
 python run.py publish-development-benchmark --scores "$RUN/development/scores" --out work/rendered-development
@@ -128,6 +132,12 @@ python run.py publish-heldout --scores "$H/scores" --out work/rendered-heldout
 ## Reproducibility and limitations
 
 The [verification record](docs/PROVENANCE.md) lists executed CPU workflows and external prerequisites. The historical formal experiments used Kuma. Ordinary data preparation, CPU verification, inference and evaluation run locally. CUDA BF16 is needed to refit the formal neural models. Original dataset and RF access remain subject to the owner's or custodian's permissions. Earlier exploratory work accessed targets from the internal held-out cohort, and halo ancestry across redshifts is unknown. Refits across software and hardware environments can differ numerically.
+
+### Intended Use and Scientific Limitations
+
+These research prototypes predict SIDM density maps from CDM projections. Keep model-generated predictions distinguishable from direct physics-based simulation outputs by labeling them as predictions when storing, sharing, or using them in subsequent analyses.
+
+Validate predictions against the accuracy requirements of each intended application, especially for radial density changes and central density contrasts. Use high-precision physics-based simulations wherever application-specific validation has yet to establish that the models meet those requirements.
 
 ## References and acknowledgements
 
